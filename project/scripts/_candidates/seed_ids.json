@@ -1,0 +1,741 @@
+{
+  "orders": [
+    {
+      "id": 1,
+      "order_no": "SJ20261209-7C2A91",
+      "status": "completed",
+      "listing_id": 1,
+      "buyer_id": 2,
+      "seller_id": 3,
+      "amount_points": 600,
+      "fee_points": 12,
+      "seller_receives": 588,
+      "offer_id": 1
+    },
+    {
+      "id": 2,
+      "order_no": "SJ20261212-3B8E52",
+      "status": "refunded",
+      "listing_id": 11,
+      "buyer_id": 10,
+      "seller_id": 13,
+      "amount_points": 85,
+      "fee_points": 1,
+      "seller_receives": 84,
+      "offer_id": null
+    },
+    {
+      "id": 3,
+      "order_no": "SJ20261214-D14F6A",
+      "status": "completed",
+      "listing_id": 13,
+      "buyer_id": 4,
+      "seller_id": 7,
+      "amount_points": 36,
+      "fee_points": 0,
+      "seller_receives": 36,
+      "offer_id": null
+    },
+    {
+      "id": 4,
+      "order_no": "SJ20261216-9A6C30",
+      "status": "completed",
+      "listing_id": 5,
+      "buyer_id": 16,
+      "seller_id": 9,
+      "amount_points": 72,
+      "fee_points": 1,
+      "seller_receives": 71,
+      "offer_id": null
+    },
+    {
+      "id": 5,
+      "order_no": "SJ20261217-E275B4",
+      "status": "disputed",
+      "listing_id": 4,
+      "buyer_id": 8,
+      "seller_id": 3,
+      "amount_points": 320,
+      "fee_points": 6,
+      "seller_receives": 314,
+      "offer_id": null
+    },
+    {
+      "id": 6,
+      "order_no": "SJ20261218-5F8D12",
+      "status": "cancelled",
+      "listing_id": 16,
+      "buyer_id": 23,
+      "seller_id": 15,
+      "amount_points": 62,
+      "fee_points": 1,
+      "seller_receives": 61,
+      "offer_id": null
+    },
+    {
+      "id": 7,
+      "order_no": "SJ20261218-B93E77",
+      "status": "cancelled",
+      "listing_id": 7,
+      "buyer_id": 4,
+      "seller_id": 8,
+      "amount_points": 150,
+      "fee_points": 3,
+      "seller_receives": 147,
+      "offer_id": null
+    },
+    {
+      "id": 8,
+      "order_no": "SJ20261219-C46A08",
+      "status": "pending_confirm",
+      "listing_id": 19,
+      "buyer_id": 12,
+      "seller_id": 11,
+      "amount_points": 88,
+      "fee_points": 1,
+      "seller_receives": 87,
+      "offer_id": null
+    },
+    {
+      "id": 9,
+      "order_no": "SJ20261220-2D9F63",
+      "status": "pending_handover",
+      "listing_id": 24,
+      "buyer_id": 2,
+      "seller_id": 3,
+      "amount_points": 360,
+      "fee_points": 7,
+      "seller_receives": 353,
+      "offer_id": null
+    },
+    {
+      "id": 10,
+      "order_no": "SJ20261221-F1A7D5",
+      "status": "pending_payment",
+      "listing_id": 26,
+      "buyer_id": 14,
+      "seller_id": 6,
+      "amount_points": 1380,
+      "fee_points": 27,
+      "seller_receives": 1353,
+      "offer_id": null
+    }
+  ],
+  "disputes": [
+    {
+      "id": 1,
+      "order_id": 2,
+      "applicant_id": 10,
+      "status": "resolved_refund",
+      "reason": "商品破损"
+    },
+    {
+      "id": 2,
+      "order_id": 5,
+      "applicant_id": 8,
+      "status": "open",
+      "reason": "屏幕有划痕，与描述不符"
+    }
+  ],
+  "reports": [
+    {
+      "id": 1,
+      "reporter_id": 5,
+      "target_type": "listing",
+      "target_id": 36,
+      "status": "pending",
+      "reason": "疑似诈骗"
+    },
+    {
+      "id": 2,
+      "reporter_id": 18,
+      "target_type": "listing",
+      "target_id": 36,
+      "status": "pending",
+      "reason": "虚假描述 / 图文不符"
+    },
+    {
+      "id": 3,
+      "reporter_id": 5,
+      "target_type": "user",
+      "target_id": 23,
+      "status": "pending",
+      "reason": "疑似诈骗"
+    },
+    {
+      "id": 4,
+      "reporter_id": 8,
+      "target_type": "listing",
+      "target_id": 35,
+      "status": "resolved",
+      "reason": "假冒伪劣 / 盗版"
+    },
+    {
+      "id": 5,
+      "reporter_id": 20,
+      "target_type": "listing",
+      "target_id": 6,
+      "status": "dismissed",
+      "reason": "其他"
+    }
+  ],
+  "offers": [
+    {
+      "id": 1,
+      "listing_id": 1,
+      "buyer_id": 2,
+      "seller_id": 3,
+      "amount": 600,
+      "status": "accepted",
+      "order_id": 1
+    },
+    {
+      "id": 2,
+      "listing_id": 1,
+      "buyer_id": 5,
+      "seller_id": 3,
+      "amount": 580,
+      "status": "expired",
+      "order_id": null
+    },
+    {
+      "id": 3,
+      "listing_id": 3,
+      "buyer_id": 5,
+      "seller_id": 3,
+      "amount": 250,
+      "status": "pending",
+      "order_id": null
+    },
+    {
+      "id": 4,
+      "listing_id": 3,
+      "buyer_id": 4,
+      "seller_id": 3,
+      "amount": 230,
+      "status": "rejected",
+      "order_id": null
+    },
+    {
+      "id": 5,
+      "listing_id": 10,
+      "buyer_id": 11,
+      "seller_id": 3,
+      "amount": 450,
+      "status": "pending",
+      "order_id": null
+    },
+    {
+      "id": 6,
+      "listing_id": 17,
+      "buyer_id": 23,
+      "seller_id": 3,
+      "amount": 80,
+      "status": "pending",
+      "order_id": null
+    },
+    {
+      "id": 7,
+      "listing_id": 12,
+      "buyer_id": 23,
+      "seller_id": 3,
+      "amount": 50,
+      "status": "withdrawn",
+      "order_id": null
+    },
+    {
+      "id": 8,
+      "listing_id": 21,
+      "buyer_id": 16,
+      "seller_id": 2,
+      "amount": 230,
+      "status": "pending",
+      "order_id": null
+    },
+    {
+      "id": 9,
+      "listing_id": 20,
+      "buyer_id": 18,
+      "seller_id": 19,
+      "amount": 160,
+      "status": "rejected",
+      "order_id": null
+    },
+    {
+      "id": 10,
+      "listing_id": 4,
+      "buyer_id": 14,
+      "seller_id": 3,
+      "amount": 300,
+      "status": "expired",
+      "order_id": null
+    }
+  ],
+  "conversations": [
+    {
+      "id": 1,
+      "listing_id": 24,
+      "buyer_id": 2,
+      "seller_id": 3
+    },
+    {
+      "id": 2,
+      "listing_id": 1,
+      "buyer_id": 2,
+      "seller_id": 3
+    },
+    {
+      "id": 3,
+      "listing_id": 13,
+      "buyer_id": 4,
+      "seller_id": 7
+    },
+    {
+      "id": 4,
+      "listing_id": 10,
+      "buyer_id": 11,
+      "seller_id": 3
+    },
+    {
+      "id": 5,
+      "listing_id": 2,
+      "buyer_id": 2,
+      "seller_id": 6
+    },
+    {
+      "id": 6,
+      "listing_id": 4,
+      "buyer_id": 8,
+      "seller_id": 3
+    },
+    {
+      "id": 7,
+      "listing_id": 20,
+      "buyer_id": 18,
+      "seller_id": 19
+    },
+    {
+      "id": 8,
+      "listing_id": 16,
+      "buyer_id": 23,
+      "seller_id": 15
+    }
+  ],
+  "users": [
+    {
+      "id": 1,
+      "login_id": "admin",
+      "name": "平台管理员",
+      "nickname": "拾集小管家",
+      "role": "admin"
+    },
+    {
+      "id": 2,
+      "login_id": "2023200123",
+      "name": "林知夏",
+      "nickname": "知夏",
+      "role": "student"
+    },
+    {
+      "id": 3,
+      "login_id": "2024100567",
+      "name": "陈屿",
+      "nickname": "陈屿",
+      "role": "student"
+    },
+    {
+      "id": 4,
+      "login_id": "2022200331",
+      "name": "苏晚",
+      "nickname": "苏晚",
+      "role": "student"
+    },
+    {
+      "id": 5,
+      "login_id": "2023100418",
+      "name": "周予安",
+      "nickname": "予安",
+      "role": "student"
+    },
+    {
+      "id": 6,
+      "login_id": "2023200775",
+      "name": "沈嘉禾",
+      "nickname": "嘉禾",
+      "role": "student"
+    },
+    {
+      "id": 7,
+      "login_id": "2023100229",
+      "name": "梁书宁",
+      "nickname": "书宁",
+      "role": "student"
+    },
+    {
+      "id": 8,
+      "login_id": "2022200586",
+      "name": "唐乐仪",
+      "nickname": "乐仪",
+      "role": "student"
+    },
+    {
+      "id": 9,
+      "login_id": "2021100208",
+      "name": "顾承宇",
+      "nickname": "承宇",
+      "role": "student"
+    },
+    {
+      "id": 10,
+      "login_id": "2024200910",
+      "name": "宋知微",
+      "nickname": "知微",
+      "role": "student"
+    },
+    {
+      "id": 11,
+      "login_id": "2023300105",
+      "name": "何见山",
+      "nickname": "见山",
+      "role": "student"
+    },
+    {
+      "id": 12,
+      "login_id": "2023300246",
+      "name": "陆一诺",
+      "nickname": "一诺",
+      "role": "student"
+    },
+    {
+      "id": 13,
+      "login_id": "2022300117",
+      "name": "温以宁",
+      "nickname": "以宁",
+      "role": "student"
+    },
+    {
+      "id": 14,
+      "login_id": "2024200233",
+      "name": "江叙白",
+      "nickname": "叙白",
+      "role": "student"
+    },
+    {
+      "id": 15,
+      "login_id": "2024200440",
+      "name": "贺云舒",
+      "nickname": "云舒",
+      "role": "student"
+    },
+    {
+      "id": 16,
+      "login_id": "2025100188",
+      "name": "叶青禾",
+      "nickname": "青禾",
+      "role": "student"
+    },
+    {
+      "id": 17,
+      "login_id": "2022400102",
+      "name": "程子墨",
+      "nickname": "子墨",
+      "role": "student"
+    },
+    {
+      "id": 18,
+      "login_id": "2023400121",
+      "name": "白露",
+      "nickname": "白露",
+      "role": "student"
+    },
+    {
+      "id": 19,
+      "login_id": "2021500109",
+      "name": "米娅",
+      "nickname": "Mia",
+      "role": "student"
+    },
+    {
+      "id": 20,
+      "login_id": "2023500217",
+      "name": "尹在熙",
+      "nickname": "在熙",
+      "role": "student"
+    },
+    {
+      "id": 21,
+      "login_id": "2022200714",
+      "name": "秦书言",
+      "nickname": "书言",
+      "role": "student"
+    },
+    {
+      "id": 22,
+      "login_id": "2020000301",
+      "name": "罗维桢",
+      "nickname": "维桢",
+      "role": "student"
+    },
+    {
+      "id": 23,
+      "login_id": "2025200319",
+      "name": "许星野",
+      "nickname": "星野",
+      "role": "student"
+    }
+  ],
+  "listings": [
+    {
+      "id": 1,
+      "title": "索尼 WH-1000XM4 头戴式降噪耳机（黑色）",
+      "seller_id": 3,
+      "status": "sold",
+      "price_points": 600
+    },
+    {
+      "id": 2,
+      "title": "雅马哈 F310 民谣吉他 41 寸 + 原装琴包",
+      "seller_id": 6,
+      "status": "active",
+      "price_points": 380
+    },
+    {
+      "id": 3,
+      "title": "罗技 MX Keys 无线键盘 + 原装掌托",
+      "seller_id": 3,
+      "status": "active",
+      "price_points": 280
+    },
+    {
+      "id": 4,
+      "title": "Kindle 电子书阅读器 8G（带保护套 + 充电线）",
+      "seller_id": 3,
+      "status": "reserved",
+      "price_points": 320
+    },
+    {
+      "id": 5,
+      "title": "北欧风 金属护眼台灯（黑色，可调角度）",
+      "seller_id": 9,
+      "status": "sold",
+      "price_points": 72
+    },
+    {
+      "id": 6,
+      "title": "《传播学教程》郭庆光 第二版 + 手写框架笔记",
+      "seller_id": 7,
+      "status": "active",
+      "price_points": 28
+    },
+    {
+      "id": 7,
+      "title": "优衣库 轻型羽绒服 女 M 码 明黄色",
+      "seller_id": 8,
+      "status": "active",
+      "price_points": 150
+    },
+    {
+      "id": 8,
+      "title": "考研英语一 黄皮书真题 2015–2024 + 高频词汇本",
+      "seller_id": 4,
+      "status": "active",
+      "price_points": 45
+    },
+    {
+      "id": 9,
+      "title": "MacBook Air M1 13 寸 8G+256G 深空灰",
+      "seller_id": 14,
+      "status": "active",
+      "price_points": 1680
+    },
+    {
+      "id": 10,
+      "title": "捷安特 公路自行车 S 码｜通勤骑行两用",
+      "seller_id": 3,
+      "status": "active",
+      "price_points": 520
+    },
+    {
+      "id": 11,
+      "title": "小鲸鱼 桌面加湿器 2.5L（静音带夜灯）",
+      "seller_id": 13,
+      "status": "active",
+      "price_points": 85
+    },
+    {
+      "id": 12,
+      "title": "Anker 65W 氮化镓三口充电器（2C1A）",
+      "seller_id": 3,
+      "status": "active",
+      "price_points": 65
+    },
+    {
+      "id": 13,
+      "title": "《新闻学概论》李良荣 第七版 + 期末复习提纲",
+      "seller_id": 7,
+      "status": "sold",
+      "price_points": 36
+    },
+    {
+      "id": 14,
+      "title": "宿舍小书桌 100×60cm｜白色简约款",
+      "seller_id": 18,
+      "status": "active",
+      "price_points": 48
+    },
+    {
+      "id": 15,
+      "title": "铁三角 AT-LP60X 黑胶唱机 + 唱针 + 2 张唱片",
+      "seller_id": 5,
+      "status": "active",
+      "price_points": 520
+    },
+    {
+      "id": 16,
+      "title": "曼昆《经济学原理》第八版 上下册 + 课后题答案",
+      "seller_id": 15,
+      "status": "active",
+      "price_points": 62
+    },
+    {
+      "id": 17,
+      "title": "小米手环 8 NFC 版 + 2 条备用表带",
+      "seller_id": 3,
+      "status": "active",
+      "price_points": 95
+    },
+    {
+      "id": 18,
+      "title": "《西方哲学史》罗素 上下卷（商务印书馆）",
+      "seller_id": 9,
+      "status": "active",
+      "price_points": 55
+    },
+    {
+      "id": 19,
+      "title": "迪卡侬 羽毛球拍 BR 590 对拍 + 6 只球",
+      "seller_id": 11,
+      "status": "reserved",
+      "price_points": 88
+    },
+    {
+      "id": 20,
+      "title": "New Balance 574 复古跑鞋 38 码 卡其棕",
+      "seller_id": 19,
+      "status": "active",
+      "price_points": 180
+    },
+    {
+      "id": 21,
+      "title": "富士 instax mini 11 拍立得（奶白）+ 20 张相纸",
+      "seller_id": 2,
+      "status": "active",
+      "price_points": 260
+    },
+    {
+      "id": 22,
+      "title": "大行 DAHON EEZZ 折叠自行车｜16 寸 9 速",
+      "seller_id": 11,
+      "status": "active",
+      "price_points": 420
+    },
+    {
+      "id": 23,
+      "title": "《算法导论》第三版 英文影印版 + 习题册",
+      "seller_id": 3,
+      "status": "active",
+      "price_points": 68
+    },
+    {
+      "id": 24,
+      "title": "JBL Flip 5 便携蓝牙音箱（黑色）",
+      "seller_id": 3,
+      "status": "reserved",
+      "price_points": 360
+    },
+    {
+      "id": 25,
+      "title": "学院风双肩包 可放 14 寸电脑（灰蓝色）",
+      "seller_id": 21,
+      "status": "active",
+      "price_points": 58
+    },
+    {
+      "id": 26,
+      "title": "富士 X100F 复古数码相机 + 原装皮套",
+      "seller_id": 6,
+      "status": "reserved",
+      "price_points": 1380
+    },
+    {
+      "id": 27,
+      "title": "毕业季｜原木色两门衣柜（可拆装，自提）",
+      "seller_id": 9,
+      "status": "active",
+      "price_points": 128
+    },
+    {
+      "id": 28,
+      "title": "骆驼 户外露营折叠椅两把 + 防潮垫 + 露营灯",
+      "seller_id": 17,
+      "status": "active",
+      "price_points": 78
+    },
+    {
+      "id": 29,
+      "title": "法硕联考《考试分析》+ 配套背诵手册（2025 版）",
+      "seller_id": 12,
+      "status": "pending",
+      "price_points": 78
+    },
+    {
+      "id": 30,
+      "title": "AirPods Pro 2 USB-C 国行 + 原装充电仓",
+      "seller_id": 5,
+      "status": "pending",
+      "price_points": 520
+    },
+    {
+      "id": 31,
+      "title": "奶白色 24 寸行李箱（万向轮 + TSA 海关锁）",
+      "seller_id": 21,
+      "status": "active",
+      "price_points": 120
+    },
+    {
+      "id": 32,
+      "title": "迪卡侬 六角包胶哑铃一对（单只 10kg）",
+      "seller_id": 14,
+      "status": "active",
+      "price_points": 145
+    },
+    {
+      "id": 33,
+      "title": "2026 考研英语全程班网课（可共享账号）",
+      "seller_id": 8,
+      "status": "rejected",
+      "price_points": 120
+    },
+    {
+      "id": 34,
+      "title": "换季衣橱整理｜卫衣 + 衬衫 + 针织开衫（M 码打包）",
+      "seller_id": 2,
+      "status": "draft",
+      "price_points": 88
+    },
+    {
+      "id": 35,
+      "title": "兰蔻 水乳护肤套装（全新未拆，朋友送的）",
+      "seller_id": 20,
+      "status": "off_shelf",
+      "price_points": 199
+    },
+    {
+      "id": 36,
+      "title": "全新未拆 iPhone 15 128G 国行（浅蓝色）",
+      "seller_id": 23,
+      "status": "pending",
+      "price_points": 1888
+    }
+  ]
+}

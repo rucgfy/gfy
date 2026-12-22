@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>拾集 RUC · 课程设计报告</title>
+<style>
+  /* ============================================================
+     拾集 RUC · 课程设计报告 — A4 print master
+     暖纸色 + 人大红 + Noto Serif SC / Noto Sans SC
+     ============================================================ */
+  @page { size: 210mm 297mm; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #d9d0c0;
+    color: #2b221a;
+    font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    font-size: 9.05pt;
+    line-height: 1.6;
+    counter-reset: pageno 0;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .sheet {
+    width: 210mm;
+    height: 296.9mm;
+    background: #f8f3ea;
+    position: relative;
+    overflow: hidden;
+    break-after: page;
+    page-break-after: always;
+    counter-increment: pageno;
+  }
+  .sheet:last-child { break-after: auto; page-break-after: auto; }
+  @media screen {
+    body { padding: 22px 0; }
+    .sheet { margin: 0 auto 20px; box-shadow: 0 14px 46px rgba(40, 25, 10, .28); }
+  }
+
+  /* ---------- running head / foot ---------- */
+  .s-head {
+    position: absolute; left: 19mm; right: 19mm; top: 9.3mm;
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 2.4mm;
+    border-bottom: .25mm solid #e0d5c2;
+    font-size: 7.7pt; color: #8c7c67; letter-spacing: .06em;
+  }
+  .s-head .brand { display: flex; align-items: center; gap: 2.2mm; color: #382d23; font-family: "Noto Serif SC", serif; font-weight: 700; font-size: 8.3pt; letter-spacing: .04em; }
+  .s-head .mini-seal { width: 5.2mm; height: 5.2mm; border-radius: 1.4mm; background: #9b1c2c; color: #f8edda; display: inline-flex; align-items: center; justify-content: center; font-family: "Noto Serif SC", serif; font-size: 8.4pt; line-height: 1; }
+  .s-head .chap { font-family: "Noto Sans SC", sans-serif; }
+  .s-foot {
+    position: absolute; left: 19mm; right: 19mm; bottom: 7.6mm;
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 2.2mm; border-top: .25mm solid #e0d5c2;
+    font-size: 7.2pt; color: #968672; letter-spacing: .04em;
+  }
+  .s-foot .mid { letter-spacing: .12em; color: #b3a38d; }
+  .s-foot .pn { font-family: Georgia, "Noto Serif SC", serif; font-size: 9.2pt; color: #9b1c2c; font-weight: 700; letter-spacing: .02em; }
+  .s-foot .pn::after { content: counter(pageno, decimal-leading-zero); }
+  .s-body { position: absolute; left: 19mm; right: 19mm; top: 21.5mm; bottom: 15.5mm; }
+
+  p { margin: 0 0 1.5mm; text-align: justify; }
+  strong { color: #6d1420; font-weight: 700; }
+  a { color: #9b1c2c; text-decoration: none; }
+  .mono { font-family: Consolas, "Cascadia Mono", monospace; font-size: .93em; }
+  .nowrap { white-space: nowrap; }
+
+  /* ---------- chapter opener ---------- */
+  .ch-open { display: flex; align-items: flex-end; gap: 4.5mm; border-bottom: .7mm solid #2b211a; padding-bottom: 3mm; margin-bottom: 3.2mm; }
+  .ch-no { font-family: Georgia, "Noto Serif SC", serif; font-size: 36pt; line-height: .82; font-weight: 700; color: #9b1c2c; letter-spacing: -.02em; }
+  .ch-meta { flex: 1; padding-bottom: .6mm; }
+  .ch-kicker { font-family: Georgia, "Noto Sans SC", sans-serif; font-size: 6.7pt; letter-spacing: .2em; color: #9a8a75; font-weight: 600; margin-bottom: 1mm; }
+  .ch-kicker b { color: #9b1c2c; font-weight: 700; }
+  .ch-title { font-family: "Noto Serif SC", "SimSun", serif; font-size: 22pt; font-weight: 700; color: #221c17; line-height: 1.24; letter-spacing: .02em; margin: 0; }
+  .ch-lead { font-family: "Noto Serif SC", serif; font-size: 9.2pt; color: #5e5142; line-height: 1.62; margin: 2.2mm 0 0; padding-left: 3mm; border-left: .8mm solid #ae8547; }
+
+  /* ---------- section headings ---------- */
+  .sec { margin-top: 3.1mm; }
+  .sec.first { margin-top: 0; }
+  .sec-t { display: flex; align-items: baseline; gap: 2.2mm; font-family: "Noto Serif SC", "SimSun", serif; font-size: 12.2pt; font-weight: 700; color: #2b211a; margin: 0 0 1.3mm; line-height: 1.35; letter-spacing: .01em; }
+  .sec-t .no { font-family: Georgia, serif; font-size: 10pt; color: #9b1c2c; font-weight: 700; letter-spacing: .02em; }
+  .sec-t .en { margin-left: auto; font-family: Georgia, sans-serif; font-size: 6.8pt; letter-spacing: .16em; color: #b3a38d; font-weight: 500; }
+  .sub-t { font-family: "Noto Sans SC", sans-serif; font-size: 9.4pt; font-weight: 700; color: #3b3027; margin: 2.3mm 0 .8mm; display: flex; align-items: center; gap: 1.8mm; }
+  .sub-t::before { content: ""; width: 2.4mm; height: 2.4mm; background: #ae8547; transform: rotate(45deg); display: inline-block; flex: 0 0 auto; }
+
+  /* ---------- lists ---------- */
+  ul.klist { list-style: none; margin: 1.1mm 0 1.6mm; padding: 0; display: flex; flex-direction: column; gap: .85mm; }
+  ul.klist li { position: relative; padding-left: 4.4mm; font-size: 8.65pt; line-height: 1.55; color: #3b3027; text-align: justify; }
+  ul.klist li::before { content: ""; position: absolute; left: .4mm; top: 1.9mm; width: 1.8mm; height: 1.8mm; border-radius: 50%; background: #9b1c2c; }
+  ul.klist li b, ol.klist li b { color: #6d1420; }
+  ol.klist { margin: 1.1mm 0 1.6mm; padding: 0 0 0 4.4mm; display: flex; flex-direction: column; gap: .7mm; font-size: 8.65pt; line-height: 1.55; }
+
+  /* ---------- tables ---------- */
+  .tbl { width: 100%; border-collapse: collapse; font-size: 7.85pt; line-height: 1.46; margin: 1.4mm 0 1.1mm; }
+  .tbl th { background: #2b211a; color: #f8efdf; text-align: left; padding: 1.05mm 1.8mm; font-weight: 600; font-size: 7.5pt; letter-spacing: .03em; }
+  .tbl td { padding: .9mm 1.8mm; border-bottom: .22mm solid #e4dac8; vertical-align: top; color: #3e342b; }
+  .tbl tbody tr:nth-child(even) td { background: rgba(255, 253, 248, .78); }
+  .tbl.compact { font-size: 7.35pt; line-height: 1.38; }
+  .tbl.compact th { padding: .8mm 1.5mm; font-size: 7.15pt; }
+  .tbl.compact td { padding: .66mm 1.5mm; }
+  .tbl .num { font-family: Consolas, "Cascadia Mono", monospace; font-size: 7.3pt; white-space: nowrap; }
+  .tbl .c, .tbl th.c { text-align: center; }
+  .tbl .r { text-align: right; }
+  .tbl td.b { font-weight: 600; color: #2b211a; }
+  .tbl .red { color: #9b1c2c; font-weight: 700; }
+  .tbl .ok { color: #3f5b4c; font-weight: 700; }
+  .tbl-cap { font-size: 7.4pt; color: #8a7b68; margin: 1.2mm 0 .4mm; letter-spacing: .02em; display: flex; justify-content: space-between; align-items: baseline; }
+  .tbl-cap b { color: #9b1c2c; font-weight: 700; margin-right: 1.4mm; }
+  .tbl-cap .src { font-size: 7pt; color: #ad9d89; letter-spacing: .04em; }
+
+  /* ---------- callout ---------- */
+  .callout { position: relative; background: #fbf5ea; border-left: .9mm solid #ae8547; border-radius: 0 2.6mm 2.6mm 0; padding: 1.8mm 3.2mm 1.6mm; font-size: 8.35pt; line-height: 1.55; color: #4a3d2f; margin: 1.9mm 0; }
+  .callout .ct { display: block; font-size: 7pt; letter-spacing: .14em; color: #9a6c26; font-weight: 700; margin-bottom: .5mm; }
+  .callout.red { background: #fbf1ef; border-left-color: #9b1c2c; }
+  .callout.red .ct { color: #9b1c2c; }
+  .callout.dark { background: #241c16; color: #eadfcd; border-left-color: #ae8547; }
+  .callout.dark .ct { color: #d8b47c; }
+  .callout.dark strong { color: #f3dfc0; }
+  .callout p { margin: 0; font-size: inherit; line-height: inherit; }
+
+  /* ---------- cards ---------- */
+  .pcards { display: grid; grid-template-columns: 1fr 1fr; gap: 2.2mm 2.6mm; margin: 1.6mm 0 1.5mm; }
+  .pcard { background: #fffdf8; border: .25mm solid #e5dac8; border-radius: 2.8mm; padding: 2.1mm 3mm 1.9mm; }
+  .pcard .pc-no { font-family: Georgia, serif; font-size: 8.6pt; color: #9b1c2c; font-weight: 700; letter-spacing: .08em; }
+  .pcard .pc-t { font-family: "Noto Serif SC", serif; font-size: 10.3pt; font-weight: 700; color: #2b211a; margin: .3mm 0 .5mm; }
+  .pcard p { font-size: 8.3pt; line-height: 1.52; color: #5b4f42; margin: 0; text-align: justify; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2mm; margin: 1.9mm 0 1.7mm; }
+  .stat { background: #fffdf8; border: .25mm solid #e5dac8; border-radius: 2.6mm; padding: 1.9mm 2.8mm 1.7mm; }
+  .stat .v { font-family: Georgia, "Noto Serif SC", serif; font-size: 16pt; font-weight: 700; color: #9b1c2c; line-height: 1.06; }
+  .stat .v small { font-family: "Noto Sans SC", sans-serif; font-size: 7.6pt; color: #8a7b68; font-weight: 400; margin-left: .6mm; }
+  .stat .l { font-size: 7.4pt; color: #5b4f42; margin-top: .6mm; line-height: 1.42; }
+
+  /* ---------- figures ---------- */
+  figure.fig { margin: 1.6mm 0 1.3mm; }
+  figure.fig img { width: 100%; display: block; border-radius: 2.2mm; border: .25mm solid #e2d7c5; }
+  figure.fig figcaption { font-size: 7.35pt; color: #7f705c; text-align: center; margin-top: 1mm; line-height: 1.5; }
+  figure.fig figcaption b { color: #9b1c2c; font-weight: 700; margin-right: 1.2mm; }
+  .shot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.1mm 3mm; margin: 1.6mm 0 1mm; }
+  .shot { margin: 0; }
+  .shot img { width: 100%; display: block; border-radius: 2.2mm; border: .25mm solid #dcd0bb; box-shadow: 0 1.2mm 3.6mm rgba(60, 40, 18, .14); }
+  .shot .cap { font-size: 7.05pt; color: #7f705c; margin-top: .9mm; line-height: 1.45; }
+  .shot .cap b { color: #3b3027; font-weight: 700; }
+  .shot.full { grid-column: 1 / -1; }
+  .shot.full img { width: 84%; margin: 0 auto; }
+  .shot.homefull img { width: 79%; margin: 0 auto; }
+
+  /* ---------- code ---------- */
+  pre.code { background: #241c16; color: #e9dfce; border-radius: 2.6mm; padding: 1.8mm 3mm 1.7mm; font-family: "Cascadia Mono", Consolas, monospace; font-size: 6.55pt; line-height: 1.44; margin: 1.6mm 0 .8mm; white-space: pre; overflow: hidden; letter-spacing: 0; }
+  pre.code .c { color: #a99984; }
+  pre.code .k { color: #e6b77f; }
+  pre.code .s { color: #abc59e; }
+  pre.code .n { color: #e9a69c; }
+  .code-cap { font-size: 7.05pt; color: #7f705c; margin: 0 0 1.6mm; line-height: 1.45; }
+  .code-cap b { color: #9b1c2c; margin-right: 1.2mm; }
+
+  /* ---------- two columns ---------- */
+  .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  .cols2.gap-s { gap: 3.6mm; }
+  .divider { height: .25mm; background: #e0d5c2; margin: 4.2mm 0; }
+
+  /* ---------- reference / small ---------- */
+  .small { font-size: 8pt; color: #6d5e4d; line-height: 1.6; }
+  .tiny { font-size: 7.05pt; color: #8a7b68; line-height: 1.5; }
+  .sup { font-size: 6.6pt; vertical-align: super; color: #9b1c2c; font-weight: 700; margin-left: .4mm; }
+  .badge { display: inline-block; font-size: 7pt; letter-spacing: .06em; padding: .35mm 1.5mm; border-radius: 99mm; background: #f3e7d3; color: #7d5a22; font-weight: 700; white-space: nowrap; }
+  .badge.red { background: #f8e4e1; color: #8c2130; }
+  .badge.green { background: #e9f0e6; color: #3f5b4c; }
+
+  /* ============================================================
+     COVER
+     ============================================================ */
+  .cover { background: #6d1420; color: #f8efdf; }
+  .cover .cv-bg { position: absolute; inset: 0; background:
+      radial-gradient(120mm 105mm at 87% 8%, rgba(230, 183, 127, .23), transparent 66%),
+      radial-gradient(150mm 130mm at 8% 100%, rgba(20, 8, 6, .55), transparent 70%),
+      linear-gradient(152deg, #7e1523 0%, #8c1a29 44%, #5f101b 100%); }
+  .cover .cv-grain { position: absolute; inset: 0; opacity: .16; background-image: radial-gradient(rgba(255, 238, 213, .8) .35mm, transparent .45mm); background-size: 2.3mm 2.3mm; }
+  .cover .cv-watermark { position: absolute; right: -8mm; bottom: -30mm; font-family: "Noto Serif SC", serif; font-weight: 700; font-size: 210pt; color: rgba(248, 239, 223, .055); line-height: 1; letter-spacing: 0; }
+  .cover .cv-top { position: absolute; left: 20mm; right: 20mm; top: 15mm; display: flex; justify-content: space-between; align-items: center; font-size: 7.6pt; letter-spacing: .16em; color: #e3c9a7; }
+  .cover .cv-brand { display: flex; align-items: center; gap: 2.4mm; font-family: "Noto Serif SC", serif; font-size: 9.6pt; letter-spacing: .06em; color: #f8efdf; }
+  .cover .cv-seal { width: 7.4mm; height: 7.4mm; border-radius: 2mm; background: #f8e9d2; color: #7e1523; display: inline-flex; align-items: center; justify-content: center; font-size: 11pt; font-weight: 700; }
+  .cover .cv-issue { font-family: Georgia, serif; letter-spacing: .18em; font-size: 7.4pt; }
+  .cover .cv-left { position: absolute; left: 20mm; top: 47mm; width: 112mm; }
+  .cover .cv-kicker { font-size: 8.2pt; letter-spacing: .22em; color: #e7c08b; font-weight: 600; margin-bottom: 6mm; }
+  .cover .cv-kicker span { display: inline-block; border: .3mm solid rgba(231, 192, 139, .55); border-radius: 99mm; padding: .8mm 2.4mm; margin-left: 2.6mm; letter-spacing: .12em; font-size: 7.5pt; }
+  .cover h1.cv-title { font-family: "Noto Serif SC", "SimSun", serif; font-size: 63pt; font-weight: 700; line-height: 1.12; margin: 0 0 4mm; letter-spacing: .02em; color: #fbf3e4; }
+  .cover h1.cv-title span { font-family: Georgia, "Times New Roman", serif; font-size: 44pt; letter-spacing: .04em; font-weight: 700; color: #e6bd82; margin-left: 3mm; }
+  .cover .cv-tag { font-family: "Noto Serif SC", serif; font-size: 23pt; font-weight: 600; line-height: 1.5; color: #f7e9d1; letter-spacing: .04em; margin: 0 0 6mm; }
+  .cover .cv-rule { width: 22mm; height: .6mm; background: #e6bd82; margin: 0 0 5mm; }
+  .cover .cv-desc { font-size: 9.8pt; line-height: 1.95; color: #e6d3b6; margin: 0 0 8mm; max-width: 98mm; text-align: left; }
+  .cover .cv-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4mm 5mm; font-size: 8pt; }
+  .cover .cv-meta div { border-top: .25mm solid rgba(230, 189, 130, .38); padding-top: 1.8mm; }
+  .cover .cv-meta span { display: block; font-size: 6.9pt; letter-spacing: .14em; color: #cba97a; margin-bottom: .8mm; }
+  .cover .cv-meta b { font-weight: 600; color: #f8efdf; font-size: 8.5pt; letter-spacing: .02em; }
+  .cover .cv-right { position: absolute; right: 20mm; top: 38mm; width: 58mm; }
+  .cover .cv-photo { position: relative; margin: 0; width: 58mm; height: 78mm; border-radius: 3mm; overflow: hidden; box-shadow: 0 6mm 16mm rgba(15, 6, 4, .42); border: .35mm solid rgba(248, 239, 223, .35); transform: rotate(1.4deg); }
+  .cover .cv-photo img { width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(.84) sepia(.12) contrast(1.03); }
+  .cover .cv-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(35, 13, 10, 0) 50%, rgba(35, 13, 10, .68) 100%); }
+  .cover .cv-photo figcaption { position: absolute; left: 4mm; right: 4mm; bottom: 4mm; z-index: 2; font-size: 7.4pt; letter-spacing: .08em; color: #f5e6cf; display: flex; justify-content: space-between; }
+  .cover .cv-stamp { position: absolute; right: 20mm; top: 131mm; width: 24mm; height: 24mm; border-radius: 50%; border: .55mm solid rgba(230, 189, 130, .82); color: #f1d3a2; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: "Noto Serif SC", serif; font-size: 11.5pt; font-weight: 700; letter-spacing: .08em; line-height: 1.3; transform: rotate(-8deg); background: rgba(95, 16, 27, .62); }
+  .cover .cv-stamp small { font-family: Georgia, serif; font-size: 5.4pt; letter-spacing: .18em; margin-top: 1mm; opacity: .8; }
+  .cover .cv-note { display: none; }
+  .cover .cv-bottom { position: absolute; left: 20mm; right: 20mm; bottom: 15mm; border-top: .3mm solid rgba(230, 189, 130, .42); padding-top: 3.4mm; display: flex; justify-content: space-between; align-items: flex-end; font-size: 7.7pt; color: #e2c8a1; letter-spacing: .05em; }
+  .cover .cv-bottom b { display: block; font-family: "Noto Serif SC", serif; font-size: 10.5pt; color: #fbf3e4; font-weight: 600; letter-spacing: .06em; margin-bottom: 1mm; }
+  .cover .cv-bottom .right { text-align: right; line-height: 1.7; font-size: 7.2pt; color: #d5b991; }
+
+  /* ============================================================
+     ABSTRACT / TOC
+     ============================================================ */
+  .abs-head { display: flex; align-items: flex-end; justify-content: space-between; border-bottom: .7mm solid #2b211a; padding-bottom: 3.2mm; margin-bottom: 5mm; }
+  .abs-head h2 { font-family: "Noto Serif SC", serif; font-size: 27pt; font-weight: 700; margin: 0; line-height: 1.1; letter-spacing: .04em; }
+  .abs-head .abs-en { text-align: right; font-family: Georgia, serif; font-size: 7.6pt; letter-spacing: .22em; color: #9b8b77; line-height: 1.7; }
+  .abs-head .abs-en b { display: block; font-size: 10pt; color: #9b1c2c; letter-spacing: .18em; }
+  .abstract p { font-size: 9.85pt; line-height: 1.95; margin-bottom: 2.8mm; text-align: justify; }
+  .abstract p:first-of-type::first-letter { font-family: "Noto Serif SC", serif; font-size: 28pt; float: left; line-height: .98; margin: 1mm 1.6mm 0 0; color: #9b1c2c; font-weight: 700; }
+  .kw { margin: 4mm 0 3mm; padding: 3mm 4mm; background: #fbf5ea; border-left: .9mm solid #ae8547; border-radius: 0 2.5mm 2.5mm 0; font-size: 9.1pt; line-height: 1.8; color: #4a3d2f; }
+  .kw b { color: #8a5c1c; letter-spacing: .08em; margin-right: 2mm; font-size: 8pt; }
+  .abs-divider { display: flex; align-items: center; gap: 3mm; margin: 5.5mm 0 3.2mm; font-family: Georgia, serif; font-size: 7.4pt; letter-spacing: .2em; color: #a3937e; }
+  .abs-divider::before, .abs-divider::after { content: ""; height: .25mm; background: #e0d5c2; flex: 1; }
+  .en-abs { font-family: Georgia, "Noto Serif SC", serif; font-size: 9.2pt; line-height: 1.78; color: #4c4034; }
+  .en-abs p { margin-bottom: 2.2mm; text-align: justify; }
+  .en-abs .kw-en { margin-top: 2.6mm; padding: 2.3mm 3.4mm; border: .25mm solid #e5dac8; border-radius: 2.2mm; font-size: 8.4pt; color: #5a4d3e; background: #fffdf8; }
+
+  .toc-head { display: flex; align-items: flex-end; justify-content: space-between; border-bottom: .7mm solid #2b211a; padding-bottom: 2.4mm; margin-bottom: 2.4mm; }
+  .toc-head h2 { font-family: "Noto Serif SC", serif; font-size: 24pt; font-weight: 700; margin: 0; line-height: 1.1; letter-spacing: .04em; }
+  .toc-head .toc-en { font-family: Georgia, serif; font-size: 7.6pt; letter-spacing: .22em; color: #9b8b77; text-align: right; line-height: 1.7; }
+  .toc-head .toc-en b { display: block; font-size: 10pt; color: #9b1c2c; letter-spacing: .18em; }
+  .toc-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8mm; align-items: start; }
+  .toc-col { min-width: 0; }
+  .toc-ch { display: flex; align-items: baseline; gap: 1.6mm; margin-top: 2.6mm; padding-bottom: .55mm; border-bottom: .25mm solid #d9cdb9; break-inside: avoid; }
+  .toc-ch .no { font-family: Georgia, serif; font-size: 9.8pt; color: #9b1c2c; font-weight: 700; width: 6mm; }
+  .toc-ch .nm { font-family: "Noto Serif SC", serif; font-size: 10.7pt; font-weight: 700; color: #2b211a; letter-spacing: .02em; }
+  .toc-ch .en { display: none; }
+  .toc-ch .pg { margin-left: auto; font-family: Georgia, serif; font-size: 8.6pt; font-weight: 700; color: #9b1c2c; }
+  .toc-sub { display: flex; align-items: baseline; gap: 1.4mm; padding: .42mm 0 .42mm 6.8mm; font-size: 8.1pt; color: #4a3d2f; line-height: 1.5; }
+  .toc-sub .sn { color: #9b8b77; font-family: Georgia, serif; font-size: 7.1pt; width: 6.6mm; flex: 0 0 6.6mm; }
+  .toc-sub .dots { flex: 1; border-bottom: .22mm dotted #d3c6b2; margin: 0 1.4mm; transform: translateY(-.6mm); }
+  .toc-sub .pg { font-family: Georgia, serif; font-size: 7.6pt; color: #6d5e4d; }
+  .toc-foot { margin-top: 2.6mm; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 3.5mm; }
+  .toc-box { min-width: 0; }
+  .toc-box .row span:first-child { min-width: 0; }
+  .toc-box { background: #fffdf8; border: .25mm solid #e5dac8; border-radius: 2.6mm; padding: 2mm 3mm; min-width: 0; }
+  .toc-box h4 { margin: 0 0 1mm; font-family: "Noto Serif SC", serif; font-size: 8.6pt; color: #2b211a; letter-spacing: .04em; }
+  .toc-box .row { display: flex; justify-content: space-between; gap: 2mm; font-size: 7pt; color: #5b4f42; line-height: 1.6; }
+  .toc-box .row span:last-child { font-family: Georgia, serif; color: #9b1c2c; white-space: nowrap; }
+  .toc-box .row span:only-child { white-space: normal; font-family: "Noto Sans SC", sans-serif; color: #5b4f42; }
+
+  /* ---------- references ---------- */
+  ol.refs { margin: 2mm 0 0; padding-left: 0; list-style: none; counter-reset: ref; }
+  ol.refs li { position: relative; padding-left: 8.4mm; margin-bottom: 1.75mm; font-size: 8.25pt; line-height: 1.58; color: #3e342b; text-align: left; }
+  ol.refs li::before { counter-increment: ref; content: "[" counter(ref, decimal-leading-zero) "]"; position: absolute; left: 0; top: 0; font-family: Georgia, serif; font-size: 8.4pt; color: #9b1c2c; font-weight: 700; }
+  ol.refs li .url { font-family: Consolas, monospace; font-size: 7.7pt; color: #7c5a3a; word-break: break-all; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ 01 COVER -->
+<section class="sheet cover">
+  <div class="cv-bg"></div>
+  <div class="cv-grain"></div>
+  <div class="cv-watermark">拾</div>
+
+  <div class="cv-top">
+    <div class="cv-brand"><span class="cv-seal">拾</span> SHIJI RUC <span style="opacity:.6">/</span> CAMPUS CIRCULAR MARKET</div>
+    <div class="cv-issue">COURSE DESIGN REPORT · 2026</div>
+  </div>
+
+  <div class="cv-left">
+    <div class="cv-kicker">中国人民大学 · 课程设计报告<span>教学演示项目</span></div>
+    <h1 class="cv-title">拾集<span>RUC</span></h1>
+    <div class="cv-tag">让好物，<br/>在校园里再走一程。</div>
+    <div class="cv-rule"></div>
+    <p class="cv-desc">
+      中国人民大学校园二手交易平台课程设计。<br/>
+      学号 + 密码登录，积分模拟交易；把发布、审核、议价、托管、交接、结算与评价，走成一条可验证的完整闭环。
+    </p>
+    <div class="cv-meta">
+      <div><span>项目名称</span><b>拾集 RUC · 校园二手交易平台</b></div>
+      <div><span>项目类型</span><b>Web 应用 · 课程设计</b></div>
+      <div><span>技术栈</span><b>React 19 · Express 5 · SQLite</b></div>
+      <div><span>完成时间</span><b>2026 年 12 月</b></div>
+    </div>
+  </div>
+
+  <div class="cv-right">
+    <figure class="cv-photo">
+      <img src="assets/hero-1.jpg" alt="图书馆弧形书架" />
+      <figcaption><span>校园闲置流转 · 第一辑</span><span>ISSUE 01</span></figcaption>
+    </figure>
+  </div>
+  <div class="cv-stamp">实事求是<small>物尽其用</small></div>
+  <div class="cv-note">“一本写满批注的教材，<br/>一辆陪你穿过明德广场的自行车。”</div>
+
+  <div class="cv-bottom">
+    <div><b>课程设计项目组</b>中国人民大学 · 2026 年 12 月</div>
+    <div class="right">教学演示用途，不代表学校官方<br/>姓名、学号、交易与聊天均为虚构数据</div>
+  </div>
+</section>
+
+<!-- ============================================================ 02 ABSTRACT -->
+<section class="sheet">
+  <header class="s-head">
+    <span class="brand"><span class="mini-seal">拾</span> 拾集 RUC · 课程设计报告</span>
+    <span class="chap">摘要 / ABSTRACT</span>
+  </header>
+  <div class="s-body">
+    <div class="abs-head">
+      <h2>摘要</h2>
+      <div class="abs-en">ABSTRACT<b>SHIJI RUC</b></div>
+    </div>
+    <div class="abstract">
+      <p>在校园里，教材、耳机、自行车、台灯与毕业季的旧物，往往只在微信群里短暂出现，随后被刷屏淹没。信息碎片化、价格靠口头约定、交接缺少凭证、售后无门，是校园闲置流转长期存在的摩擦。本文以中国人民大学多校区、多学院、毕业季集中流转的场景为背景，设计并实现了校园二手交易平台<strong>「拾集 RUC」</strong>。</p>
+      <p>系统采用 React 19、TypeScript、Express 5、node:sqlite 与 Vite 8 构建模块化单体 Web 应用，以“学号 + 密码”登录和积分模拟交易为课程演示前提，覆盖发布审核、检索筛选、收藏关注、求购、议价、下单托管、交接码、确认结算、取消退款、售后仲裁、双向评价、站内消息、通知、签到与运营后台等完整链路。设计重点有三：其一，用显式订单状态机约束 7 个状态与有向迁移，所有状态变更、积分流水、订单事件与通知都在同一个 SQLite 事务内完成；其二，以复式账本作为积分的唯一写入路径，要求每笔 transfer 的有符号分录之和为 0，并区分用户可用 / 冻结与系统发行、手续费账户，使守恒与可审计成为机制而非口号；其三，用部分唯一索引、条件更新与幂等返回处理并发下单、重复支付与重复确认，配合 15 分钟支付超时与 72 小时自动确认的维护任务。</p>
+      <p>系统交付了 24 张数据表、70 个 REST 路由、30 个页面组件，以及可复现的种子数据：23 个账号、36 件商品、10 笔订单（覆盖全部 7 种订单状态）、91 笔积分流水。后端集成测试 24 / 24 通过；<strong>Playwright E2E 7 个 spec、22 个用例全部通过</strong>；账本审计显示种子积分为 <span class="nowrap">43,779 可用 + 768 冻结 + (−44,560) 发行 + 13 手续费 = 0</span>。界面以暖纸色、人大红与 Noto Serif SC 衬线标题构造校刊编辑感，适配 390–1440 宽度，并补齐骨架、空态、错误态与可访问性基线。实践表明，在课程规模下，一套边界清晰、可验证的模块化单体，足以把校园二手交易的“信任”落到可执行的规则与代码上。</p>
+    </div>
+    <div class="kw"><b>关键词</b>校园二手交易平台；积分复式记账；订单状态机；并发控制；React 19；Express 5；SQLite</div>
+
+    <div class="abs-divider">ENGLISH ABSTRACT</div>
+    <div class="en-abs">
+      <p>Second-hand trading on university campuses is frequent yet fragile. Listings scatter across chat groups, prices are agreed verbally, handovers leave no record, and disputes are hard to trace. This report presents <em>Shiji RUC</em>, a campus second-hand marketplace designed for Renmin University of China, built as a modular monolith with React 19, TypeScript, Express 5, node:sqlite and Vite 8. Students sign in with a student number and password, and trade with simulated points.</p>
+      <p>The system covers the whole loop: listing review, search and discovery, favourites and wanted posts, offers, escrow-style payment, a six-digit handover code, confirmation, cancellation and refunds, dispute arbitration, two-way reviews, messaging, notifications, daily check-in and an operations console. The design centres on an explicit order state machine, a single-write double-entry point ledger whose transfers always sum to zero, and concurrency controls built from a partial unique index, conditional updates and idempotent endpoints. The seeded dataset contains 23 accounts, 36 listings and 10 orders spanning all seven order states; 24 of 24 API integration tests pass, and the ledger is balanced at 43,779 available + 768 frozen − 44,560 issued + 13 fees = 0.</p>
+      <div class="kw-en"><b>KEYWORDS</b>　campus second-hand marketplace; double-entry ledger; order state machine; concurrency control; React; Express; SQLite</div>
+    </div>
+  </div>
+  <footer class="s-foot"><span>中国人民大学 · 课程设计项目</span><span class="mid">让好物，在校园里再走一程</span><span class="pn"></span></footer>
+</section>
+
+<!-- ============================================================ 03 TOC -->
+<section class="sheet">
+  <header class="s-head">
+    <span class="brand"><span class="mini-seal">拾</span> 拾集 RUC · 课程设计报告</span>
+    <span class="chap">目录 / CONTENTS</span>
+  </header>
+  <div class="s-body">
+    <div class="toc-head">
+      <h2>目录</h2>
+      <div class="toc-en">CONTENTS<b>2026 · DEC</b></div>
+    </div>
+            <div class="toc-grid">
+      <div class="toc-col">
+        <div class="toc-sub"><span class="sn">00</span><span>摘要 / Abstract</span><span class="dots"></span><span class="pg">02</span></div>
+        <div class="toc-ch"><span class="no">01</span><span class="nm">项目背景与目标</span><span class="en">BACKGROUND &amp; GOALS</span><span class="pg">04</span></div>
+        <div class="toc-sub"><span class="sn">1.1</span><span>校园闲置流转的四个摩擦</span><span class="dots"></span><span class="pg">04</span></div>
+        <div class="toc-sub"><span class="sn">1.2</span><span>设计目标与验收证据</span><span class="dots"></span><span class="pg">04</span></div>
+        <div class="toc-sub"><span class="sn">1.3</span><span>范围、边界与演示假设</span><span class="dots"></span><span class="pg">05</span></div>
+        <div class="toc-sub"><span class="sn">1.4</span><span>工程分工与协作约束</span><span class="dots"></span><span class="pg">05</span></div>
+        <div class="toc-sub"><span class="sn">1.5</span><span>关键数据一览</span><span class="dots"></span><span class="pg">05</span></div>
+        <div class="toc-ch"><span class="no">02</span><span class="nm">需求分析</span><span class="en">REQUIREMENTS</span><span class="pg">06</span></div>
+        <div class="toc-sub"><span class="sn">2.1</span><span>用户角色与权限矩阵</span><span class="dots"></span><span class="pg">06</span></div>
+        <div class="toc-sub"><span class="sn">2.2</span><span>三条核心场景</span><span class="dots"></span><span class="pg">06</span></div>
+        <div class="toc-sub"><span class="sn">2.3</span><span>功能需求清单</span><span class="dots"></span><span class="pg">07</span></div>
+        <div class="toc-sub"><span class="sn">2.4</span><span>非功能需求</span><span class="dots"></span><span class="pg">07</span></div>
+        <div class="toc-sub"><span class="sn">2.5</span><span>约束与假设</span><span class="dots"></span><span class="pg">07</span></div>
+        <div class="toc-ch"><span class="no">03</span><span class="nm">系统设计</span><span class="en">SYSTEM DESIGN</span><span class="pg">08</span></div>
+        <div class="toc-sub"><span class="sn">3.1</span><span>总体架构与四项架构决策</span><span class="dots"></span><span class="pg">08</span></div>
+        <div class="toc-sub"><span class="sn">3.2</span><span>模块划分与职责边界</span><span class="dots"></span><span class="pg">09</span></div>
+        <div class="toc-sub"><span class="sn">3.3</span><span>数据库设计与核心 ER 关系</span><span class="dots"></span><span class="pg">09</span></div>
+        <div class="toc-sub"><span class="sn">3.4</span><span>订单状态机：7 个状态、10 条有向迁移</span><span class="dots"></span><span class="pg">10</span></div>
+        <div class="toc-sub"><span class="sn">3.5</span><span>积分复式账本：一份可对账的信任</span><span class="dots"></span><span class="pg">11</span></div>
+        <div class="toc-sub"><span class="sn">3.6</span><span>安全、权限与隐私设计</span><span class="dots"></span><span class="pg">11</span></div>
+      </div>
+      <div class="toc-col">
+        <div class="toc-ch"><span class="no">04</span><span class="nm">详细实现</span><span class="en">IMPLEMENTATION</span><span class="pg">13</span></div>
+        <div class="toc-sub"><span class="sn">4.1</span><span>认证、会话与账号生命周期</span><span class="dots"></span><span class="pg">13</span></div>
+        <div class="toc-sub"><span class="sn">4.2</span><span>商品发布、审核与搜索</span><span class="dots"></span><span class="pg">13</span></div>
+        <div class="toc-sub"><span class="sn">4.3</span><span>交易主链路：事务、幂等与维护任务</span><span class="dots"></span><span class="pg">14</span></div>
+        <div class="toc-sub"><span class="sn">4.4</span><span>报价与撮合：从议价到订单</span><span class="dots"></span><span class="pg">14</span></div>
+        <div class="toc-sub"><span class="sn">4.5</span><span>纠纷仲裁：退款还是放款</span><span class="dots"></span><span class="pg">14</span></div>
+        <div class="toc-sub"><span class="sn">4.6</span><span>消息、通知、签到与管理后台</span><span class="dots"></span><span class="pg">15</span></div>
+        <div class="toc-sub"><span class="sn">4.7</span><span>前端实现与设计取舍</span><span class="dots"></span><span class="pg">15</span></div>
+        <div class="toc-ch"><span class="no">05</span><span class="nm">界面设计与展示</span><span class="en">INTERFACE &amp; VISUAL DESIGN</span><span class="pg">16</span></div>
+        <div class="toc-sub"><span class="sn">5.1</span><span>视觉语言与设计系统</span><span class="dots"></span><span class="pg">16</span></div>
+        <div class="toc-sub"><span class="sn">5.2</span><span>首页、登录与发现链路</span><span class="dots"></span><span class="pg">16</span></div>
+        <div class="toc-sub"><span class="sn">5.3</span><span>商品详情、订单与个人中心</span><span class="dots"></span><span class="pg">17</span></div>
+        <div class="toc-sub"><span class="sn">5.4</span><span>管理后台：克制的秩序感</span><span class="dots"></span><span class="pg">18</span></div>
+        <div class="toc-sub"><span class="sn">5.5</span><span>移动端与响应式</span><span class="dots"></span><span class="pg">18</span></div>
+        <div class="toc-ch"><span class="no">06</span><span class="nm">测试与质量</span><span class="en">TESTING &amp; QUALITY</span><span class="pg">19</span></div>
+        <div class="toc-sub"><span class="sn">6.1</span><span>测试策略、环境与分工</span><span class="dots"></span><span class="pg">19</span></div>
+        <div class="toc-sub"><span class="sn">6.2</span><span>后端接口测试：24 / 24 通过</span><span class="dots"></span><span class="pg">19</span></div>
+        <div class="toc-sub"><span class="sn">6.3</span><span>端到端测试与 QA 验收</span><span class="dots"></span><span class="pg">19</span></div>
+        <div class="toc-sub"><span class="sn">6.4</span><span>安全测试与质量结论</span><span class="dots"></span><span class="pg">20</span></div>
+        <div class="toc-ch"><span class="no">07</span><span class="nm">总结与展望</span><span class="en">CONCLUSION &amp; OUTLOOK</span><span class="pg">21</span></div>
+        <div class="toc-sub"><span class="sn">7.1</span><span>工作总结</span><span class="dots"></span><span class="pg">21</span></div>
+        <div class="toc-sub"><span class="sn">7.2</span><span>不足与迭代方向</span><span class="dots"></span><span class="pg">21</span></div>
+        <div class="toc-sub"><span class="sn">7.3</span><span>结语</span><span class="dots"></span><span class="pg">21</span></div>
+        <div class="toc-ch"><span class="no">—</span><span class="nm">参考文献</span><span class="en">REFERENCES</span><span class="pg">22</span></div>
+      </div>
+    </div>
+
+    <div class="toc-foot">
+      <div class="toc-box">
+        <h4>图表目录</h4>
+        <div class="row"><span>图 3-1　总体架构　·　图 3-2　核心 ER 关系</span><span>08 / 09</span></div>
+        <div class="row"><span>图 3-3　订单状态机　·　图 3-4　积分复式账本</span><span>10 / 11</span></div>
+        <div class="row"><span>图 5-1 ~ 5-3　首页 / 登录 / 逛闲置</span><span>16</span></div>
+        <div class="row"><span>图 5-4 ~ 5-7　详情 / 订单 / 积分 / 消息</span><span>17</span></div>
+        <div class="row"><span>图 5-8 ~ 5-10　管理后台与移动端</span><span>18</span></div>
+      </div>
+      <div class="toc-box">
+        <h4>阅读说明</h4>
+        <div class="row"><span>本报告所有截图均为真实运行截图；数据来自种子库、<span class="mono">vitest</span>、<span class="mono">verify-seed</span> 与 QA 报告。</span></div>
+        <div class="row" style="margin-top:1.4mm"><span>测试与演示步骤见《DEMO_SCRIPT.md》；工程契约见《CONTRACT.md》《SEED_DATA.md》；测试明细见《TEST_REPORT.md》。</span></div>
+        <div class="row" style="margin-top:1.4mm; color:#9b1c2c; font-weight:600"><span>课程设计 · 教学演示 · 不代表学校官方</span></div>
+      </div>
+    </div>
+  </div>
+  <footer class="s-foot"><span>中国人民大学 · 课程设计项目</span><span class="mid">让好物，在校园里再走一程</span><span class="pn"></span></footer>
+</section>
+
+<!-- ============================================================ 04 CH1 -->
+<section class="sheet">
+  <header class="s-head">
+    <span class="brand"><span class="mini-seal">拾</span> 拾集 RUC · 课程设计报告</span>
+    <span class="chap">01 / 项目背景与目标</span>
+  </header>
+  <div class="s-body">
+    <div class="ch-open">
+      <div class="ch-no">01</div>
+      <div class="ch-meta">
+        <div class="ch-kicker"><b>CHAPTER ONE</b> · BACKGROUND &amp; GOALS</div>
+        <h2 class="ch-title">项目背景与目标</h2>
+        <p class="ch-lead">校园里的一次二手交易，从来不只是“一手交积分、一手交货”。它发生在一间宿舍、一处图书馆门口与一个毕业季之间，依托的是同学之间那点朴素但脆弱的信任。我们要做的，是把这份信任写成清晰的规则。</p>
+      </div>
+    </div>
+
+    <div class="sec first">
+      <h3 class="sec-t"><span class="no">1.1</span><span>校园闲置流转的四个摩擦</span><span class="en">THE FRICTION</span></h3>
+      <p>中国人民大学拥有中关村、通州、苏州、张自忠路四个校区与数十个院系。每学期期末与毕业季，教材、数码、自行车、台灯、衣物与宿舍用品集中释放；而在开学季与换季时，另一批同学恰好需要它们。需求真实存在，但成交并不顺畅。我们在需求调研与种子场景设计中，把校园群聊式二手交易的摩擦归纳为四类：</p>
+      <div class="pcards">
+        <div class="pcard"><div class="pc-no">01 / FRAGMENTED</div><div class="pc-t">信息碎片化</div><p>消息按时间刷屏，搜索基本靠翻聊天记录；同一件商品被反复问价，已在别处出掉却仍留在群里。缺少结构化的分类、筛选、校区与价格维度。</p></div>
+        <div class="pcard"><div class="pc-no">02 / NO ESCROW</div><div class="pc-t">信任无托管</div><p>“先付还是先给”是永恒的尴尬：买家怕付款后被放鸽子，卖家怕交货后收不到钱。口头约定既不能冻结，也不能证明谁先违约。</p></div>
+        <div class="pcard"><div class="pc-no">03 / NO STATE</div><div class="pc-t">流程无状态</div><p>“约了时间”“在路上”“到了”“改天吧”——交易是否已付款、是否已交接、谁该确认、多久自动完成，没有一致的状态与时间边界。</p></div>
+        <div class="pcard"><div class="pc-no">04 / NO RECORD</div><div class="pc-t">治理无留痕</div><p>临时爽约、货不对板、盗版资料与虚假描述，缺少统一举报入口与仲裁依据；处理结果也无法沉淀成可追溯的记录。</p></div>
+      </div>
+      <p>这些问题在工程上并不“宏大”，却恰好覆盖了 Web 应用设计的核心要素：身份与权限、内容审核、结构化检索、状态机、资金托管、并发一致、消息通知与后台治理。因此我们选择它作为课程设计题目：既贴近校园真实场景，也能承载足够完整、可以被验证的实现。</p>
+    </div>
+
+    <div class="sec">
+      <h3 class="sec-t"><span class="no">1.2</span><span>设计目标与验收证据</span><span class="en">WHAT WE SET OUT TO DO</span></h3>
+      <p>我们不追求“看上去像电商”，而是希望每一处关键承诺都有对应的机制与可复现的证据。下表把设计目标、设计回答与验收证据一一对应：</p>
+      <div class="tbl-cap"><span><b>表 1-1</b>设计目标、设计回答与验收证据</span><span class="src">SOURCE: 项目源码 / 测试 / 种子校验</span></div>
+      <table class="tbl compact">
+        <thead><tr><th style="width:16%">设计目标</th><th style="width:44%">设计回答</th><th>验收证据</th></tr></thead>
+        <tbody>
+          <tr><td class="b">完整闭环</td><td>发布 → 审核 → 发现 → 议价 → 托管 → 交接 → 确认 → 结算 → 评价；以及取消、退款、纠纷三条分支</td><td>10 笔种子订单覆盖全部 7 种状态；E2E 7 个 spec / 22 个用例全过</td></tr>
+          <tr><td class="b">可信积分</td><td>唯一写入口 <span class="mono">postTransfer()</span>；复式分录、<span class="mono">Σdelta = 0</span>、无负余额、<span class="mono">balance_after</span></td><td>种子账本 43,779 + 768 − 44,560 + 13 = 0；24 个 API 用例含账本平衡断言</td></tr>
+          <tr><td class="b">并发安全</td><td>事务内状态校验、条件更新、部分唯一索引、幂等返回；15 分钟超时与 72 小时自动确认</td><td>并发下单仅 1 成功；重复 <span class="mono">confirm</span> 不重复结算；超时/自动确认用例通过</td></tr>
+          <tr><td class="b">校园气质</td><td>暖纸色、人大红、衬线标题、校刊式编号与印章；真实商品图与编辑图；390–1440 响应式</td><td>真实截图 29 张（含整页 / 特写变体）；视觉走查与响应式检查通过</td></tr>
+          <tr><td class="b">可运营、可追溯</td><td>8 页管理后台；审核、仲裁、举报、调分、运营配置；管理动作写 <span class="mono">audit_logs</span></td><td>后台接口用例；种子 3 待审 / 1 仲裁 / 3 举报 / 8 审计日志</td></tr>
+          <tr><td class="b">可复现、可验证</td><td>事务化种子重置；临时库隔离的测试；种子断言、API 冒烟、类型检查、E2E</td><td><span class="mono">npm run reset</span>、482 项种子断言、24 / 24 API 测试、180 项冒烟断言</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <footer class="s-foot"><span>中国人民大学 · 课程设计项目</span><span class="mid">让好物，在校园里再走一程</span><span class="pn"></span></footer>
+</section>
+
+<!-- ============================================================ 05 CH1 (2) -->
+<section class="sheet">
+  <header class="s-head">
+    <span class="brand"><span class="mini-seal">拾</span> 拾集 RUC · 课程设计报告</span>
+    <span class="chap">01 / 项目背景与目标</span>
+  </header>
+  <div class="s-body">
+    <div class="sec first">
+      <h3 class="sec-t"><span class="no">1.3</span><span>范围、边界与演示假设</span><span class="en">SCOPE &amp; ASSUMPTIONS</span></h3>
+      <div class="cols2 gap-s">
+        <div>
+          <div class="sub-t">本项目包含</div>
+          <ul class="klist">
+            <li><b>完整用户端</b>：首页、逛闲置、详情、求购墙、用户主页、规则、登录注册、发布、个人中心（订单 / 报价 / 积分 / 收藏 / 消息 / 通知）。</li>
+            <li><b>完整交易核心</b>：购买与积分托管、6 位交接码、确认结算、取消退款、超时与自动确认、报价、双向评价、售后纠纷与管理员仲裁。</li>
+            <li><b>运营后台</b>：仪表盘、商品审核、用户、订单、纠纷、举报、审计、分类与公告配置。</li>
+            <li><b>积分体系</b>：注册礼、签到、2% 手续费、调分、复式流水与账本审计。</li>
+          </ul>
+        </div>
+        <div>
+          <div class="sub-t">本项目不包含</div>
+          <ul class="klist">
+            <li><b>真实资金与支付</b>：积分不可充值、提现或转让，不接支付渠道，不产生真实资金流。</li>
+            <li><b>学校统一身份认证</b>：未接 CAS / SSO、短信或邮箱验证；学号账号为模拟数据，“校园认证”仅为演示标记。</li>
+            <li><b>真实物流与即时通讯</b>：以校内面交为主；消息为轮询而非 WebSocket；不做快递轨迹。</li>
+            <li><b>生产级运维</b>：无分布式部署、对象存储、CDN、监控告警与压力测试。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout"><span class="ct">DEMO ASSUMPTION · 演示前提</span>种子数据中所有姓名、学号、聊天、订单、评价与纠纷均为<strong>虚构的课程演示数据</strong>，不对应任何真实个人；商品图片来自免费图库，仅作示意。演示账号固定为买家林知夏、卖家陈屿、管理员拾集小管家，均在登录页提供“一键体验”。</div>
+      <p>选择“积分”而非人民币，是课程设计的有意约束：一方面避免真实支付合规问题，另一方面把注意力集中到<strong>托管、结算、退款与对账</strong>这些真正需要状态机与账本的问题上。积分与真实货币在账务结构上同构——有发行、有冻结、有手续费、有退款——只是不可兑换。</p>
+    </div>
+
+    <div class="sec">
+      <h3 class="sec-t"><span class="no">1.4</span><span>工程分工与协作约束</span><span class="en">HOW WE BUILT IT</span></h3>
+      <p>项目先由契约层确定数据表、状态机、API 形状与设计规范，再按写域拆分为后端三域、前端四域、数据、测试与文档等角色并行实现；各角色不改动他人写域，跨域需求通过契约与消息协调，最后由集成者做类型检查、测试与演示验收。</p>
+      <div class="tbl-cap"><span><b>表 1-2</b>工程角色、负责范围与交付物</span><span class="src">SOURCE: docs/CONTRACT.md · docs/FRONTEND_CONTRACT.md</span></div>
+      <table class="tbl compact">
+        <thead><tr><th style="width:22%">角色</th><th style="width:43%">负责范围</th><th>关键交付</th></tr></thead>
+        <tbody>
+          <tr><td class="b">契约与基础层</td><td>schema、db、auth、ledger、presenters、app、共享类型与设计令牌</td><td>24 表 / 复式账本 / 会话权限 / 契约文档</td></tr>
+          <tr><td class="b">后端 · 认证与目录</td><td>注册登录、资料、商品发布、搜索、收藏、关注、求购、上传</td><td><span class="mono">routes/auth.ts</span>、<span class="mono">catalog.ts</span></td></tr>
+          <tr><td class="b">后端 · 交易与积分</td><td>订单状态机、报价、积分、签到、聊天、通知、评价</td><td><span class="mono">services/orders.ts</span>、<span class="mono">trade-offers.ts</span></td></tr>
+          <tr><td class="b">后端 · 运营与治理</td><td>审核、用户、订单、纠纷仲裁、举报、调分、审计、运营配置</td><td><span class="mono">routes/admin.ts</span></td></tr>
+          <tr><td class="b">数据与素材</td><td>种子数据、36 张商品图、6 张编辑图、来源授权与校验脚本</td><td><span class="mono">server/seed.ts</span>、<span class="mono">SEED_DATA.md</span></td></tr>
+          <tr><td class="b">前端 · 四个域</td><td>用户端（逛与找）、账户与发布、交易与个人中心、管理后台</td><td>30 个页面组件、共享 UI 与设计系统</td></tr>
+          <tr><td class="b">测试与 QA</td><td>API 集成测试、Playwright E2E、视觉走查、截图与缺陷跟踪</td><td><span class="mono">tests/</span>、<span class="mono">TEST_REPORT.md</span>、<span class="mono">screenshots/</span></td></tr>
+          <tr><td class="b">文档与演示</td><td>README、课程设计报告、答辩 PPT、5 分钟演示脚本</td><td><span class="mono">README.md</span>、PDF / PPTX / DEMO_SCRIPT</td></tr>
+        </tbody>
+      </table>
+      <div class="callout red"><span class="ct">协作原则 · CONTRACT FIRST</span>先写契约再写实现；共享状态与类型只保留一份（<span class="mono">shared/</span>）；所有余额变更只经 <span class="mono">ledger.ts</span>；跨域联调以“类型检查 + API 测试 + 浏览器 E2E”三级验收，避免出现“各自能跑、合起来不通”。</div>
+    </div>
+
+    <div class="sec">
+      <h3 class="sec-t"><span class="no">1.5</span><span>关键数据一览</span><span class="en">AT A GLANCE</span></h3>
+      <div class="stats">
+        <div class="stat"><div class="v">23<small>账号</small></div><div class="l">22 名学生 + 1 管理员；覆盖 4 校区、12 个学院与 5 类学历</div></div>
+        <div class="stat"><div class="v">36<small>商品</small></div><div class="l">在售 23 · 待审 3 · 交易中 4 · 已售 3 · 驳回 / 草稿 / 下架各 1</div></div>
+        <div class="stat"><div class="v">10<small>订单</small></div><div class="l">覆盖全部 7 种订单状态；91 笔积分 transfer、184 条分录</div></div>
+        <div class="stat"><div class="v">24<small>张表</small></div><div class="l">外键、CHECK、部分唯一索引、触发器；WAL 模式</div></div>
+        <div class="stat"><div class="v">70<small>路由</small></div><div class="l">REST 处理器（另有 /api/health）；70+ 用例断言散落各测试</div></div>
+        <div class="stat"><div class="v">24<small>API 用例</small></div><div class="l">Vitest + supertest，全部通过；独立临时数据库</div></div>
+        <div class="stat"><div class="v">482<small>种子断言</small></div><div class="l">逐单对账、状态与时间线、未读、图片引用、时间窗</div></div>
+        <div class="stat"><div class="v">0<small>账本差额</small></div><div class="l">43,779 + 768 − 44,560 + 13 = 0 · balanced = true</div></div>
+      </div>
+    </div>
+
+      </div>
+  <footer class="s-foot"><span>中国人民大学 · 课程设计项目</span><span class="mid">让好物，在校园里再走一程</span><span class="pn"></span></footer>
+</section>
+
+<!-- ============================================================ 06 CH2 -->
+<section class="sheet">
+  <header class="s-head">
+    <span class="brand"><span class="mini-seal">拾</span> 拾集 RUC · 课程设计报告</span>
+    <span class="chap">02 / 需求分析</span>
+  </header>
+  <div class="s-body">
+    <div class="ch-open">
+      <div class="ch-no">02</div>
+      <div class="ch-meta">
+        <div class="ch-kicker"><b>CHAPTER TWO</b> · REQUIREMENTS ANALYSIS</div>
+        <h2 class="ch-title">需求分析</h2>
+        <p class="ch-lead">需求不是功能清单的堆叠，而是对“谁在什么场景下、需要系统保证什么”的回答。拾集 RUC 的需求围绕两条主线展开：让买家敢付、卖家敢交；让平台能管、能查。</p>
+      </div>
+    </div>
+
+    <div class="sec first">
+      <h3 class="sec-t"><span class="no">2.1</span><span>用户角色与权限矩阵</span><span class="en">ROLES &amp; PERMISSIONS</span></h3>
+      <p>系统有三类视角：<strong>游客</strong>可以自由浏览公开内容，任何交易、社交与个人操作都需要登录；<strong>学生</strong>既是买家也是卖家，同账号具备发布与购买能力，但不能购买自己的商品、也不能关注或举报自己；<strong>管理员</strong>只负责治理，不参与积分交易。前端路由守卫仅用于体验引导，真正的权限判断全部落在服务端。</p>
+      <div class="tbl-cap"><span><b>表 2-1</b>角色与核心能力矩阵（✓ 允许 · — 不允许 · 管理 仅后台管理视角）</span><span class="src">SOURCE: server/auth.ts · routes/*</span></div>
+      <table class="tbl compact">
+        <thead><tr><th style="width:33%">能力</th><th class="c" style="width:13%">游客</th><th class="c" style="width:20%">学生（买家 / 卖家）</th><th class="c">管理员</th><th style="width:22%">边界与说明</th></tr></thead>
+        <tbody>
+          <tr><td>浏览首页 / 逛闲置 / 详情 / 求购 / 用户主页</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td><td>仅返回公开状态；草稿 / 待审 / 驳回 / 下架对他人不可见</td></tr>
+          <tr><td>搜索、筛选、查看评价与卖家信息</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td><td>公开数据按最小必要展示</td></tr>
+          <tr><td>发布 / 编辑 / 下架 / 重新上架闲置</td><td class="c">—</td><td class="c">✓（仅本人）</td><td class="c">—</td><td>提交后待审；在售商品编辑需重审</td></tr>
+          <tr><td>收藏、关注、出价、聊一聊、举报</td><td class="c">—</td><td class="c">✓</td><td class="c">—</td><td>不可自收藏 / 自关注 / 自举报；同一目标仅一条待处理举报</td></tr>
+          <tr><td>下单、支付、确认收货、评价、取消</td><td class="c">—</td><td class="c">✓（订单参与者）</td><td class="c">—</td><td>交接码仅买家可见；卖家可交接 / 发起售后</td></tr>
+          <tr><td>查看订单 / 会话 / 通知</td><td class="c">—</td><td class="c">✓（仅参与方）</td><td class="c">管理</td><td>他人订单 / 会话按 404 处理，不泄露存在性</td></tr>
+          <tr><td>审核、用户禁用、仲裁、举报处理、调分、运营配置</td><td class="c">—</td><td class="c">—</td><td class="c">✓</td><td><span class="mono">/api/admin/*</span> 全部 <span class="mono">requireAdmin</span>；写审计日志</td></tr>
+          <tr><td>查看审计日志</td><td class="c">—</td><td class="c">—</td><td class="c">✓</td><td>只读；记录操作者、动作、目标与摘要</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sec">
+      <h3 class="sec-t"><span class="no">2.2</span><span>三条核心场景</span><span class="en">KEY JOURNEYS</span></h3>
+      <p>种子数据专门设计了三条可现场演示的路线，分别对应买家、卖家与管理员。它们也构成了 E2E 与演示脚本的主干：</p>
+      <div class="tbl-cap"><span><b>表 2-2</b>三条核心演示场景与成功标准</span><span class="src">SOURCE: docs/SEED_DATA.md §3 · docs/DEMO_SCRIPT.md</span></div>
+      <table class="tbl compact">
+        <thead><tr><th style="width:14%">角色 / 种子</th><th style="width:48%">场景路径</th><th>成功标准</th></tr></thead>
+        <tbody>
+          <tr><td class="b">买家 · 林知夏<br/><span class="tiny">2023200123</span></td><td>登录 → 首页 / 逛闲置 → 商品详情 → 聊一聊 / 出价或立即兑换 → 确认支付（冻结积分）→ 我的订单 · 待交接（出示 6 位交接码）→ 确认收货 → 评价 → 积分明细。</td><td>余额与冻结正确变化；待交接 #9 展示交接码；完成后订单进入已完成、商品售出、卖家到账、可评价；积分流水可逐笔对上。</td></tr>
+          <tr><td class="b">卖家 · 陈屿<br/><span class="tiny">2024100567</span></td><td>登录 → 我的商品（在售 5）→ 报价管理（3 条待回，可接受 / 拒绝）→ 订单 · 待交接 #9 输入交接码 → 纠纷订单 #5（等待仲裁）→ 积分明细。</td><td>接受报价生成待支付订单；输入正确交接码后进入待确认；错误交接码被拒且状态不变；卖家视角看不到交接码。</td></tr>
+          <tr><td class="b">管理员 · 拾集小管家<br/><span class="tiny">admin</span></td><td>登录 → 管理后台仪表盘 → 商品审核（3 件待审）→ 纠纷处理（Kindle #2：退款或放款）→ 举报处理（3 条待处理）→ 用户 / 订单 / 审计 / 运营配置。</td><td>审核通过后商品上架、卖家收到通知；仲裁两条路径都账实一致；处理动作写入审计日志；数量与仪表盘同步变化。</td></tr>
+        </tbody>
+      </table>
+      <div class="callout"><span class="ct">设计洞察 · THE TRUST GAP</span>校园二手交易的核心矛盾不是“找不到东西”，而是<strong>“先付还是先给”</strong>。因此我们把“支付后冻结、确认后才结算”放在系统正中央：买家支付的积分进入平台冻结账户，卖家看到已支付但仍需交接；买家出示交接码、卖家确认、买家确认后，积分才真正到达卖家可用余额。任何异常都有对应分支：超时取消、双方取消退款、售后仲裁。</div>
+    </div>
+  </div>
+  <footer class="s-foot"><span>中国人民大学 · 课程设计项目</span><span class="mid">让好物，在校园里再走一程</span><span class="pn"></span></footer>
+</section>
+
+<!-- ============================================================ 07 CH2 (2) -->
+<section class="sheet">
+  <header class="s-head">
+    <span class="brand"><span class="mini-seal">拾</span> 拾集 RUC · 课程设计报告</span>
+    <span class="chap">02 / 需求分析</span>
+  </header>
+  <div class="s-body">
+    <div class="sec first">
+      <h3 class="sec-t"><span class="no">2.3</span><span>功能需求清单</span><span class="en">FUNCTIONAL REQUIREMENTS</span></h3>
+      <p>按“用户端 / 交易核心 / 社交沟通 / 运营后台 / 质量数据”五个域整理，优先级 P0 表示主链路必需，P1 表示完整体验与治理所需；全部已实现并有种子数据或测试覆盖。</p>
+      <div class="tbl-cap"><span><b>表 2-3</b>功能需求与实现落点</span><span class="src">SOURCE: src/pages · server/routes · tests/api.test.ts</span></div>
+      <table class="tbl compact">
+        <thead><tr><th style="width:14%">域</th><th style="width:52%">需求点</th><th class="c" style="width:8%">优先级</th><th>实现落点</th></tr></thead>
+        <tbody>
+          <tr><td class="b">账号与认证</td><td>学号 + 密码注册 / 登录 / 登出；资料编辑；角色与禁用；演示账号一键体验；30 天会话</td><td class="c">P0</td><td><span class="mono">auth.ts</span> · Login / Register</td></tr>
+          <tr><td class="b">商品与发现</td><td>发布 / 草稿 / 编辑 / 提交审核 / 驳回原因 / 上下架 / 重提 / 删除；8 分类 4 校区筛选、关键词、成色、交易方式、积分区间、4 种排序、分页；图集与相关推荐</td><td class="c">P0</td><td><span class="mono">catalog.ts</span> · Browse / Detail / Publish</td></tr>
+          <tr><td class="b">收藏 · 关注 · 求购</td><td>收藏切换与计数；关注卖家；求购发布、编辑、标记已收到 / 关闭；用户主页与评价聚合</td><td class="c">P1</td><td><span class="mono">catalog.ts</span> · Wanted / Profile</td></tr>
+          <tr><td class="b">交易主链路</td><td>下单 → 支付冻结 → 交接码 → 确认 → 结算；取消 / 退款；15 分钟超时与 72 小时自动确认</td><td class="c">P0</td><td><span class="mono">services/orders.ts</span> · OrderDetail</td></tr>
+          <tr><td class="b">报价与评价</td><td>出价、接受、拒绝、撤回、失效；接受报价生成待支付订单；成交后双方各评价一次（星级 + 标签 + 文字）</td><td class="c">P0</td><td><span class="mono">trade-offers.ts</span> · Offers / Reviews</td></tr>
+          <tr><td class="b">售后与仲裁</td><td>待交接 / 待确认阶段发起纠纷；管理员退款或放款；两条路径账实一致并通知双方</td><td class="c">P1</td><td><span class="mono">orders.ts</span> · AdminDisputes</td></tr>
+          <tr><td class="b">积分体系</td><td>注册礼 2000；每日签到 +10 与连续天数；2% 手续费；可用 / 冻结；逐笔流水；管理员调分</td><td class="c">P0</td><td><span class="mono">ledger.ts</span> · Points</td></tr>
+          <tr><td class="b">沟通与通知</td><td>商品会话、未读、快捷回复、4.5 秒轮询；订单上下文会话；9 类通知与深链；未读徽标</td><td class="c">P1</td><td><span class="mono">trade.ts</span> · Messages / Notifications</td></tr>
+          <tr><td class="b">运营后台</td><td>8 项指标与 7 日趋势；商品审核；用户启停与调分；订单查询；纠纷仲裁；举报处理与下架；审计；分类与公告</td><td class="c">P1</td><td><span class="mono">admin.ts</span> · <span class="mono">src/pages/admin/*</span></td></tr>
+          <tr><td class="b">质量与数据</td><td>可重复重置的种子；API 集成测试；Playwright E2E；种子断言；类型检查</td><td class="c">P0</td><td><span class="mono">seed.ts</span> · <span class="mono">tests/</span> · <span class="mono">scripts/</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sec">
+      <h3 class="sec-t"><span class="no">2.4</span><span>非功能需求</span><span class="en">NON-FUNCTIONAL REQUIREMENTS</span></h3>
+      <div class="tbl-cap"><span><b>表 2-4</b>非功能需求、设计措施与验证方式</span><span class="src">SOURCE: 设计评审 / 测试报告</span></div>
+      <table class="tbl compact">
+        <thead><tr><th style="width:13%">类别</th><th style="width:37%">要求</th><th>设计措施与验证</th></tr></thead>
+        <tbody>
+          <tr><td class="b">数据一致性</td><td>积分不凭空产生或消失；订单、商品、账本、事件、通知状态一致；并发与重复请求不重复扣款 / 结算</td><td>账本唯一写入口 + 事务 + 条件更新 + 部分唯一索引；API 集成测试与种子逐单对账（482 项断言）</td></tr>
+          <tr><td class="b">安全与隐私</td><td>口令不可逆存储；会话不可伪造；越权最小化；输入校验；避免注入；最少采集个人信息</td><td>scrypt 加盐 + 会话哈希；HttpOnly Cookie；<span class="mono">requireAuth / requireAdmin</span> 与对象级校验；Zod + 参数化 SQL；见 §3.6 与 §6.5</td></tr>
+          <tr><td class="b">易用与可理解</td><td>关键操作有反馈；错误可恢复；空 / 加载 / 错误态完整；不依赖说明书即可完成交易</td><td>toast + 行内校验 + 确认弹窗；骨架屏、空态与重试；订单进度条、倒计时与下一步提示卡</td></tr>
+          <tr><td class="b">可访问性</td><td>语义化、键盘可达、焦点可见、对比度可读、尊重减少动效偏好</td><td>原生按钮 / 表单 label；<span class="mono">focus-visible</span> 焦点环；<span class="mono">role="dialog"</span> + Esc / 初始焦点；<span class="mono">prefers-reduced-motion</span>；图片 <span class="mono">alt</span></td></tr>
+          <tr><td class="b">响应式</td><td>390–1440 视口下无横向溢出；核心操作在手机上可完成</td><td>桌面 4/3 列、移动 2 列；底部导航与吸底操作条；移动端筛选抽屉；E2E 390×844 截图走查</td></tr>
+          <tr><td class="b">可维护性</td><td>模块边界清晰，类型与契约唯一；改动可定位、可验证</td><td>路由—服务—账本分层；共享 <span class="mono">shared/types.ts</span>；<span class="mono">tsc --noEmit</span> 全仓通过；契约文档与种子校验脚本</td></tr>
+          <tr><td class="b">可复现性</td><td>任何助教 / 同学按 README 可一键跑起项目与测试</td><td>Node ≥ 22.5 内置 <span class="mono">node:sqlite</span>，无外部服务；<span class="mono">npm install → reset → dev / test</span>；种子时间相对 reset 生成</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sec">
+      <h3 class="sec-t"><span class="no">2.5</span><span>约束与假设</span><span class="en">CONSTRAINTS</span></h3>
+      <div class="cols2 gap-s">
+        <div>
+          <div class="sub-t">技术与环境约束</div>
+          <ul class="klist">
+            <li>运行环境为 Node.js ≥ 22.5，使用内置 <span class="mono">node:sqlite</span>，不引入 ORM 与外部数据库；需能离线复现。</li>
+            <li>单仓库、单进程、单管理员；课程周期内完成，不引入额外云服务。</li>
+            <li>浏览器基线为现代 Edge / Chrome；E2E 使用本机 Edge。</li>
+          </ul>
+        </div>
+        <div>
+          <div class="sub-t">业务与演示假设</div>
+          <ul class="klist">
+            <li>以校内面交为主、快递为辅；商品以教材、数码、出行、宿舍、服饰、运动、兴趣七类为主。</li>
+            <li>全部用户为模拟学生与管理员；学号、姓名、聊天、订单均为虚构，不采集真实敏感信息。</li>
+            <li>积分仅为课程模拟记账单位，不承诺任何现实价值。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="s-foot"><span>中国人民大学 · 课程设计项目</span><span class="mid">让好物，在校园里再走一程</span><span class="pn"></span></footer>
+</section>
+
+<!-- ============================================================ 08 CH3 -->
+<section class="sheet">
+  <header class="s-head">
+    <span class="brand"><span class="mini-seal">拾</span> 拾集 RUC · 课程设计报告</span>
+    <span class="chap">03 / 系统设计</span>
+  </header>
+  <div class="s-body">
+    <div class="ch-open">
+      <div class="ch-no">03</div>
+      <div class="ch-meta">
+        <div class="ch-kicker"><b>CHAPTER THREE</b> · SYSTEM DESIGN</div>
+        <h2 class="ch-title">系统设计</h2>
+        <p class="ch-lead">我们选择“模块化单体”而非微服务：在课程规模下，它让订单状态、积分流水、事件与通知共享同一个 SQLite 事务边界，把一致性做成默认属性，而不是跨服务的补偿难题。</p>
+      </div>
+    </div>
+
+    <div class="sec first">
+      <h3 class="sec-t"><span class="no">3.1</span><span>总体架构与四项架构决策</span><span class="en">ARCHITECTURE</span></h3>
+      <figure class="fig">
+        <img src="assets/diagrams/architecture.png" alt="拾集 RUC 总体架构图" />
+        <figcaption><b>图 3-1</b>拾集 RUC 总体架构：React 19 SPA → Express 5 模块化单体 → node:sqlite 与本地文件</figcaption>
+      </figure>
+      <div class="cols2 gap-s">
+        <div>
+          <div class="sub-t">① 单进程单体，一致性零妥协</div>
+          <p style="font-size:9.1pt">一个 Node 进程同时提供 REST API 与构建后的前端静态资源；没有外部数据库、缓存、队列或第三方鉴权。订单、账本、状态、通知能在同一事务里提交或回滚，这对“积分不能多也不能少”的课程核心至关重要。</p>
+          <div class="sub-t">② 路由—服务—账本三层</div>
+          <p style="font-size:9.1pt">路由只处理 HTTP、鉴权与序列化；<span class="mono">services/</span> 负责状态机与事务；<span class="mono">ledger.ts</span> 是余额的唯一写入口。任何“顺手改一下余额”的捷径都被收束为一个可审计的函数。</p>
+        </div>
+        <div>
+          <div class="sub-t">③ 视图与数据分离，按身份脱敏</div>
+          <p style="font-size:9.1pt"><span class="mono">presenters.ts</span> 把数据库行转换成 API 视图，并按查看者身份处理敏感字段：卖家看不到交接码，非参与者看不到订单与会话，草稿 / 待审商品对他人 404。</p>
+          <div class="sub-t">④ 开发与生产同构，离线可复现</div>
+          <p style="font-size:9.1pt">开发模式用 Vite 代理 <span class="mono">/api</span> 与 <span class="mono">/uploads</span>；<span class="mono">npm run build</span> 后由 Express 同源托管 <span class="mono">dist/</span> 并做 SPA fallback。种子与图片全部在仓库内，一键 reset 即可演示。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="s-foot"><span>中国人民大学 · 课程设计项目</span><span class="mid">让好物，在校园里再走一程</span><span class="pn"></span></footer>
+</section>
+
+<!-- ============================================================ 09 CH3 (2) -->
+<section class="sheet">
+  <header class="s-head">
+    <span class="brand"><span class="mini-seal">拾</span> 拾集 RUC · 课程设计报告</span>
+    <span class="chap">03 / 系统设计</span>
+  </header>
+  <div class="s-body" style="zoom:0.92">
+    <div class="sec first">
+      <h3 class="sec-t"><span class="no">3.2</span><span>模块划分与职责边界</span><span class="en">MODULES</span></h3>
+      <p>后端按业务域拆成四个路由模块与四个领域文件；前端按“逛与找 / 我的拾集 / 运营后台 / 设计系统”组织组件与页面。模块之间只通过函数调用、共享类型与数据库表协作，不共享可变全局状态。</p>
+      <div class="tbl-cap"><span><b>表 3-1</b>模块划分、关键文件与职责边界</span><span class="src">SOURCE: server/ · src/</span></div>
+      <table class="tbl compact">
+        <thead><tr><th style="width:15%">模块</th><th style="width:31%">关键文件</th><th>职责与边界</th></tr></thead>
+        <tbody>
+          <tr><td class="b">基础层</td><td><span class="mono">db.ts · schema.sql · auth.ts · ledger.ts · presenters.ts · app.ts</span></td><td>连接与事务、24 表结构、会话与口令、复式账本、安全视图映射、统一错误处理</td></tr>
+          <tr><td class="b">认证与目录</td><td><span class="mono">routes/auth.ts · routes/catalog.ts</span></td><td>注册 / 登录 / 资料；商品发布与搜索；收藏、关注、求购、用户主页；图片上传</td></tr>
+          <tr><td class="b">交易与积分</td><td><span class="mono">routes/trade.ts · services/orders.ts · trade-offers.ts</span></td><td>订单状态机、超时维护、报价、评价、签到、消息与通知；所有余额变化调用 <span class="mono">postTransfer</span></td></tr>
+          <tr><td class="b">运营与治理</td><td><span class="mono">routes/admin.ts</span></td><td>统计、审核、用户、订单、纠纷仲裁、举报、调分、审计、分类 / 公告配置</td></tr>
+          <tr><td class="b">前端 · 用户端</td><td><span class="mono">pages/Home · Browse · ListingDetail · Wanted · UserProfile</span></td><td>编辑感首页、筛选与搜索、图集详情、求购墙、卖家主页与评价聚合</td></tr>
+          <tr><td class="b">前端 · 账户 / 交易</td><td><span class="mono">pages/Login · Register · Publish · me/* · Messages · Notifications</span></td><td>登录注册、发布表单与预览、个人中心 8 个子页、订单操作面板、报价与积分、消息与通知</td></tr>
+          
+          
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sec">
+      <h3 class="sec-t"><span class="no">3.3</span><span>数据库设计与核心 ER 关系</span><span class="en">DATA MODEL</span></h3>
+      <p>数据库共 24 张表，遵循三条约定：<strong>金额与状态用 CHECK 约束收口</strong>（SQLite 没有原生 ENUM）；<strong>时间统一为 ISO-8601 UTC 字符串</strong>（可按字典序比较，签到另取上海日期）；<strong>能加约束的绝不只靠应用层</strong>（外键、唯一索引、部分唯一索引、触发器）。</p>
+      <figure class="fig">
+        <img style="width:88%; margin:0 auto;" src="assets/diagrams/er.png" alt="核心 ER 关系图：用户、商品、报价、订单、纠纷、评价、积分流水与分录" />
+        <figcaption><b>图 3-2</b>核心 ER 关系：10 张核心表与 14 张附属表；<span class="mono">point_ledger</span> 以 <span class="mono">transfer_id</span> 聚合为一次复式记账</figcaption>
+      </figure>
+      <div class="cols2 gap-s">
+        <div>
+          <div class="sub-t">关键约束与索引</div>
+          <ul class="klist" style="font-size:8.7pt; gap:1mm">
+            <li><span class="mono">idx_orders_one_active</span>：同一商品最多 1 笔活跃订单（<span class="mono">pending_payment / pending_handover / pending_confirm / disputed</span>），并发防超卖的最后一道闸。</li>
+            <li><span class="mono">idx_offers_one_pending</span>：同一买家对同一商品的待回报价唯一；<span class="mono">reviews(order_id, reviewer_id)</span> 唯一，保证每人每单只评一次。</li>
+            <li><span class="mono">CHECK(available ≥ 0, frozen ≥ 0, price_points &gt; 0, seller_receives ≥ 0, fee_points ≥ 0)</span>。</li>
+            <li>触发器：收藏数随 <span class="mono">favorites</span> 增删同步；新消息自动刷新会话 <span class="mono">updated_at</span>。</li>
+          </ul>
+        </div>
+        <div>
+          <div class="sub-t">24 张表一览</div>
+          <p style="font-size:8.6pt; line-height:1.72"><b>账号</b>　<span class="mono">users · sessions</span><br/><b>商品</b>　<span class="mono">categories · listings · listing_images · favorites · follows · wanted_posts</span><br/><b>交易</b>　<span class="mono">offers · orders · order_events · disputes · reviews</span><br/><b>沟通</b>　<span class="mono">conversations · messages</span><br/><b>积分</b>　<span class="mono">point_accounts · point_system_accounts · point_transfers · point_ledger · checkins</span><br/><b>治理</b>　<span class="mono">reports · notifications · announcements · audit_logs</span></p>
+          <p style="font-size:8.6pt; margin-top:1.2mm">领域取值如商品 7 状态、订单 7 状态、报价 5 状态、举报 3 状态均由 <span class="mono">CHECK</span> 约束；<span class="mono">reports</span> 采用 <span class="mono">target_type + target_id</span> 多态引用，由应用层校验目标存在，是有意为之的取舍。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="s-foot"><span>中国人民大学 · 课程设计项目</span><span class="mid">让好物，在校园里再走一程</span><span class="pn"></span></footer>
+</section>
+
+<!-- ============================================================ 10 CH3 (3) -->
+<section class="sheet">
+  <header class="s-head">
+    <span class="brand"><span class="mini-seal">拾</span> 拾集 RUC · 课程设计报告</span>
+    <span class="chap">03 / 系统设计</span>
+  </header>
+  <div class="s-body">
+    <div class="sec first">
+      <h3 class="sec-t"><span class="no">3.4</span><span>订单状态机：7 个状态、10 条有向迁移</span><span class="en">ORDER STATE MACHINE</span></h3>
+      <p>订单是系统的中心聚合。我们为它定义了 7 个状态、10 条有向迁移，并把“账本怎么动、商品怎么变、由谁触发”全部写进状态机，而不是散落在各个接口的 if 分支里。状态机以显式 <span class="mono">status</span> 列 + <span class="mono">CHECK</span> 约束存储，每次迁移写一条 <span class="mono">order_events</span>。</p>
+      <figure class="fig">
+        <img src="assets/diagrams/state-machine.png" alt="订单状态机：待支付、待交接、待确认、已完成，以及已取消、纠纷处理中、已退款" />
+        <figcaption><b>图 3-3</b>订单状态机：实线为主链路，虚线为取消、售后与仲裁分支；点击与自动化共用同一组迁移函数</figcaption>
+      </figure>
+      <div class="tbl-cap"><span><b>表 3-2</b>订单状态迁移、触发者、副作用与关键约束</span><span class="src">SOURCE: server/services/orders.ts · tests/api.test.ts</span></div>
+      <table class="tbl compact">
+        <thead><tr><th style="width:12%">当前 → 下一状态</th><th style="width:13%">动作 / 触发者</th><th style="width:37%">账本、商品与时间副作用</th><th>保护与幂等</th></tr></thead>
+        <tbody>
+          <tr><td><span class="mono">pending_payment</span> → <span class="mono">pending_handover</span></td><td>支付 · 买家</td><td><span class="badge">freeze</span> 买家可用 −amount / 冻结 +amount；生成 6 位交接码；清空 <span class="mono">expires_at</span></td><td>余额不足 400；重复支付 409；过期则先释放并 409</td></tr>
+          <tr><td><span class="mono">pending_payment</span> → <span class="mono">cancelled</span></td><td>取消 / 超时</td><td>未动积分（尚未冻结）；商品回 <span class="mono">active</span>；写取消 / 过期事件</td><td>15 分钟 <span class="mono">expires_at</span>；维护任务与读取前兜底</td></tr>
+          <tr><td><span class="mono">pending_handover</span> → <span class="mono">pending_confirm</span></td><td>输入交接码 · 卖家</td><td>无账本变动；写 <span class="mono">handed_over_at</span> 与 <span class="mono">auto_confirm_at = now + 72h</span></td><td>码错 400 且状态不变；仅卖家可操作；卖家视图无码</td></tr>
+          <tr><td><span class="mono">pending_handover</span> → <span class="mono">completed</span></td><td>确认收货 · 买家</td><td><span class="badge">release</span> 冻结 −amount / 卖家 +sellerReceives / fee +fee；商品 <span class="mono">sold</span></td><td>可直接确认（无需先输码）；重复确认幂等返回</td></tr>
+          <tr><td><span class="mono">pending_handover</span> → <span class="mono">cancelled</span></td><td>取消 · 买家 / 卖家</td><td><span class="badge">refund</span> 冻结 −amount / 买家可用 +amount；商品回 <span class="mono">active</span></td><td>仅待交接阶段可取消；待确认后只能走售后</td></tr>
+          <tr><td><span class="mono">pending_confirm</span> → <span class="mono">completed</span></td><td>确认 / 72h 自动</td><td>同正常结算；自动时写 <span class="mono">auto_completed</span> 事件，<span class="mono">actor_id = null</span></td><td>重复调用安全；到期条件在事务内二次校验</td></tr>
+          <tr><td><span class="mono">pending_handover / pending_confirm</span> → <span class="mono">disputed</span></td><td>发起售后 · 买卖双方</td><td>订单转 <span class="mono">disputed</span> 并清空 <span class="mono">auto_confirm_at</span>（暂停自动确认）；冻结保留；写 <span class="mono">disputes</span> 与事件</td><td>已存在纠纷 409；仅订单参与者；原因 2–50 字</td></tr>
+          <tr><td><span class="mono">disputed</span> → <span class="mono">refunded</span></td><td>仲裁退款 · 管理员</td><td><span class="badge">refund</span> 冻结退回买家；商品回 <span class="mono">active</span>；纠纷 <span class="mono">resolved_refund</span>；通知双方</td><td>重复仲裁 409；处理说明必填；写审计 <span class="mono">dispute.refund</span></td></tr>
+          <tr><td><span class="mono">disputed</span> → <span class="mono">completed</span></td><td>仲裁放款 · 管理员</td><td><span class="badge">release</span> 正常结算给卖家（扣 fee）；商品 <span class="mono">sold</span>；纠纷 <span class="mono">resolved_release</span></td><td>同退款保护；写审计 <span class="mono">dispute.release</span></td></tr>
+        </tbody>
+      </table>
+      <div class="callout red"><span class="ct">WHY IT MATTERS · 状态机带来的三个确定性</span>① <strong>顺序确定</strong>：未支付不能交接、未交接不能自动确认、待确认不能直接取消；② <strong>责任确定</strong>：每一步都有唯一触发者与时间戳，纠纷时能还原“谁在什么时候做了什么”；③ <strong>财务确定</strong>：每个迁移对应唯一组账本分录，取消 / 退款 / 放款不会重复也不会漏。自动确认与手动确认共用同一个 <span class="mono">settleOrderTx()</span>，避免“两条路径两套结算逻辑”。</div>
+    </div>
+  </div>
+  <footer class="s-foot"><span>中国人民大学 · 课程设计项目</span><span class="mid">让好物，在校园里再走一程</span><span class="pn"></span></footer>
+</section>
+
+<!-- ============================================================ 11 CH3 (4) -->
+<section class="sheet">
+  <header class="s-head">
+    <span class="brand"><span class="mini-seal">拾</span> 拾集 RUC · 课程设计报告</span>
+    <span class="chap">03 / 系统设计</span>
+  </header>
+  <div class="s-body">
+    <div class="sec first">
+      <h3 class="sec-t"><span class="no">3.5</span><span>积分复式账本：一份可对账的信任</span><span class="en">DOUBLE-ENTRY POINT LEDGER</span></h3>
+      <p>积分不是“用户表上的一个数字”。我们把它拆成两类账户：<strong>用户资产账户</strong>（<span class="mono">available</span> 可用 / <span class="mono">frozen</span> 冻结）与<strong>系统对手账户</strong>（<span class="mono">mint</span> 发行、<span class="mono">fee</span> 手续费）。每一次余额变化都由一笔 <span class="mono">point_transfers</span> 及其若干条 <span class="mono">point_ledger</span> 分录组成，分录的 <span class="mono">delta</span> 之和必须为 0。</p>
+      <figure class="fig">
+        <img src="assets/diagrams/ledger.png" alt="300 积分订单的复式账本示例：支付冻结与确认结算两笔分录" />
+        <figcaption><b>图 3-4</b>300 积分订单的复式账本示例：fee = ⌊300 × 2%⌋ = 6，sellerReceives = 294；两笔 transfer 各自平衡</figcaption>
+      </figure>
+      <div class="cols2 gap-s">
+        <div>
+          <div class="tbl-cap" style="margin-top:1mm"><span><b>表 3-3</b>账户、符号与业务含义</span></div>
+          <table class="tbl compact">
+            <thead><tr><th>账户 / 桶</th><th>符号</th><th>含义</th></tr></thead>
+            <tbody>
+              <tr><td><span class="mono">user:{id}:available</span></td><td>资产（正）</td><td>可用于下单的积分</td></tr>
+              <tr><td><span class="mono">user:{id}:frozen</span></td><td>资产（正）</td><td>已支付、尚在托管中的积分</td></tr>
+              <tr><td><span class="mono">system:mint</span></td><td>负数</td><td>累计发行：注册礼、签到、调分</td></tr>
+              <tr><td><span class="mono">system:fee</span></td><td>正数</td><td>累计手续费收入（成交额 2%）</td></tr>
+            </tbody>
+          </table>
+          <p style="font-size:8.6pt; margin-top:1mm"><b>守恒式：</b><span class="mono">Σ用户可用 + Σ用户冻结 + mint + fee = 0</span>。种子账本实测：<strong>43,779 + 768 + (−44,560) + 13 = 0</strong>。<span class="mono">mint = −44,560</span>（22 × 2000 注册礼 + 56 × 10 签到）；<span class="mono">fee = 13</span>（XM4 12 + 台灯 1；36 积分订单手续费为 0，省略 fee 分录）。</p>
+        </div>
+        <div>
+          <div class="sub-t" style="margin-top:1mm">六条账本不变量</div>
+          <ul class="klist" style="font-size:8.7pt; gap:1mm">
+            <li><b>平衡</b>：每笔 transfer 的 <span class="mono">Σdelta = 0</span>，不平则抛错回滚。</li>
+            <li><b>非负</b>：用户 <span class="mono">available / frozen ≥ 0</span>，ledger 校验 + 表级 CHECK 双保险。</li>
+            <li><b>可追溯</b>：每条分录保留 <span class="mono">balance_after</span>；账户余额 = 最后一条流水的余额。</li>
+            <li><b>唯一入口</b>：禁止直接 UPDATE 账户，余额只经 <span class="mono">postTransfer()</span>。</li>
+            <li><b>唯一分录键</b>：<span class="mono">UNIQUE(transfer_id, account_key)</span>；<span class="mono">point_transfers.id</span> 为 UUID。</li>
+            <li><b>可审计</b>：<span class="mono">auditLedger()</span> 按 transfer 找出不平流水，并核对全局总和与系统桶。</li>
+          </ul>
+          <div class="callout" style="margin-top:2mm"><span class="ct">设计取舍 · SIGNED DELTA, NOT DEBIT / CREDIT</span>我们没有照搬会计学的借贷方向，而采用<strong>有符号增量 + 对手账户</strong>：每条分录是一个整数 <span class="mono">delta</span>，系统桶 <span class="mono">mint</span> 记账为负、<span class="mono">fee</span> 为正。这样“每笔流水和为 0”只需一行断言即可验证；同时保留了复式记账最重要的性质——<strong>每笔余额变化都能被另一条分录解释</strong>。</div>
+        </div>
+      </div>
+    </div>
+
+      </div>
+  <footer class="s-foot"><span>中国人民大学 · 课程设计项目</span><span class="mid">让好物，在校园里再走一程</span><span class="pn"></span></footer>
+</section>
+
+
+<!-- ============================================================ 12 CH3 (5) SECURITY -->
+<section class="sheet">
+  <header class="s-head">
+    <span class="brand"><span class="mini-seal">拾</span> 拾集 RUC · 课程设计报告</span>
+    <span class="chap">03 / 安全、权限与隐私</span>
+  </header>
+  <div class="s-body">
+<div class="sec first">
+      <h3 class="sec-t"><span class="no">3.6</span><span>安全、权限与隐私设计</span><span class="en">SECURITY &amp; PRIVACY</span></h3>
+      <p>课程项目同样按真实系统的威胁面来设计：口令与会话、越权、输入注入、上传滥用、并发与状态竞争、以及个人信息的最小化采集。安全不是某个中间件，而是贯穿认证、路由、事务与视图的约束。</p>
+      <div class="tbl-cap"><span><b>表 3-4</b>威胁、控制措施与落点</span><span class="src">SOURCE: server/auth.ts · ledger.ts · app.ts · schema.sql</span></div>
+      <table class="tbl compact">
+        <thead><tr><th style="width:19%">威胁 / 风险</th><th style="width:12%">类别</th><th>控制措施与落点</th></tr></thead>
+        <tbody>
+          <tr><td class="b">口令泄露 / 撞库</td><td>认证</td><td><span class="mono">scrypt</span> + 16 字节随机盐，<span class="mono">timingSafeEqual</span> 比较；不存明文；登录失败统一提示“学号或密码不正确”；不暴露账号是否存在</td></tr>
+          <tr><td class="b">会话伪造 / 劫持</td><td>认证</td><td>32 字节随机会话令牌，数据库仅存 SHA-256；Cookie <span class="mono">HttpOnly</span>、<span class="mono">SameSite=Lax</span>、30 天；禁用账号即销毁其全部会话；<span class="mono">COOKIE_SECURE</span> 可于 HTTPS 开启</td></tr>
+          <tr><td class="b">越权访问 / 信息枚举</td><td>授权</td><td><span class="mono">requireAuth</span>（401）与 <span class="mono">requireAdmin</span>（403）；订单 / 会话 / 报价 / 求购逐对象校验归属，非参与方按 <strong>404</strong> 处理；<span class="mono">presenters</span> 按视角脱敏（交接码仅买家）</td></tr>
+          <tr><td class="b">SQL 注入 / XSS</td><td>输入</td><td>全部使用预编译参数化 SQL；Zod 校验长度、枚举、数值区间；React 默认转义，不用 <span class="mono">dangerouslySetInnerHTML</span>；安全响应头 <span class="mono">nosniff</span> / <span class="mono">SAMEORIGIN</span> / <span class="mono">Referrer-Policy</span></td></tr>
+          <tr><td class="b">并发超卖 / 重复结算</td><td>一致性</td><td>事务内状态校验 + 条件更新 <span class="mono">WHERE status = ?</span> + <span class="mono">changes === 1</span>；部分唯一索引 <span class="mono">idx_orders_one_active</span> 兜底；幂等返回与冲突码 409</td></tr>
+          <tr><td class="b">上传滥用 / 路径穿越</td><td>上传</td><td>MIME 与扩展名白名单（jpeg/png/webp/gif）；单张 ≤ 5 MB；随机十六进制文件名 + 受控扩展名；存储于 <span class="mono">data/uploads</span>，不暴露任意路径</td></tr>
+          <tr><td class="b">管理权限滥用 / 不可追溯</td><td>审计</td><td>全部 <span class="mono">/api/admin/*</span> 经 <span class="mono">requireAdmin</span>；审核、禁用、调分、仲裁、举报、运营配置逐项写 <span class="mono">audit_logs</span>（操作者、动作、目标、摘要、时间）；管理员不参与交易积分</td></tr>
+          <tr><td class="b">隐私与合规</td><td>隐私</td><td>仅采集学号、姓名、昵称、院系、学历、年级、校区与简介等最小字段；不采集身份证、手机号、住址、真实支付信息；所有种子数据虚构；遵循《个人信息保护法》的最小必要与目的限定原则<span class="sup">[6]</span></td></tr>
+        </tbody>
+      </table>
+      <p class="tiny" style="margin-top:1.6mm">说明：本项目为课程演示，未接入学校统一身份认证；“校园认证”为演示标记；未做企业级 WAF、限流与密钥托管，边界见 §7.2。</p>
+    </div>
+
+      <div class="callout dark" style="margin-top:1.8mm"><span class="ct">DEFENSE IN DEPTH · 纵深防御的五个环节</span>① 身份：scrypt 口令 + 随机令牌会话；② 入口：Zod 校验、参数化 SQL、上传白名单；③ 授权：路由守卫 + 对象级归属 + 按视角脱敏；④ 执行：事务 + 条件更新 + 部分唯一索引 + 幂等；⑤ 追溯：订单事件、通知、审计日志与复式分录。安全不是一个中间件，而是每一层都少给一点“可乘之机”。</div>
+      <div class="callout red" style="margin-top:1.6mm"><span class="ct">BOUNTY OF BOUNDARIES · 明确的边界</span>本课程项目未做企业级 WAF、API 限流、验证码、密钥托管与安全渗透测试；Cookie 在本地 http 下不启用 <span class="mono">Secure</span>；<span class="mono">reports</span> 的多态目标无外键约束，由应用层校验。上述边界在 §7.2 与 README「已知限制」中如实说明，不作为已实现能力宣称。</div>
+    </div>
+  </div>
+    <footer class="s-foot"><span>中国人民大学 · 课程设计项目</span><span class="mid">让好物，在校园里再走一程</span><span class="pn"></span></footer>
+</section>
+
+<!-- ============================================================ 13 CH4 -->
+
+<section class="sheet">
+  <header class="s-head">
+    <span class="brand"><span class="mini-seal">拾</span> 拾集 RUC · 课程设计报告</span>
+    <span class="chap">04 / 详细实现</span>
+  </header>
+  <div class="s-body">
+    <div class="ch-open">
+      <div class="ch-no">04</div>
+      <div class="ch-meta">
+        <div class="ch-kicker"><b>CHAPTER FOUR</b> · IMPLEMENTATION</div>
+        <h2 class="ch-title">详细实现</h2>
+        <p class="ch-lead">设计给出边界，实现回答细节。本章沿着“登录—发布—成交—售后—治理”的真实路径，说明关键代码如何把状态、事务、账本与权限落实到每一行。</p>
+      </div>
+    </div>
+
+    <div class="sec first">
+      <h3 class="sec-t"><span class="no">4.1</span><span>认证、会话与账号生命周期</span><span class="en">AUTH &amp; SESSION</span></h3>
+      <p>登录支持学号（或管理员账号 <span class="mono">admin</span>）+ 密码。注册在一个事务内完成“建用户 → 发放 2000 注册礼 → 建会话”：若 <span class="mono">postTransfer</span> 失败，用户也不会被留下。口令采用 Node 内置 <span class="mono">crypto.scryptSync</span> 派生 64 字节，以 <span class="mono">scrypt$salt$hash</span> 存储，验证时使用常量时间比较<span class="sup">[8]</span>。</p>
+      <pre class="code"><span class="c">// server/auth.ts · 口令与会话（节选）</span>
+export function hashPassword(password: string): string {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `scrypt$${salt}$${derived}`;
+}
+export function createSession(userId: number): string {
+  const token = crypto.randomBytes(32).toString('hex');
+  run('INSERT INTO sessions (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)',
+      hashToken(token), userId, expiresAt, nowIso());       <span class="c">// 只存 SHA-256</span>
+  return token;                                             <span class="c">// 明文仅进 HttpOnly Cookie</span>
+}</pre>
+      <div class="code-cap"><b>代码 4-1</b>scrypt 口令哈希与随机会话令牌：数据库泄露也无法直接还原令牌或口令</div>
+      <div class="cols2 gap-s">
+        <div>
+          <div class="sub-t">会话与中间件</div>
+          <ul class="klist" style="font-size:8.7pt; gap:1mm">
+            <li><span class="mono">ruc_session</span> Cookie：<span class="mono">HttpOnly</span>、<span class="mono">SameSite=Lax</span>、<span class="mono">path=/</span>、30 天；<span class="mono">COOKIE_SECURE=true</span> 用于 HTTPS 部署。</li>
+            <li><span class="mono">requireAuth</span>：查 <span class="mono">token_hash</span> 并核对过期时间与账号状态；<span class="mono">requireAdmin</span> 再校验 <span class="mono">role === 'admin'</span>。</li>
+            <li>禁用账号时 <span class="mono">destroyAllSessions()</span>，把该用户 <span class="mono">active / pending</span> 商品下架，并写审计。</li>
+          </ul>
+        </div>
+        <div>
+          <div class="sub-t">前端登录态</div>
+          <ul class="klist" style="font-size:8.7pt; gap:1mm">
+            <li><span class="mono">AuthProvider</span> 启动时请求 <span class="mono">/api/auth/me</span>，401 视为未登录；维护用户、未读消息 / 通知徽标，并定时刷新。</li>
+            <li><span class="mono">RequireAuth / RequireAdmin</span> 做路由守卫，未登录跳 <span class="mono">/login?next=…</span>，登录后回跳原页面。</li>
+            <li>登录页提供三个演示账号“一键体验”，提交错误密码停留原页并给出明确提示。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3 class="sec-t"><span class="no">4.2</span><span>商品发布、审核与搜索</span><span class="en">LISTING LIFECYCLE &amp; DISCOVERY</span></h3>
+      <p>商品有 7 种状态：<span class="mono">draft → pending → active → reserved → sold</span>，以及异常分支 <span class="mono">off_shelf / rejected</span>。发布默认存草稿，提交后进入待审；管理员通过才上架，驳回必须填写 2–200 字原因并通知卖家。在售商品一旦被编辑，自动回到待审（<span class="mono">pending</span>），防止“先过审再改文案”。</p>
+      <div class="cols2 gap-s">
+        <div>
+          <div class="sub-t">发布校验与图片</div>
+          <ul class="klist" style="font-size:8.7pt; gap:1mm">
+            <li>Zod + 领域规则：标题 2–40 字、描述 10–2000 字、积分 1–99999、分类 / 校区 / 成色 / 交易方式枚举、标签 ≤ 5 个且每个 ≤ 12 字、图片 ≤ 9 张。</li>
+            <li>提交审核要求至少 1 张图；上传接口 <span class="mono">POST /api/upload</span> 用 multer 内存/磁盘存储，校验 MIME 与扩展名，写入 <span class="mono">data/uploads</span> 并返回 <span class="mono">/uploads/…</span>。</li>
+            <li>草稿 / 驳回 / 下架可删除；有订单引用的商品禁止删除（409）。</li>
+          </ul>
+        </div>
+        <div>
+          <div class="sub-t">搜索、筛选与排序</div>
+          <ul class="klist" style="font-size:8.7pt; gap:1mm">
+            <li><span class="mono">GET /api/listings</span> 只返回 <span class="mono">active</span>；<span class="mono">q</span> 对标题 / 描述 / 标签做 <span class="mono">LIKE</span> 匹配；分类、校区、成色、交易方式、积分区间、标签可组合。</li>
+            <li>排序：<span class="mono">latest</span> / <span class="mono">price_asc</span> / <span class="mono">price_desc</span> / <span class="mono">popular</span>（浏览 + 收藏 × 5）；分页默认 12、上限 48；全部条件同步到 URL，可分享、可回退。</li>
+            <li>详情返回 <span class="mono">listing + related</span>；非公开状态仅卖家或管理员可见，否则 404；非卖家浏览时 <span class="mono">view_count + 1</span>。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="s-foot"><span>中国人民大学 · 课程设计项目</span><span class="mid">让好物，在校园里再走一程</span><span class="pn"></span></footer>
+</section>
+
+<!-- ============================================================ 13 CH4 (2) -->
+<section class="sheet">
+  <header class="s-head">
+    <span class="brand"><span class="mini-seal">拾</span> 拾集 RUC · 课程设计报告</span>
+    <span class="chap">04 / 详细实现</span>
+  </header>
+  <div class="s-body" style="zoom:0.87">
+    <div class="sec first">
+      <h3 class="sec-t"><span class="no">4.3</span><span>交易主链路：事务、幂等与维护任务</span><span class="en">THE TRADE PIPELINE</span></h3>
+      <p>下单、支付、交接、确认、取消的每一步都会先过 <span class="mono">runOrderMaintenance()</span>，避免用户看到或操作一个已经过期的状态；随后在事务内重新读取订单并校验当前状态。金额在创建订单时即固化为 <span class="mono">amount_points / fee_points / seller_receives</span>，规则变化不会让历史订单对不上账。</p>
+      <pre class="code"><span class="c">// services/orders.ts · 金额计算与“下单即锁定”</span>
+export function calcOrderAmounts(amount: number) {
+  const feePoints = Math.floor(amount * POINT_RULES.feeRate);   <span class="c">// 2%，向下取整</span>
+  return { feePoints, sellerReceives: amount - feePoints };
+}
+
+<span class="c">// 同一事务里：先插入订单，再条件更新锁定商品——只有仍为 active 才成功</span>
+const locked = run("UPDATE listings SET status = 'reserved', updated_at = ? WHERE id = ? AND status = 'active'", now, listingId);
+if (locked.changes !== 1) throw conflict('商品已被其他订单锁定或已下架，请刷新后重试');
+<span class="c">// 该商品其它 pending 报价一并置为 expired；INSERT OR IGNORE 建立 (listing, buyer) 会话</span></pre>
+      <div class="code-cap"><b>代码 4-2</b>金额在订单上固化；<span class="mono">UPDATE … WHERE status = 'active'</span> 用受影响行数作为乐观锁</div>
+
+      <div class="cols2 gap-s">
+        <div>
+          <div class="sub-t">为什么既要条件更新，又要唯一索引？</div>
+          <p style="font-size:9.05pt">应用层检查（商品是否 <span class="mono">active</span>、是否已有活跃订单）在并发下存在检查—写入的竞态窗口。因此我们让数据库再兜一层：<span class="mono">orders</span> 上的部分唯一索引 <span class="mono">idx_orders_one_active</span> 只覆盖 4 个活跃状态，任何第二笔并发插入都会触发 <span class="mono">UNIQUE constraint failed</span>，再由 <span class="mono">createOrderForBuyer</span> 捕获并转换为 409。测试里用 <span class="mono">Promise.all</span> 同时下单验证了这一点。</p>
+          <div class="sub-t">交接码：把“在场证明”变成 6 位数字</div>
+          <p style="font-size:9.05pt">支付成功时生成 6 位数字交接码（<span class="mono">crypto.randomInt</span> 生成），写入订单。只有买家视角的 <span class="mono">OrderDetail</span> 会包含 <span class="mono">handoverCode</span>；卖家 / 管理员视图该字段为 <span class="mono">null</span>。卖家在交接页输入买家出示的码，服务端常数级比对，错误返回 400，状态保持不变。</p>
+        </div>
+        <div>
+          <div class="sub-t">取消与退款：原路返回，不碰卖家</div>
+          <p style="font-size:9.05pt"><span class="mono">pending_payment</span> 取消不动积分；<span class="mono">pending_handover</span> 取消则执行 <span class="mono">refund</span>：买家冻结 −amount、可用 +amount，商品回到 <span class="mono">active</span>。进入 <span class="mono">pending_confirm</span> 后不再允许直接取消，只能走售后，避免“货已交接却一键取消”的争议。</p>
+          <div class="sub-t">取消与退款的边界</div>
+          <ul class="klist" style="font-size:8.8pt; gap:.9mm">
+            <li>取消原因可填（≤ 200 字），写入 <span class="mono">cancel_reason</span>、事件与通知。</li>
+            <li>取消后原报价均已失效，商品回到 <span class="mono">active</span> 可重新报价 / 下单。</li>
+            <li>未支付超时取消同样无账本变动；过期支付返回 409 <span class="mono">ORDER_EXPIRED</span>。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3 class="sec-t"><span class="no">4.4</span><span>报价与撮合：从议价到订单</span><span class="en">OFFERS</span></h3>
+      <div class="cols2 gap-s">
+        <div>
+          <p><strong>报价状态机</strong>比订单轻：<span class="mono">pending → accepted / rejected / withdrawn / expired</span>。买家只能在 <span class="mono">active</span> 商品上出价，金额为 1 到标价之间的整数；同一 listing + buyer 只允许一条待回报价（部分唯一索引 <span class="mono">idx_offers_one_pending</span>），重复出价返回 409。卖家接受时校验买家可用积分，随后复用 <span class="mono">createPendingPaymentOrderTx()</span> 生成 15 分钟待支付订单，并把其它待回报价置为失效。</p>
+          <p>报价把“价格”从商品中标价中解耦出来：订单记录 <span class="mono">offer_id</span>，并在接受后回写 <span class="mono">offers.order_id</span>；买家可在“我发出的 / 我收到的”两个视角按状态筛选。</p>
+        </div>
+        <div>
+          <div class="tbl-cap" style="margin-top:0"><span><b>表 4-1</b>报价动作、权限与副作用</span></div>
+          <table class="tbl compact">
+            <thead><tr><th>动作</th><th>谁</th><th>结果</th></tr></thead>
+            <tbody>
+              <tr><td>发起出价</td><td>买家</td><td>创建 <span class="mono">pending</span>；通知卖家</td></tr>
+              <tr><td>接受</td><td>卖家</td><td>201 生成待支付订单；报价 <span class="mono">accepted</span>；商品 <span class="mono">reserved</span>；其它报价失效</td></tr>
+              <tr><td>拒绝 / 撤回</td><td>卖家 / 买家</td><td>终态 <span class="mono">rejected / withdrawn</span>，通知对方</td></tr>
+              <tr><td>失效</td><td>系统</td><td>下单 / 接受 / 被其它交易占用时批量置 <span class="mono">expired</span></td></tr>
+            </tbody>
+          </table>
+          <p style="font-size:8.6pt; margin-top:1.4mm">种子中 10 条报价覆盖全部 5 种状态：待回 4（陈屿 3 + 知夏 1）、已接受 1、已拒绝 2、已撤回 1、已失效 2。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3 class="sec-t"><span class="no">4.5</span><span>纠纷仲裁：退款还是放款</span><span class="en">DISPUTE ARBITRATION</span></h3>
+      <p>买卖双方在 <span class="mono">pending_handover / pending_confirm</span> 可发起售后（原因 2–50 字、说明 ≤ 1000 字）。发起时订单转为 <span class="mono">disputed</span> 并清空 <span class="mono">auto_confirm_at</span>，自动确认暂停；冻结积分保持不动，纠纷由管理员裁决。仲裁逻辑集中在 <span class="mono">resolveDisputeAsAdmin()</span> 的一个事务里：</p>
+      <pre class="code"><span class="c">// services/orders.ts · 一个事务里完成状态、账本、商品、纠纷、事件与通知</span>
+if (resolution === 'refund') {
+  postRefundTransferTx(order, `订单 ${order.order_no} 纠纷仲裁退款：退回买家 ${order.amount_points} 积分`);
+  update order → 'refunded';  update listing → 'active';  dispute → 'resolved_refund';
+} else {                                   <span class="c">// release：与正常成交完全同一套结算</span>
+  postReleaseTransferTx(order);            <span class="c">// frozen −amount / seller +receives / fee +fee</span>
+  update order → 'completed'; update listing → 'sold'; dispute → 'resolved_release';
+}
+<span class="c">// 同事务：写 order_event、通知买卖双方；路由层随后 logAudit('dispute.refund' | 'dispute.release')</span></pre>
+      <div class="code-cap"><b>代码 4-3</b>仲裁的两种结果共用同一套账本函数；审计日志由路由层记录，service 不耦合管理员上下文</div>
+      <p style="font-size:9.05pt">测试覆盖了两条路径：退款把冻结积分退回买家并将商品重新上架；放款按 <span class="mono">amount − fee</span> 结算给卖家（如 100 积分 → 卖家 +98、fee +2）。已处理的纠纷再次仲裁返回 409。种子里预置 1 条已仲裁退款（加湿器 85 分）与 1 条待仲裁（Kindle 320 分，可现场演示两种结果）。</p>
+    </div>
+  </div>
+  <footer class="s-foot"><span>中国人民大学 · 课程设计项目</span><span class="mid">让好物，在校园里再走一程</span><span class="pn"></span></footer>
+</section>
+
+<!-- ============================================================ 14 CH4 (3) -->
+<section class="sheet">
+  <header class="s-head">
+    <span class="brand"><span class="mini-seal">拾</span> 拾集 RUC · 课程设计报告</span>
+    <span class="chap">04 / 详细实现</span>
+  </header>
+  <div class="s-body">
+    <div class="sec first">
+      <h3 class="sec-t"><span class="no">4.6</span><span>消息、通知、签到与管理后台</span><span class="en">SOCIAL, CHECK-IN &amp; ADMIN</span></h3>
+      <div class="cols2 gap-s">
+        <div>
+          <div class="sub-t">消息：以“商品 + 买家”为会话</div>
+          <p style="font-size:9.05pt"><span class="mono">conversations</span> 对 <span class="mono">(listing_id, buyer_id)</span> 唯一，卖家由商品确定。买家在详情页点“聊一聊”创建或复用会话；卖家也可从订单详情“联系卖家 / 联系买家”进入。打开会话时把对方发来的未读消息标记为已读；新消息触发对方通知并更新会话时间。前端每 4.5 秒静默轮询，切换标签页暂停，避免无谓请求。</p>
+          <div class="sub-t">通知：九类事件，带深链</div>
+          <p style="font-size:9.05pt">订单进度、报价、审核、评价、纠纷、举报、积分、私信与系统通知统一写入 <span class="mono">notifications</span>，携带 <span class="mono">link</span> 指向订单详情、报价页、商品详情或后台页面；顶栏铃铛显示未读数，通知页支持单条 / 全部已读。种子预置 102 条通知，知夏未读 3、陈屿未读 8、管理员未读 7。</p>
+        </div>
+        <div>
+          <div class="sub-t">签到：简单功能，也要有约束</div>
+          <p style="font-size:9.05pt">签到按上海时区日期写入 <span class="mono">checkins(user_id, date)</span>（联合主键），同一事务发放 10 积分（<span class="mono">available +10 / mint −10</span>）。重复签到返回 <span class="mono">awarded: 0, alreadyCheckedIn: true</span>，不重复记账；连续天数从今天（已签）或昨天向前数。种子中知夏连续 3 天且今天未签，适合现场点一次；陈屿 5 天、维桢 7 天。</p>
+          <div class="sub-t">后台：仪表盘 + 治理动作</div>
+          <p style="font-size:9.05pt"><span class="mono">GET /api/admin/stats</span> 输出 8 项指标、近 7 日趋势（新建商品 / 新订单 / 完成订单）、分类与校区分布、最近订单与待审队列；所有管理动作先校验目标状态，再执行并写 <span class="mono">audit_logs</span>。审核与仲裁复用与用户端相同的账本 / 通知 / 事件函数，避免后台成为“第二套逻辑”。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3 class="sec-t"><span class="no">4.7</span><span>前端实现与设计取舍</span><span class="en">FRONTEND &amp; TRADE-OFFS</span></h3>
+      <div class="cols2 gap-s">
+        <div>
+          <ul class="klist" style="font-size:8.85pt; gap:1.1mm">
+            <li><b>轻量数据层</b>：<span class="mono">src/lib/api.ts</span> 统一封装 <span class="mono">fetch</span>、JSON 解析与错误文案；<span class="mono">errorMessage(err)</span> 把后端 <span class="mono">{error:{message}}</span> 变成用户能读懂的中文提示。</li>
+            <li><b>登录态与徽标</b>：<span class="mono">AuthProvider</span> 统一持有 <span class="mono">user</span>、未读消息 / 通知；顶栏、移动底栏、个人中心共用同一份状态，避免多处轮询。</li>
+            <li><b>列表与表单复用</b>：<span class="mono">ListingCard</span>、<span class="mono">Modal</span>、<span class="mono">Field</span>、<span class="mono">Tabs</span>、<span class="mono">EmptyState</span>、<span class="mono">Skeleton</span> 等基础组件沉淀在 <span class="mono">ui.tsx</span>；域组件按 storefront / trade / account / admin 分组。</li>
+            <li><b>订单页的“下一步”</b>：详情页根据状态显示进度条、倒计时、交接码、操作面板与时间线，把“我现在该做什么”放在最显眼的地方；每 12 秒静默刷新状态。</li>
+            <li><b>URL 即状态</b>：浏览页把 <span class="mono">q / category / campus / condition / tradeMethod / minPoints / maxPoints / tag / sort / page</span> 同步到查询串，支持返回、分享与首页直达。</li>
+            <li><b>图片与兜底</b>：统一 <span class="mono">onError</span> 回退 <span class="mono">/images/placeholder.svg</span>；骨架屏保持布局稳定；<span class="mono">prefers-reduced-motion</span> 下关闭位移动画。</li>
+          </ul>
+        </div>
+        <div>
+          <div class="tbl-cap" style="margin-top:0"><span><b>表 4-2</b>关键取舍：选择、理由与代价</span></div>
+          <table class="tbl compact">
+            <thead><tr><th style="width:22%">取舍点</th><th style="width:32%">选择</th><th>理由 / 代价</th></tr></thead>
+            <tbody>
+              <tr><td class="b">服务形态</td><td>模块化单体 + SQLite</td><td>事务简单、离线可复现；代价是水平扩展受限</td></tr>
+              <tr><td class="b">余额建模</td><td>复式有符号增量</td><td>可审计、易证明守恒；代价是比单表多一次写入与查询</td></tr>
+              <tr><td class="b">并发控制</td><td>事务 + 条件更新 + 部分唯一索引</td><td>不依赖分布式锁；代价是需处理 409 文案与重试</td></tr>
+              <tr><td class="b">实时性</td><td>4.5s 轮询 + 12s 订单刷新</td><td>实现简单、无长连接；代价是秒级延迟</td></tr>
+              <tr><td class="b">内容审核</td><td>先审后上架 + 举报 + 人工仲裁</td><td>确定、可解释；代价是管理员工作量</td></tr>
+              <tr><td class="b">交互组件</td><td>自研 UI + Tailwind 令牌 + lucide</td><td>视觉统一、体积小；代价是需自行维护可访问性细节</td></tr>
+            </tbody>
+          </table>
+          <div class="callout" style="margin-top:2mm"><span class="ct">EXPLICIT TRADE-OFFS</span>课程设计里最危险的不是“做得少”，而是“看起来做了很多、每一处都不可验证”。我们更愿意把边界说清楚：实时性用轮询换取简单，扩展性让位于一致性与可复现，视觉用自研设计系统换取统一气质。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="s-foot"><span>中国人民大学 · 课程设计项目</span><span class="mid">让好物，在校园里再走一程</span><span class="pn"></span></footer>
+</section>
+
+<!-- ============================================================ 15 CH5 -->
+<section class="sheet">
+  <header class="s-head">
+    <span class="brand"><span class="mini-seal">拾</span> 拾集 RUC · 课程设计报告</span>
+    <span class="chap">05 / 界面设计与展示</span>
+  </header>
+  <div class="s-body" style="zoom:0.885">
+    <div class="ch-open">
+      <div class="ch-no">05</div>
+      <div class="ch-meta">
+        <div class="ch-kicker"><b>CHAPTER FIVE</b> · INTERFACE &amp; VISUAL DESIGN</div>
+        <h2 class="ch-title">界面设计与展示</h2>
+        <p class="ch-lead">我们不想做一个“套模板的电商”。暖纸色、人大红、衬线大字与校刊式的编号留白，让拾集像一本关于校园好物的编辑刊物；而每一个按钮、空态与错误提示，又必须像工具一样可靠。</p>
+      </div>
+    </div>
+
+    <div class="sec first">
+      <h3 class="sec-t"><span class="no">5.1</span><span>视觉语言与设计系统</span><span class="en">DESIGN SYSTEM</span></h3>
+      <div class="cols2 gap-s">
+        <div>
+          <div class="sub-t">色彩与字体</div>
+          <div style="display:flex; gap:1.6mm; margin:1.8mm 0 2.2mm">
+            <div style="flex:1"><div style="height:13mm; border-radius:2mm; background:#f4efe6; border:.25mm solid #ddd2c0"></div><div class="tiny" style="margin-top:1mm"><b>#f4efe6</b> paper</div></div>
+            <div style="flex:1"><div style="height:13mm; border-radius:2mm; background:#9b1c2c"></div><div class="tiny" style="margin-top:1mm"><b>#9b1c2c</b> crimson</div></div>
+            <div style="flex:1"><div style="height:13mm; border-radius:2mm; background:#221c17"></div><div class="tiny" style="margin-top:1mm"><b>#221c17</b> ink</div></div>
+            <div style="flex:1"><div style="height:13mm; border-radius:2mm; background:#ae8547"></div><div class="tiny" style="margin-top:1mm"><b>#ae8547</b> gold</div></div>
+            <div style="flex:1"><div style="height:13mm; border-radius:2mm; background:#4e6a55"></div><div class="tiny" style="margin-top:1mm"><b>#4e6a55</b> sage</div></div>
+            <div style="flex:1"><div style="height:13mm; border-radius:2mm; background:#4b6879"></div><div class="tiny" style="margin-top:1mm"><b>#4b6879</b> sky</div></div>
+          </div>
+          <p style="font-size:9.05pt">标题用 <strong>Noto Serif SC</strong>，正文用 <strong>Noto Sans SC</strong>，数字使用等宽数字（<span class="mono">tabular-nums</span>）；英文小标签大写加宽字距，形成“校刊目录”的节奏。卡片 24px 圆角、图片 20px 圆角、按钮 pill，暖色轻阴影替代粗黑投影；不使用通用 SaaS 的冷蓝与高饱和渐变。</p>
+        </div>
+        <div>
+          <div class="sub-t">可复用组件与页型</div>
+          <ul class="klist" style="font-size:8.8pt; gap:1mm">
+            <li><b>基础组件</b>：Button（8 种 variant）· Badge / 状态徽标 · Field / Input / Textarea / Select · Modal · Tabs · Alert · Avatar · Points / PointCoin · RatingStars · Skeleton / EmptyState。</li>
+            <li><b>页型语言</b>：首页“编辑封面 + 专题”；列表“筛选 + 网格”；详情“左图右卡 + sticky 操作”；个人中心“深红资产卡 + 侧栏”；后台“深色侧栏 + 暖色内容区”。</li>
+            <li><b>细节母题</b>：编号章节（01 / CATEGORIES）、小印章“实事求是 · 物尽其用”、细线分割、英文 eyebrow、小圆点与细描边图标。</li>
+            <li><b>状态完整</b>：骨架屏、空态、错误重试、图片 fallback；按钮 loading / disabled；危险操作确认；toast 轻提示。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3 class="sec-t"><span class="no">5.2</span><span>首页、登录与发现链路</span><span class="en">HOME &amp; DISCOVERY</span></h3>
+      <figure class="shot homefull" style="margin-bottom:2mm">
+        <img src="assets/shots/home.png" alt="拾集 RUC 桌面端首页" />
+        <div class="cap"><b>图 5-1　首页</b>　双栏编辑感 Hero：衬线大标题、搜索、数据、拼贴图与印章；向下依次是公告、分类、精选、毕业季专题、求购墙、最新上架与信任说明。</div>
+      </figure>
+      <div class="shot-grid">
+        <figure class="shot"><img src="assets/shots/login.png" alt="登录页" /><div class="cap"><b>图 5-2　登录</b>　左侧图书馆影像与品牌叙事，右侧学号 + 密码表单与三个演示账号“一键体验”。</div></figure>
+        <figure class="shot"><img src="assets/shots/browse.png" alt="逛闲置页" /><div class="cap"><b>图 5-3　逛闲置</b>　分类 chips、筛选侧栏、排序与商品网格；全部条件同步 URL，移动端收进筛选抽屉。</div></figure>
+      </div>
+    </div>
+  </div>
+  <footer class="s-foot"><span>中国人民大学 · 课程设计项目</span><span class="mid">让好物，在校园里再走一程</span><span class="pn"></span></footer>
+</section>
+
+<!-- ============================================================ 16 CH5 (2) -->
+<section class="sheet">
+  <header class="s-head">
+    <span class="brand"><span class="mini-seal">拾</span> 拾集 RUC · 课程设计报告</span>
+    <span class="chap">05 / 界面设计与展示</span>
+  </header>
+  <div class="s-body">
+    <div class="sec first">
+      <h3 class="sec-t"><span class="no">5.3</span><span>商品详情、订单与个人中心</span><span class="en">DETAIL, ORDERS &amp; PROFILE</span></h3>
+      <p>详情页把“想清楚再付”放在第一位：价格、余额、托管提示、卖家可信度都在首屏；订单页则把“下一步做什么”做成清晰的动作面板。个人中心用一张深红资产卡把可用 / 冻结、累计流入 / 使用与侧栏导航串起来，让积分像“账户”而不是一个数字。</p>
+      <div class="shot-grid">
+        <figure class="shot"><img src="assets/shots/detail.png" alt="商品详情页" /><div class="cap"><b>图 5-4　商品详情</b>　左图集右购买卡：成色、校区、积分价、余额、立即兑换 / 出价 / 聊一聊 / 收藏，以及卖家卡与关注。</div></figure>
+        <figure class="shot"><img src="assets/shots/order.png" alt="订单详情页" /><div class="cap"><b>图 5-5　订单详情 · 待交接</b>　进度条、6 位交接码、倒计时与下一步；卖家视图不显示交接码。</div></figure>
+        <figure class="shot"><img src="assets/shots/points.png" alt="积分明细页" /><div class="cap"><b>图 5-6　积分明细</b>　深红资产卡 + 连续签到圆点 + 积分规则 + 逐笔流水；签到按钮现场可点。</div></figure>
+        <figure class="shot"><img src="assets/shots/messages.png" alt="消息页" /><div class="cap"><b>图 5-7　消息</b>　按商品建立的会话、未读、快捷回复与商品上下文；移动端单栏切换。</div></figure>
+      </div>
+      <div class="callout"><span class="ct">DETAILS THAT BUILD TRUST · 细节如何建立信任</span>详情页在购买卡下方写明“确认收货前，积分由平台托管”；订单页用四段进度条（发起订单 → 支付托管 → 交接确认 → 完成结算）告诉用户现在在哪一步；待交接时交接码以 6 个大号数字卡片呈现，并标注“仅你可见”；积分页把“累计流入 2,040 / 累计使用 960 / 冻结 360”与可用余额并列，让用户一眼看懂自己的积分从哪来、到哪去。</div>
+    </div>
+  </div>
+  <footer class="s-foot"><span>中国人民大学 · 课程设计项目</span><span class="mid">让好物，在校园里再走一程</span><span class="pn"></span></footer>
+</section>
+
+<!-- ============================================================ 17 CH5 (3) -->
+<section class="sheet">
+  <header class="s-head">
+    <span class="brand"><span class="mini-seal">拾</span> 拾集 RUC · 课程设计报告</span>
+    <span class="chap">05 / 界面设计与展示</span>
+  </header>
+  <div class="s-body" style="zoom:0.90">
+    <div class="sec first">
+      <h3 class="sec-t"><span class="no">5.4</span><span>管理后台：克制的秩序感</span><span class="en">ADMIN CONSOLE</span></h3>
+      <p>后台沿用同一套色彩与字体，但切换到深色侧栏 + 暖纸内容区的“工作台”气质：左侧是分组导航与实时待办数量，顶栏是带问候与日期的页面标题，主体以 8 张数字卡、趋势折线、分布图和待审队列组织信息。它不追求花哨，而是让管理员在 3 秒内知道“今天要处理什么”。</p>
+      <div class="shot-grid">
+        <figure class="shot full"><img src="assets/shots/admin-dashboard.png" alt="管理后台仪表盘" /><div class="cap"><b>图 5-8　管理后台 · 仪表盘</b>　学生用户 22、在售 23、待审 3、订单 10、待仲裁 1、待举报 3、流通积分 44,547、累计手续费 13；近 7 日趋势与待审队列一屏可见。</div></figure>
+        <figure class="shot"><img src="assets/shots/admin-disputes.png" alt="管理后台纠纷处理" /><div class="cap"><b>图 5-9　纠纷处理</b>　展示争议订单、申请人、理由与冻结金额；仲裁弹窗要求填写说明，退款 / 放款二选一。</div></figure>
+        <figure class="shot"><img src="assets/shots/admin-listings.png" alt="管理后台商品审核" /><div class="cap"><b>图 5-10　商品审核</b>　按状态筛选待审商品，查看图文与卖家信息，通过或填写原因驳回。</div></figure>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3 class="sec-t"><span class="no">5.5</span><span>移动端与响应式</span><span class="en">RESPONSIVE · 390–1440</span></h3>
+      <div style="display:grid; grid-template-columns: 31mm 31mm 31mm 1fr; gap: 4mm; align-items:start">
+        <figure class="shot" style="margin:0"><img src="assets/shots/mobile-home.png" alt="移动端首页" /><div class="cap"><b>移动端 · 首页</b></div></figure>
+        <figure class="shot" style="margin:0"><img src="assets/shots/mobile-browse.png" alt="移动端逛闲置" /><div class="cap"><b>移动端 · 逛闲置</b></div></figure>
+        <figure class="shot" style="margin:0"><img src="assets/shots/mobile-order.png" alt="移动端订单详情" /><div class="cap"><b>移动端 · 待交接订单</b></div></figure>
+        <div>
+          <div class="sub-t" style="margin-top:0">同一套设计，缩小而不将就</div>
+          <p style="font-size:9pt">移动端不是把桌面“压扁”：首页重新排版为单列叙事流；商品网格变为 2 列；筛选收进抽屉；底部固定导航（首页 / 逛闲置 / 发布 / 消息 / 我的）与吸底操作条共同工作；交接码在 390 宽度下仍然清晰可读。</p>
+          <ul class="klist" style="font-size:8.6pt; gap:.9mm">
+            <li>断点：<span class="mono">sm 640 · md 768 · lg 1024</span>；主容器 1240px，移动端 20px 边距。</li>
+            <li>触控目标 ≥ 40px；底部导航 66px 并为页面留出占位，避免遮挡内容。</li>
+            <li>移动端截图覆盖首页、逛闲置、详情、订单、积分、消息、后台等 10 个页面。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="s-foot"><span>中国人民大学 · 课程设计项目</span><span class="mid">让好物，在校园里再走一程</span><span class="pn"></span></footer>
+</section>
+
+<!-- ============================================================ 18 CH6 -->
+<section class="sheet">
+  <header class="s-head">
+    <span class="brand"><span class="mini-seal">拾</span> 拾集 RUC · 课程设计报告</span>
+    <span class="chap">06 / 测试与质量</span>
+  </header>
+  <div class="s-body">
+    <div class="ch-open">
+      <div class="ch-no">06</div>
+      <div class="ch-meta">
+        <div class="ch-kicker"><b>CHAPTER SIX</b> · TESTING &amp; QUALITY</div>
+        <h2 class="ch-title">测试与质量</h2>
+        <p class="ch-lead">我们不把测试当作交作业前的“补截图”。从种子断言、接口集成、浏览器端到端到人工视觉走查，每一层都回答一个具体问题：数据对不对、规则对不对、用户能不能走通、界面是否可信。</p>
+      </div>
+    </div>
+
+    <div class="sec first">
+      <h3 class="sec-t"><span class="no">6.1</span><span>测试策略、环境与分工</span><span class="en">TEST STRATEGY</span></h3>
+      <p>后端用 <strong>Vitest + supertest</strong> 在独立临时库上跑完整种子与全部关键接口；种子本身由 <strong>verify-seed.ts</strong> 做逐单对账；浏览器层由 <strong>Playwright（Edge）</strong> 在独立 <span class="mono">:3100</span> 服务上验收关键用户旅程；另由数据侧与 QA 做资产校验、冒烟与视觉走查。所有测试都不污染演示库 <span class="mono">data/app.db</span>。</p>
+      <div class="tbl-cap"><span><b>表 6-1</b>测试层次、工具与本次实测结果</span><span class="src">SOURCE: 本机实测 · docs/SEED_DATA.md · QA</span></div>
+      <table class="tbl compact">
+        <thead><tr><th style="width:17%">层次</th><th style="width:37%">工具 / 范围</th><th style="width:12%">规模</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td class="b">种子一致性</td><td><span class="mono">scripts/verify-seed.ts</span>：账本逐单对账、状态、时间线、未读、图片引用、时间窗</td><td>482 项断言</td><td><span class="ok">全部通过</span></td></tr>
+          <tr><td class="b">API 集成</td><td><span class="mono">tests/api.test.ts</span>：Vitest 5 + supertest，独立临时库 + 完整种子</td><td>24 个用例</td><td><span class="ok">24 / 24 通过</span>（约 4.2 s）</td></tr>
+          <tr><td class="b">浏览器 E2E</td><td><span class="mono">tests/e2e/*.spec.ts</span>：Playwright + Edge，构建后于 :3100 独立运行</td><td>22 个用例 / 7 文件</td><td><span class="ok">22 / 22 通过</span></td></tr>
+          <tr><td class="b">类型检查</td><td><span class="mono">npm run typecheck</span>（<span class="mono">tsc --noEmit</span>）覆盖前后端、脚本与测试</td><td>全仓</td><td><span class="ok">通过</span></td></tr>
+          <tr><td class="b">素材校验</td><td><span class="mono">scripts/verify-assets.py</span>：36 张商品图 + 6 张编辑图可解码、尺寸、体积、DB 引用</td><td>42 张图片</td><td><span class="ok">通过</span></td></tr>
+          <tr><td class="b">API 冒烟</td><td><span class="mono">scripts/smoke-api.mjs</span>：真实 seed 库只读冒烟（data-seed 记录，跑完已 reset）</td><td>180 项断言</td><td><span class="ok">180 / 180 通过</span></td></tr>
+          <tr><td class="b">人工视觉走查</td><td>1440×960 桌面与 390×844 移动逐页检查溢出、对齐、空态与截图</td><td>桌面 + 移动</td><td><span class="ok">截图归档 · 已复测</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sec">
+      <h3 class="sec-t"><span class="no">6.2</span><span>后端接口测试：24 / 24 通过</span><span class="en">API INTEGRATION TESTS</span></h3>
+      <p><span class="mono">npm test</span> 于 2026-12-21 实测：<span class="mono">Test Files 1 passed (1) · Tests 24 passed (24)</span>，总耗时约 4.15 秒。测试先重置临时库的完整种子，再注册若干测试学生，逐条验证以下行为：</p>
+      <div class="tbl-cap"><span><b>表 6-2</b>24 个 API 集成用例的分组与覆盖要点</span><span class="src">SOURCE: tests/api.test.ts</span></div>
+      <table class="tbl compact">
+        <thead><tr><th style="width:21%">分组</th><th class="c" style="width:8%">用例</th><th>覆盖要点</th></tr></thead>
+        <tbody>
+          <tr><td class="b">种子数据与基础接口</td><td class="c">2</td><td>首页 / 元数据 / 8 分类 / 4 校区 / 演示账号可登录；未登录 401、学生访问后台 403；图片真实存在</td></tr>
+          <tr><td class="b">认证与账号生命周期</td><td class="c">3</td><td>注册送 2000、重复学号 409、弱密码 400；登录失败提示 / 改资料 / 登出；禁用账号后现有会话失效</td></tr>
+          <tr><td class="b">商品、搜索、收藏与求购</td><td class="c">3</td><td>上传 → 发布 → 审核 → 详情与浏览计数；收藏 / 关注 / 上下架权限；驳回重提 / 草稿 / 求购</td></tr>
+          <tr><td class="b">订单状态机、积分与评价</td><td class="c">8</td><td>完整链路（300 → fee 6 → 294）；取消退款；报价接受 / 拒绝 / 撤回；纠纷退款 / 放款；并发下单；超时自动确认</td></tr>
+          <tr><td class="b">签到、聊天、通知与举报</td><td class="c">4</td><td>签到幂等与流水；会话未读 / 已读 / 徽标；卖家通过订单联系买家；举报 / 下架 / 非管理员 403</td></tr>
+          <tr><td class="b">管理后台与积分账本</td><td class="c">4</td><td>统计结构与 7 日趋势；调分正负与超额拒绝；用户 / 订单 / 分类公告运营；账本始终平衡且无负余额</td></tr>
+        </tbody>
+      </table>
+      <div class="callout"><span class="ct">WHAT THE TESTS ACTUALLY ASSERT · 不只是状态码</span>测试对余额与账本断言到“分”：支付后买家 <span class="mono">available −300 / frozen +300</span>，确认后 <span class="mono">frozen</span> 归零、卖家 <span class="mono">+294</span>；重复支付返回 409 且冻结不增加；重复确认返回 200 但卖家余额不变；并发下单恰为 1 个 201 + 1 个 409；把 <span class="mono">auto_confirm_at</span> 拨到过去后 <span class="mono">autoCompleted ≥ 1</span> 且卖家到账 49（50 − 1）；最后一条用例直接调用 <span class="mono">auditLedger()</span>，断言 <span class="mono">balanced = true</span>、无负余额、<span class="mono">circulating + fees = issued</span>。</div>
+    </div>
+  </div>
+  <footer class="s-foot"><span>中国人民大学 · 课程设计项目</span><span class="mid">让好物，在校园里再走一程</span><span class="pn"></span></footer>
+</section>
+
+<!-- ============================================================ 19 CH6 (2) -->
+<section class="sheet">
+  <header class="s-head">
+    <span class="brand"><span class="mini-seal">拾</span> 拾集 RUC · 课程设计报告</span>
+    <span class="chap">06 / 测试与质量</span>
+  </header>
+  <div class="s-body" style="zoom:0.90">
+    <div class="sec first">
+      <h3 class="sec-t"><span class="no">6.3</span><span>端到端测试与 QA 验收</span><span class="en">END-TO-END &amp; QA</span></h3>
+      <p>Playwright 以本机 Edge 打开真实构建产物（<span class="mono">npm run build</span> 后由 <span class="mono">scripts/e2e-server.ts</span> 在 <span class="mono">127.0.0.1:3100</span> 启动独立服务与数据库），在 1440×960（移动端 390×844）视口、中文 locale、<span class="mono">Asia/Shanghai</span> 时区下执行 7 个 spec 文件、共 22 个用例；同时用 <span class="mono">consoleGuard</span> 拦截页面报错。**QA 全量运行：7 个 spec、22 个用例全部通过（约 1.4 分钟）**（<span class="mono">test-results/.last-run.json</span>：<span class="mono">status: "passed"</span>、<span class="mono">failedTests: []</span>）<span class="sup">[14]</span>。</p>
+      <div class="tbl-cap"><span><b>表 6-3</b>Playwright E2E 的 22 个用例与验收重点</span><span class="src">SOURCE: tests/e2e · test-results/.last-run.json</span></div>
+      <table class="tbl compact">
+        <thead><tr><th style="width:19%">Spec / 用例数</th><th style="width:42%">场景</th><th>关键验收</th></tr></thead>
+        <tbody>
+          <tr><td class="b">01-auth-home<br/><span class="tiny">5 个用例</span></td><td>① 错误密码提示并停留登录页；② 演示账号一键体验 → 首页 → 头像菜单 → 退出；③ 新注册学生用学号 + 密码登录，已登录访问 /login 回首页；④ 首页主视觉 / 公告 / 分类 / 精选 / 毕业季 / 求购墙 / 最新上架与图片加载；⑤ 首页分类入口带参数进入逛闲置</td><td>登录态、路由守卫、演示账号、首屏模块与图片无破图；控制台无错误</td></tr>
+          <tr><td class="b">02-browse-detail<br/><span class="tiny">3 个用例</span></td><td>① 列表加载、分页、关键词搜索、组合筛选、排序与空状态；② 未登录点“立即兑换”被引导登录，登录后回跳详情并展示购买确认弹窗（不支付）；③ 详情信息完整；收藏后出现在“我的收藏”；出价校验、提交成功并跳转“我发出的”</td><td>搜索 / 筛选 / 分页的 URL 与结果一致；登录拦截与回跳；收藏、报价真实写入</td></tr>
+          <tr><td class="b">03-trade-mainline<br/><span class="tiny">1 个用例</span></td><td>买家下单支付 → 卖家交接码 → 买家确认收货 → 双向评价 → 积分与状态一致</td><td>待支付 → 待交接 → 待确认 → 已完成；交接码只对买家可见；双向评价后 <span class="mono">canReview=false</span>；余额与流水对账</td></tr>
+          <tr><td class="b">04-admin<br/><span class="tiny">6 个用例</span></td><td>后台仪表盘与统计、商品审核通过 / 驳回、用户禁用与调分、举报处理与下架、纠纷仲裁、审计日志</td><td>后台 8 个模块与关键管理动作；权限、审计、状态与通知一致</td></tr>
+          <tr><td class="b">05-extra-flows<br/><span class="tiny">3 个用例</span></td><td>报价接受 → 待支付订单 → 支付；取消订单与退款；发起售后并由管理员仲裁</td><td>议价成交、取消退款与纠纷分支；余额与商品状态回到正确值</td></tr>
+          <tr><td class="b">06-messages-points<br/><span class="tiny">2 个用例</span></td><td>站内消息发送 / 未读 / 已读；每日签到与积分流水</td><td>会话与未读徽标；签到幂等、余额与流水一致</td></tr>
+          <tr><td class="b">07-mobile<br/><span class="tiny">2 个用例</span></td><td>390×844 移动端首页、逛闲置、详情、订单、个人中心；底部导航与吸底操作</td><td>无横向溢出；关键操作可完成；导航与布局正常</td></tr>
+        </tbody>
+      </table>
+      <div class="callout"><span class="ct">QA 交付与证据链</span>QA 另对桌面 1440×960 与移动 390×844 的主要页面做了视觉走查并归档真实截图（<span class="mono">docs/screenshots/</span>），逐页检查横向溢出、图片加载、空态与文案；共归档 29 张 PNG（含整页 / 特写变体）。完整的截图索引、逐用例记录与缺陷列表以随附的 <strong>《TEST_REPORT.md》</strong> 为准。</div>
+
+      <div class="cols2 gap-s" style="margin-top:2mm">
+        <div>
+          <div class="sub-t">账本与一致性（真实验证）</div>
+          <ul class="klist" style="font-size:8.8pt; gap:1mm">
+            <li><b>300 积分订单</b>：<span class="mono">feePoints = 6</span>、<span class="mono">sellerReceives = 294</span>；支付后买家 可用 −300 / 冻结 +300；确认后卖家 可用 +294、系统 fee +6。</li>
+            <li><b>并发</b>：两买家 <span class="mono">Promise.all</span> 同时下单 → 恰 1 个 201、1 个 409；商品进入 <span class="mono">reserved</span>。</li>
+            <li><b>幂等</b>：重复支付 409 不增冻结；重复确认 200 不重复结算；重复评价 409；重复仲裁 409。</li>
+            <li><b>账本审计</b>：<span class="mono">imbalanceTransfers = []</span>、<span class="mono">balanced = true</span>、无负余额；<span class="mono">44,547 + 13 = 44,560</span>。</li>
+          </ul>
+        </div>
+        <div>
+          <div class="sub-t">超时、退款、仲裁与签到</div>
+          <ul class="klist" style="font-size:8.8pt; gap:1mm">
+            <li><b>支付超时</b>：把 <span class="mono">expires_at</span> 拨到过去 → <span class="mono">runOrderMaintenance()</span> 返回 <span class="mono">expired ≥ 1</span>；订单 <span class="mono">cancelled</span>、商品回 <span class="mono">active</span>、再支付 409。</li>
+            <li><b>72h 自动确认</b>：拨动 <span class="mono">auto_confirm_at</span> → <span class="mono">autoCompleted ≥ 1</span>；订单完成、卖家到账 49（50 − 1）。</li>
+            <li><b>取消退款</b>：120 积分订单支付后取消 → 可用 / 冻结均回到原值；商品回 <span class="mono">active</span>，可被再次购买。</li>
+            <li><b>纠纷</b>：退款退回 85 / 100 等冻结金额并让商品回到 <span class="mono">active</span>；放款 100 → 卖家 +98、fee +2、商品 <span class="mono">sold</span>；重复仲裁 409。</li>
+            <li><b>签到</b>：首签 <span class="mono">awarded 10</span>、再签 <span class="mono">awarded 0</span>；可用 2000 → 2010。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3 class="sec-t"><span class="no">6.4</span><span>安全测试与质量结论</span><span class="en">SECURITY CHECKS &amp; VERDICT</span></h3>
+      <div class="tbl-cap"><span><b>表 6-4</b>安全与边界行为的自动化验证</span><span class="src">SOURCE: tests/api.test.ts</span></div>
+      <table class="tbl compact">
+        <thead><tr><th style="width:30%">检查项</th><th>预期</th><th style="width:10%">结果</th></tr></thead>
+        <tbody>
+          <tr><td>未登录访问个人 / 订单 / 后台接口</td><td><span class="mono">/api/auth/me</span>、<span class="mono">/api/orders</span>、<span class="mono">/api/admin/stats</span> 均 401</td><td><span class="ok">通过</span></td></tr>
+          <tr><td>学生访问管理后台</td><td><span class="mono">/api/admin/stats</span>、<span class="mono">/api/admin/users</span> 返回 403</td><td><span class="ok">通过</span></td></tr>
+          <tr><td>他人会话 / 订单越权</td><td>访问他人会话返回 404；订单仅买卖双方与管理员可见</td><td><span class="ok">通过</span></td></tr>
+          <tr><td>交接码保护</td><td>卖家视角 <span class="mono">handoverCode === null</span>；错误码 400 且状态仍为 <span class="mono">pending_handover</span></td><td><span class="ok">通过</span></td></tr>
+          <tr><td>自买 / 自收藏 / 自关注 / 重复举报</td><td>自买 400；自收藏 / 自关注被拒；重复举报 409</td><td><span class="ok">通过</span></td></tr>
+          <tr><td>禁用账号</td><td>已有会话立即失效；无法再登录</td><td><span class="ok">通过</span></td></tr>
+          <tr><td>非法状态迁移</td><td>重复支付 409、待确认阶段取消 409、未支付确认 409 等</td><td><span class="ok">通过</span></td></tr>
+        </tbody>
+      </table>
+      <div class="callout red"><span class="ct">质量结论 · HONEST VERDICT</span>在课程设计的目标范围内，核心交易与账本逻辑获得了<strong>可重复的自动化证据</strong>：24 个 API 用例、22 个 E2E 用例、482 项种子断言与 180 项冒烟断言全部通过，账本连续多轮测试后仍保持平衡；安全基线（口令、会话、越权、输入校验、上传白名单）已落地并测试。仍<strong>未覆盖</strong>：压力 / 长时间稳定性测试、完整 WCAG 审计、跨浏览器矩阵（仅 Edge）、多管理员并发仲裁与安全渗透测试；这些是课程项目的边界，也是后续迭代的起点。<br/><br/>缺陷跟踪：QA 共记录 3 项——<strong>BUG-01</strong> 出价后“查看我的报价”落到错误 tab，已修复并回归通过；<strong>BUG-02</strong> 从 <span class="mono">/me/*</span> 退出登录偶发落到 <span class="mono">/login?redirect=…</span>（低，最终集成时已修复并复跑 22/22）；<strong>OBS-01</strong> 共享 Alert 缺少 <span class="mono">role="alert"</span>（低，无障碍建议）。未覆盖项见 TEST_REPORT §7。</div>
+    </div>
+  </div>
+  <footer class="s-foot"><span>中国人民大学 · 课程设计项目</span><span class="mid">让好物，在校园里再走一程</span><span class="pn"></span></footer>
+</section>
+
+<!-- ============================================================ 20 CH7 -->
+<section class="sheet">
+  <header class="s-head">
+    <span class="brand"><span class="mini-seal">拾</span> 拾集 RUC · 课程设计报告</span>
+    <span class="chap">07 / 总结与展望</span>
+  </header>
+  <div class="s-body">
+    <div class="ch-open">
+      <div class="ch-no">07</div>
+      <div class="ch-meta">
+        <div class="ch-kicker"><b>CHAPTER SEVEN</b> · CONCLUSION &amp; OUTLOOK</div>
+        <h2 class="ch-title">总结与展望</h2>
+        <p class="ch-lead">把一件闲置交到另一位同学手里，需要的不只是“发布”和“下单”，而是一整套关于信任的约定。回头看，拾集 RUC 最值得留下的，不是页面有多漂亮，而是那些能被验证的规则。</p>
+      </div>
+    </div>
+
+    <div class="sec first">
+      <h3 class="sec-t"><span class="no">7.1</span><span>工作总结</span><span class="en">WHAT WE DELIVERED</span></h3>
+      <p>本项目完成了一个可运行、可演示、可复现的校园二手交易平台。它包含<strong>三端一后台</strong>：买家端、卖家端（同一学生账号的两种视角）、治理后台，以及一条覆盖“发布审核 → 发现 → 议价 → 托管 → 交接 → 结算 → 评价”的完整交易主链路。系统共有 24 张数据表、70 个 REST 路由、30 个页面组件；种子数据包含 23 个账号、36 件商品、10 笔覆盖全部 7 种状态的订单与 91 笔积分流水；界面支持 390–1440 宽度，包含首页、浏览、详情、订单、积分、消息、后台等完整页面。</p>
+      <p>在工程上，我们做了三件比“页面能点”更重要的事。第一，用<strong>显式状态机</strong>约束订单生命周期，把状态、账本、商品、事件与通知收进同一个事务，让每一步都可解释、可回放。第二，以<strong>复式账本</strong>作为积分的唯一写入路径：每笔 transfer 的分录和为 0，用户可用 / 冻结与系统发行 / 手续费互为对手，账本平衡是可被 <span class="mono">auditLedger()</span> 与测试证明的事实，而不是口头承诺。第三，用<strong>条件更新 + 部分唯一索引 + 幂等返回</strong>处理并发下单、重复支付与重复确认，并辅以 15 分钟支付超时和 72 小时自动确认的维护任务，让“异常路径”也成为被测试覆盖的一等公民。</p>
+      <p>在体验上，我们尝试回答“课程项目能不能做得不像作业”：暖纸色与人大红、衬线标题与校刊式编号、真实的本地图片、完整的状态反馈与移动端适配，共同构成一套统一而克制的视觉语言。首页的拼贴、毕业季专题、积分页的深红资产卡、订单页的交接码与进度条，都是围绕“让好物再走一程”这一句话展开的。</p>
+      <div class="stats">
+        <div class="stat"><div class="v">24<small>/24</small></div><div class="l">API 集成用例通过<br/>独立临时库 + 完整种子</div></div>
+        <div class="stat"><div class="v">22<small>/22</small></div><div class="l">Playwright E2E 通过<br/>7 个 spec · 桌面 + 移动</div></div>
+        <div class="stat"><div class="v">482</div><div class="l">种子断言通过<br/>逐单对账 · 账本平衡</div></div>
+        <div class="stat"><div class="v">0</div><div class="l">账本差额<br/>43,779 + 768 − 44,560 + 13 = 0</div></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3 class="sec-t"><span class="no">7.2</span><span>不足与迭代方向</span><span class="en">LIMITATIONS &amp; NEXT STEPS</span></h3>
+      <div class="tbl-cap"><span><b>表 7-1</b>当前不足、影响与下一步</span><span class="src">SOURCE: 项目复盘</span></div>
+      <table class="tbl compact">
+        <thead><tr><th style="width:21%">当前不足</th><th style="width:35%">影响 / 边界</th><th>下一步迭代</th></tr></thead>
+        <tbody>
+          <tr><td class="b">模拟积分与身份</td><td>无真实支付、SSO 与学籍核验；“校园认证”仅为演示标记；无找回密码</td><td>接入学校统一身份认证与邮箱验证；引入沙箱支付；补账号安全流程</td></tr>
+          <tr><td class="b">非实时通信</td><td>消息 4.5 s、订单 12 s 轮询，存在秒级延迟；未读徽标非推送</td><td>WebSocket / SSE 实时消息与订单推送；在线状态与输入提示</td></tr>
+          <tr><td class="b">单机存储与扩展性</td><td>SQLite + 本地文件；维护任务依赖单进程；不适合多实例</td><td>PostgreSQL + 对象存储 + 任务队列；幂等键与分布式锁</td></tr>
+          <tr><td class="b">治理粒度</td><td>仅 student / admin 两级；单一管理员；审计只读；纠纷不可撤销</td><td>细粒度 RBAC、多管理员复核、审计导出与不可篡改存储</td></tr>
+          <tr><td class="b">搜索与推荐</td><td><span class="mono">LIKE</span> 模糊搜索；规则排序，无个性化</td><td>SQLite FTS5 / 搜索服务；基于兴趣与校区的推荐；相似商品</td></tr>
+          <tr><td class="b">测试与可访问性</td><td>未压测；无完整 WCAG 审计；仅 Edge 浏览器；移动端仅 390 宽验收</td><td>k6 / Artillery 压测；axe + 键盘走查；跨浏览器矩阵；可观测性</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sec">
+      <h3 class="sec-t"><span class="no">7.3</span><span>结语</span><span class="en">CLOSING</span></h3>
+      <p>“实事求是”是人大校训，也是这个项目对待数据与规则的态度：账本要能对上，状态要说得清，承诺要有代码兜底。“物尽其用”则是我们做拾集的初衷——让一本写满批注的教材、一盏陪人熬夜的台灯、一辆穿过明德广场的自行车，在离开主人之后，还能在校园里再走一程。</p>
+      <p>感谢课程中给予指导的老师与参与评审的同学，也感谢所有在测试与走查中提出意见的伙伴。拾集 RUC 仍是一个课程设计作品，但它已经足够完整地证明了：<strong>一套边界清晰的规则，可以让陌生人之间的交易多一分可以验证的信任。</strong></p>
+      <div class="callout dark" style="margin-top:4mm"><span class="ct">SHIJI RUC · 实事求是，物尽其用</span>让好物，在校园里再走一程。<br/>教学演示项目 · 不代表学校官方 · 所有数据均为虚构。</div>
+    </div>
+  </div>
+  <footer class="s-foot"><span>中国人民大学 · 课程设计项目</span><span class="mid">让好物，在校园里再走一程</span><span class="pn"></span></footer>
+</section>
+
+<!-- ============================================================ 21 REFERENCES -->
+<section class="sheet">
+  <header class="s-head">
+    <span class="brand"><span class="mini-seal">拾</span> 拾集 RUC · 课程设计报告</span>
+    <span class="chap">参考文献 / REFERENCES</span>
+  </header>
+  <div class="s-body">
+    <div class="toc-head" style="margin-bottom:4mm">
+      <h2 style="font-size:26pt">参考文献</h2>
+      <div class="toc-en">REFERENCES<b>2026 · DEC</b></div>
+    </div>
+    <p class="small" style="margin-bottom:3mm">以下文献均为公开可查的官方文档、标准、规范与教材，未引用任何虚构来源；网络资源访问日期均为 2026-12-21。</p>
+    <ol class="refs">
+      <li>React. <em>React 19 Documentation</em>[EB/OL]. <span class="url">https://react.dev/</span>.</li>
+      <li>OpenJS Foundation. <em>Express 5.x Documentation</em>[EB/OL]. <span class="url">https://expressjs.com/</span>.</li>
+      <li>Node.js. <em>Node.js v22 Documentation: SQLite (node:sqlite)</em>[EB/OL]. <span class="url">https://nodejs.org/api/sqlite.html</span>.</li>
+      <li>SQLite. <em>Partial Indexes; Transactions; CREATE INDEX</em>[EB/OL]. <span class="url">https://www.sqlite.org/partialindex.html</span>; <span class="url">https://www.sqlite.org/lang_transaction.html</span>.</li>
+      <li>SQLite. <em>Appropriate Uses For SQLite</em>[EB/OL]. <span class="url">https://www.sqlite.org/whentouse.html</span>.</li>
+      <li>全国人民代表大会常务委员会. 中华人民共和国个人信息保护法[Z]. 2021-08-20. <span class="url">http://www.npc.gov.cn/</span>.</li>
+      <li>OWASP Foundation. <em>OWASP Cheat Sheet Series: Password Storage, Session Management, Authorization</em>[EB/OL]. <span class="url">https://cheatsheetseries.owasp.org/</span>.</li>
+      <li>Internet Engineering Task Force. <em>RFC 7914: The scrypt Password-Based Key Derivation Function</em>[S]. 2016. <span class="url">https://www.rfc-editor.org/rfc/rfc7914</span>.</li>
+      <li>OWASP Foundation. <em>OWASP Top 10:2021</em>[EB/OL]. <span class="url">https://owasp.org/Top10/</span>.</li>
+      <li>W3C. <em>Web Content Accessibility Guidelines (WCAG) 2.1</em>[S/OL]. 2018. <span class="url">https://www.w3.org/TR/WCAG21/</span>.</li>
+      <li>W3C. <em>ARIA Authoring Practices Guide (APG)</em>[EB/OL]. <span class="url">https://www.w3.org/WAI/ARIA/apg/</span>.</li>
+      <li>Tailwind Labs. <em>Tailwind CSS v4 Documentation</em>[EB/OL]. <span class="url">https://tailwindcss.com/docs</span>.</li>
+      <li>Vite. <em>Vite Documentation</em>[EB/OL]. <span class="url">https://vite.dev/guide/</span>.</li>
+      <li>Microsoft. <em>Playwright Documentation</em>[EB/OL]. <span class="url">https://playwright.dev/docs/intro</span>.</li>
+      <li>Zod. <em>Zod Documentation</em>[EB/OL]. <span class="url">https://zod.dev/</span>.</li>
+      <li>KLEPPMANN M. <em>Designing Data-Intensive Applications</em>[M]. Sebastopol: O’Reilly Media, 2017.</li>
+      <li>张海藩, 牟永敏. 软件工程导论（第 6 版）[M]. 北京: 清华大学出版社, 2013.</li>
+      <li>王珊, 萨师煊. 数据库系统概论（第 5 版）[M]. 北京: 高等教育出版社, 2014.</li>
+    </ol>
+    <div class="divider"></div>
+    <div class="cols2 gap-s">
+      <div class="toc-box">
+        <h4>引用与事实核验说明</h4>
+        <div class="row"><span>文中关于 React、Express、node:sqlite、SQLite 部分索引、scrypt、WCAG、OWASP 的表述均可在上列官方文档中查证；项目实现细节以仓库源码与测试为准。</span></div>
+      </div>
+      <div class="toc-box">
+        <h4>配套文档</h4>
+        <div class="row"><span>README.md · TEST_REPORT.md · DEMO_SCRIPT.md · CONTRACT.md · FRONTEND_CONTRACT.md · SEED_DATA.md · 答辩演示.pptx</span></div>
+      </div>
+    </div>
+    <p class="tiny" style="margin-top:6mm; text-align:center; letter-spacing:.08em">— 拾集 RUC · 课程设计报告 · 完 —</p>
+  </div>
+  <footer class="s-foot"><span>中国人民大学 · 课程设计项目</span><span class="mid">让好物，在校园里再走一程</span><span class="pn"></span></footer>
+</section>
+
+</body>
+</html>

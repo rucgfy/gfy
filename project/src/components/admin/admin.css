@@ -1,0 +1,98 @@
+/* Admin console-only chrome. Kept in the admin scope so the storefront
+   stylesheet stays untouched. */
+
+.admin-sidebar {
+  background-color: #1c1612;
+  background-image:
+    radial-gradient(480px 300px at 104% -8%, rgba(155, 28, 44, 0.32), transparent 70%),
+    radial-gradient(380px 300px at -12% 38%, rgba(174, 133, 71, 0.13), transparent 72%),
+    linear-gradient(180deg, #221b16 0%, #19130f 100%);
+}
+
+.admin-sidebar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.45;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E");
+}
+
+@keyframes adminDrawerIn {
+  from {
+    transform: translateX(-28px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.admin-drawer-in {
+  animation: adminDrawerIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes adminBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.admin-backdrop-in {
+  animation: adminBackdropIn 0.22s ease both;
+}
+
+.admin-content-bg {
+  background-image:
+    radial-gradient(780px 360px at 88% -6%, rgba(174, 133, 71, 0.14), transparent 68%),
+    radial-gradient(560px 320px at -4% 18%, rgba(155, 28, 44, 0.055), transparent 68%);
+}
+
+/* The storefront stylesheet has an unlayered `a { color: inherit }` rule, so
+   link colours inside the console need explicit unlayered helpers. */
+.admin-nav-item {
+  color: rgba(251, 248, 242, 0.62);
+}
+.admin-nav-item:hover {
+  color: #fbf8f2;
+}
+.admin-nav-item[aria-current="page"] {
+  color: #221c17;
+}
+
+.admin-link {
+  color: #7e1523;
+}
+.admin-link:hover {
+  color: #9b1c2c;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.admin-back-link {
+  color: rgba(251, 248, 242, 0.62);
+}
+.admin-back-link:hover {
+  color: #fbf8f2;
+}
+
+/* Sidebar scrollbars stay almost invisible until needed. */
+.admin-sidebar * {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(251, 248, 242, 0.16) transparent;
+}
+.admin-sidebar *::-webkit-scrollbar-thumb {
+  background: rgba(251, 248, 242, 0.16);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-drawer-in,
+  .admin-backdrop-in {
+    animation: none;
+  }
+}

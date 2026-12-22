@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>拾集 RUC · 图表源文件</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  body { background: #f7f2e9; color: #221c17; font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif; }
+  .canvas { width: 1320px; background: #f7f2e9; padding: 30px 36px 26px; position: relative; overflow: hidden; }
+  .canvas::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(680px 360px at 96% -6%, rgba(174, 133, 71, .12), transparent 64%),
+      radial-gradient(620px 420px at -4% 108%, rgba(155, 28, 44, .06), transparent 60%);
+  }
+  .canvas > * { position: relative; }
+  .topline { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 18px; }
+  .kicker { font-size: 11.5px; letter-spacing: .16em; color: #9b1c2c; font-weight: 700; }
+  .kicker b { color: #897d6e; font-weight: 500; margin-left: 8px; letter-spacing: .1em; }
+  .brand { font-family: "Noto Serif SC", serif; font-size: 13px; color: #897d6e; letter-spacing: .06em; }
+  .brand i { font-style: normal; color: #9b1c2c; font-weight: 700; margin-right: 5px; }
+
+  /* ============ Architecture ============ */
+  #arch { padding-bottom: 24px; }
+  .layer { display: flex; border: 1px solid #e3d9c9; border-radius: 18px; background: rgba(255, 253, 248, .82); overflow: hidden; box-shadow: 0 14px 34px -26px rgba(74, 47, 24, .38); }
+  .layer-rail { width: 150px; flex: 0 0 150px; padding: 16px 14px 14px 18px; background: linear-gradient(165deg, #2b211a, #221a15); color: #f8efdf; display: flex; flex-direction: column; }
+  .rail-index { font-size: 10px; letter-spacing: .18em; color: #d6b37a; font-weight: 700; }
+  .rail-name { font-family: "Noto Serif SC", serif; font-size: 21px; font-weight: 700; margin-top: 6px; letter-spacing: .04em; }
+  .rail-sub { font-size: 11px; color: #cbbba4; margin-top: 4px; line-height: 1.5; }
+  .rail-tag { margin-top: auto; font-size: 10px; color: #b9a68c; letter-spacing: .06em; padding-top: 8px; }
+  .layer-body { flex: 1; padding: 13px 15px 12px; display: flex; flex-direction: column; gap: 9px; }
+  .card-row { display: flex; gap: 9px; }
+  .mod { flex: 1; background: #fffdf8; border: 1px solid #e7ddcd; border-radius: 12px; padding: 9px 11px 9px; min-width: 0; }
+  .mod-head { display: flex; align-items: baseline; gap: 7px; margin-bottom: 5px; }
+  .mod-title { font-family: "Noto Serif SC", serif; font-size: 13.5px; font-weight: 700; color: #2c2118; white-space: nowrap; }
+  .mod-code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 9.5px; color: #9b8770; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px 5px; }
+  .chip { font-size: 10.5px; line-height: 1; padding: 4px 7px; border-radius: 99px; background: #f4eee3; color: #5c5044; border: 1px solid #eae0d1; white-space: nowrap; }
+  .chip.red { background: #fbf0ef; color: #8c2130; border-color: #f0d7d4; }
+  .chip.green { background: #eef3ec; color: #3f5b4c; border-color: #dce7da; }
+  .chip.gold { background: #f7efdf; color: #8b662c; border-color: #ecdfc7; }
+  .chip.dark { background: #2b211a; color: #f1e5d2; border-color: #2b211a; }
+  .stackline { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 0 2px; }
+  .stackline .lab { font-size: 10px; color: #9a8c79; letter-spacing: .08em; margin-right: 2px; }
+  .connector { display: flex; align-items: center; gap: 10px; padding: 7px 14px 7px 170px; }
+  .connector .line { flex: 1; height: 1px; background: repeating-linear-gradient(90deg, #cbbba4 0 5px, transparent 5px 10px); }
+  .connector .ctext { font-size: 10.5px; color: #6d5c49; background: #f7f2e9; border: 1px solid #e2d6c3; border-radius: 99px; padding: 4px 11px; letter-spacing: .02em; white-space: nowrap; }
+  .connector .ctext b { color: #9b1c2c; }
+  .service-strip { display: flex; gap: 9px; align-items: stretch; }
+  .service-box { flex: 1; background: #fbf7ef; border: 1px dashed #dccfb9; border-radius: 11px; padding: 8px 10px; }
+  .service-box .sb-title { font-size: 10px; letter-spacing: .12em; color: #9b8a73; margin-bottom: 5px; font-weight: 700; }
+  .service-box .chips .chip { background: #fffdf8; }
+  .foot-strip { margin-top: 12px; border-radius: 12px; background: #221a15; color: #f2e6d3; padding: 9px 15px; display: flex; gap: 9px; align-items: center; font-size: 11px; line-height: 1.5; }
+  .foot-strip b { color: #e6bd82; font-weight: 700; letter-spacing: .06em; white-space: nowrap; }
+  .foot-strip span { color: #e4d7c3; }
+
+  /* ============ ER ============ */
+  #er-canvas { height: 848px; position: relative; margin-top: 2px; }
+  #er-svg { position: absolute; left: 0; top: 40px; width: 1320px; height: 700px; pointer-events: none; overflow: visible; }
+  #er-boxes { position: absolute; left: 0; top: 0; width: 1320px; height: 700px; }
+  .ent { position: absolute; background: #fffdf8; border: 1px solid #dbcfbc; border-radius: 12px; box-shadow: 0 10px 24px -20px rgba(74, 47, 24, .45); overflow: hidden; }
+  .ent-head { height: 38px; display: flex; align-items: center; justify-content: space-between; padding: 0 11px; background: #2b211a; color: #f8efdf; }
+  .ent-head .en { font-family: Consolas, "Cascadia Mono", monospace; font-size: 13px; font-weight: 700; letter-spacing: .01em; }
+  .ent-head .cn { font-size: 10.5px; color: #d9c8ad; }
+  .ent.accent .ent-head { background: #7e1523; }
+  .ent.soft .ent-head { background: #3f5b4c; }
+  .ent.gold .ent-head { background: #7a5a2a; }
+  .ent-body { padding: 6px 9px 5px; display: flex; flex-direction: column; gap: 1px; }
+  .ef { display: flex; align-items: center; gap: 5px; font-size: 10.5px; line-height: 1.5; color: #42382f; white-space: nowrap; }
+  .ef .k { flex: 0 0 23px; font-family: Consolas, monospace; font-size: 8px; font-weight: 700; text-align: center; border-radius: 4px; padding: 1px 0; line-height: 1.45; }
+  .ef .k.pk { background: #f7e3d9; color: #8b4a24; }
+  .ef .k.fk { background: #e8eef3; color: #3f5e77; }
+  .ef .k.uq { background: #efe9f4; color: #604a7a; }
+  .ef .k.x { background: transparent; color: transparent; }
+  .ef .fn { font-family: Consolas, monospace; font-size: 10px; color: #2f261f; }
+  .ef .rel { color: #9c8b77; font-size: 9px; margin-left: auto; padding-left: 6px; overflow: hidden; text-overflow: ellipsis; }
+  .er-legend { position: absolute; left: 36px; right: 36px; bottom: 10px; display: flex; flex-direction: column; gap: 4px; font-size: 10px; color: #7e6f5c; border-top: 1px solid #e5dac9; padding-top: 8px; }
+  .er-legend .lg-row { display: flex; align-items: center; gap: 16px; }
+  .er-legend .lg { display: inline-flex; gap: 5px; align-items: center; }
+  .er-legend .k { font-family: Consolas, monospace; font-size: 8px; font-weight: 700; border-radius: 4px; padding: 1px 4px; }
+  .er-legend .k.pk { background: #f7e3d9; color: #8b4a24; }
+  .er-legend .k.fk { background: #e8eef3; color: #3f5e77; }
+  .er-legend .k.uq { background: #efe9f4; color: #604a7a; }
+  .er-legend .note { color: #9a8b77; font-size: 9.5px; line-height: 1.5; }
+  .er-label { font-size: 9.5px; fill: #75644f; font-weight: 500; }
+
+  /* ============ State machine ============ */
+  #state-svg { display: block; width: 100%; height: auto; }
+
+  /* ============ Ledger ============ */
+  .ledger-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: #7a5a2a; background: #f7efdf; border: 1px solid #ecdfc7; border-radius: 99px; padding: 4px 10px; margin-left: 10px; }
+  .ledger-tag b { font-family: Consolas, monospace; font-size: 11.5px; }
+  .flow-row { display: flex; align-items: stretch; gap: 10px; margin-top: 14px; }
+  .ledger-card { flex: 1; background: #fffdf8; border: 1px solid #e2d7c5; border-radius: 16px; padding: 13px 15px 11px; box-shadow: 0 14px 30px -26px rgba(74, 47, 24, .4); }
+  .ledger-card .lc-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
+  .lc-title { font-family: "Noto Serif SC", serif; font-weight: 700; font-size: 16px; color: #2b211a; }
+  .lc-title em { font-style: normal; font-family: Consolas, monospace; font-size: 10px; color: #9a8a74; margin-left: 6px; letter-spacing: .02em; }
+  .lc-kind { font-size: 10px; color: #8d7c67; background: #f5efe4; border-radius: 99px; padding: 2px 8px; }
+  .entry { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px dashed #e9dfcf; padding: 7px 2px; }
+  .entry:last-of-type { border-bottom: none; }
+  .entry .who { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #3c3128; }
+  .entry .dot { width: 7px; height: 7px; border-radius: 99px; background: #c8b89f; }
+  .entry .dot.buyer { background: #9b1c2c; }
+  .entry .dot.seller { background: #4e6a55; }
+  .entry .dot.fee { background: #ae8547; }
+  .entry .who small { color: #9c8c78; font-size: 10px; margin-left: 2px; }
+  .entry .amt { font-family: Consolas, "Cascadia Mono", monospace; font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+  .entry .amt.minus { color: #9b1c2c; }
+  .entry .amt.plus { color: #3f5b4c; }
+  .entry .amt.feeplus { color: #8b662c; }
+  .sumline { margin-top: 6px; background: #faf5eb; border-radius: 9px; padding: 6px 9px; display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; color: #6f5f4c; }
+  .sumline b { font-family: Consolas, monospace; font-size: 11.5px; color: #3d3127; }
+  .sumline .ok { color: #3f5b4c; font-weight: 700; }
+  .flow-arrow { width: 58px; flex: 0 0 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #9b1c2c; }
+  .flow-arrow .big { font-size: 26px; line-height: 1; }
+  .flow-arrow .txt { font-size: 10px; color: #8c7b66; line-height: 1.45; text-align: center; }
+  .delta-row { display: flex; gap: 8px; margin-top: 11px; }
+  .delta { flex: 1; border: 1px solid #e6dccb; background: #fffdf8; border-radius: 11px; padding: 8px 10px; }
+  .delta .dl { font-size: 10px; color: #978773; letter-spacing: .02em; }
+  .delta .dv { font-family: Consolas, monospace; font-size: 18px; font-weight: 700; margin-top: 2px; }
+  .delta .dv.neg { color: #9b1c2c; }
+  .delta .dv.pos { color: #3f5b4c; }
+  .delta .dv.gold { color: #8b662c; }
+  .delta .dv.zero { color: #9b8b77; }
+  .delta .ds { font-size: 9.5px; color: #9a8b77; margin-top: 1px; line-height: 1.4; }
+  .delta.total { background: #2b211a; border-color: #2b211a; }
+  .delta.total .dl { color: #cfbda2; }
+  .delta.total .dv { color: #f4e6cf; font-size: 13px; line-height: 1.65; white-space: nowrap; }
+  .delta.total .ds { color: #bcab92; }
+  .invariants { display: flex; gap: 8px; margin-top: 10px; }
+  .inv { flex: 1; border-radius: 10px; background: #f8f2e7; border: 1px solid #e9dfce; padding: 7px 10px; font-size: 10.5px; color: #54483b; line-height: 1.5; }
+  .inv b { color: #8c2130; font-weight: 700; }
+  .inv code { font-family: Consolas, monospace; font-size: 10px; color: #3d3127; }
+  .seedbar { margin-top: 10px; display: flex; align-items: center; gap: 8px; background: #fbf7ef; border: 1px solid #e8ddcb; border-radius: 11px; padding: 8px 12px; font-size: 11px; color: #5e5142; }
+  .seedbar .seal { font-size: 9px; letter-spacing: .1em; color: #9b1c2c; border: 1px solid #d9b6b2; border-radius: 5px; padding: 2px 5px; font-weight: 700; white-space: nowrap; }
+  .seedbar code { font-family: Consolas, monospace; font-size: 11px; color: #2e251d; }
+  .seedbar .ok { color: #3f5b4c; font-weight: 700; margin-left: auto; white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<!-- ================= ARCHITECTURE ================= -->
+<section class="canvas" data-shot="architecture" id="arch">
+  <div class="topline">
+    <div class="kicker">SYSTEM ARCHITECTURE <b>总体架构 · 模块化单体</b></div>
+    <div class="brand"><i>拾</i>拾集 RUC · 课程设计</div>
+  </div>
+
+  <div class="layer">
+    <div class="layer-rail">
+      <div class="rail-index">01 / CLIENT</div>
+      <div class="rail-name">表现层</div>
+      <div class="rail-sub">React 19 单页应用<br/>响应式 390–1440</div>
+      <div class="rail-tag">VITE 8 · TAILWIND 4</div>
+    </div>
+    <div class="layer-body">
+      <div class="card-row">
+        <div class="mod">
+          <div class="mod-head"><span class="mod-title">逛与找</span><span class="mod-code">Home / Browse / Detail</span></div>
+          <div class="chips"><span class="chip">首页</span><span class="chip">逛闲置</span><span class="chip">商品详情</span><span class="chip">求购墙</span><span class="chip">毕业季专区</span><span class="chip">用户主页</span></div>
+        </div>
+        <div class="mod">
+          <div class="mod-head"><span class="mod-title">我的拾集</span><span class="mod-code">/me/* · /publish</span></div>
+          <div class="chips"><span class="chip">登录 / 注册</span><span class="chip">发布闲置</span><span class="chip">我的订单</span><span class="chip">我的报价</span><span class="chip">积分明细</span><span class="chip">消息</span><span class="chip">通知</span></div>
+        </div>
+        <div class="mod">
+          <div class="mod-head"><span class="mod-title">运营后台</span><span class="mod-code">/admin/*</span></div>
+          <div class="chips"><span class="chip red">仪表盘</span><span class="chip">商品审核</span><span class="chip">用户</span><span class="chip">订单</span><span class="chip">纠纷仲裁</span><span class="chip">举报</span><span class="chip">审计日志</span><span class="chip">公告 / 分类</span></div>
+        </div>
+        <div class="mod">
+          <div class="mod-head"><span class="mod-title">设计系统</span><span class="mod-code">index.css · ui.tsx</span></div>
+          <div class="chips"><span class="chip gold">暖纸色 + 人大红</span><span class="chip">衬线标题</span><span class="chip">编辑感留白</span><span class="chip">骨架屏 / 空态</span><span class="chip">焦点环 / aria</span></div>
+        </div>
+      </div>
+      <div class="stackline">
+        <span class="lab">技术栈</span>
+        <span class="chip dark">React 19</span><span class="chip">React Router 7</span><span class="chip">TypeScript 7</span><span class="chip">Vite 8</span><span class="chip">Tailwind CSS 4</span><span class="chip">lucide-react</span><span class="chip">sonner</span>
+        <span class="chip" style="margin-left:auto">Fetch · 同源 Cookie 会话</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector">
+    <div class="line"></div>
+    <div class="ctext"><b>HTTP · JSON</b>　Cookie 会话 <b>ruc_session</b>（HttpOnly · SameSite=Lax · 30 天）　同源上传 / 静态资源</div>
+    <div class="line"></div>
+  </div>
+
+  <div class="layer">
+    <div class="layer-rail" style="background:linear-gradient(165deg,#4d1420,#3b1019)">
+      <div class="rail-index">02 / SERVER</div>
+      <div class="rail-name">应用层</div>
+      <div class="rail-sub">Express 5 模块化单体<br/>REST API · 统一错误</div>
+      <div class="rail-tag">SINGLE PROCESS · TSX</div>
+    </div>
+    <div class="layer-body">
+      <div class="card-row">
+        <div class="mod">
+          <div class="mod-head"><span class="mod-title">认证与账号</span><span class="mod-code">routes/auth.ts</span></div>
+          <div class="chips"><span class="chip">登录 / 注册 / 登出</span><span class="chip">scrypt 口令</span><span class="chip">会话</span><span class="chip">资料</span></div>
+        </div>
+        <div class="mod">
+          <div class="mod-head"><span class="mod-title">目录与内容</span><span class="mod-code">routes/catalog.ts</span></div>
+          <div class="chips"><span class="chip">商品发布 / 编辑</span><span class="chip">搜索与筛选</span><span class="chip">收藏 / 关注</span><span class="chip">求购</span><span class="chip">上传</span></div>
+        </div>
+        <div class="mod">
+          <div class="mod-head"><span class="mod-title">交易与积分</span><span class="mod-code">routes/trade.ts</span></div>
+          <div class="chips"><span class="chip red">订单状态机</span><span class="chip">报价</span><span class="chip">签到</span><span class="chip">聊天 / 通知</span><span class="chip">评价</span></div>
+        </div>
+        <div class="mod">
+          <div class="mod-head"><span class="mod-title">运营与治理</span><span class="mod-code">routes/admin.ts</span></div>
+          <div class="chips"><span class="chip">审核 / 用户</span><span class="chip">纠纷仲裁</span><span class="chip">举报</span><span class="chip">调分</span><span class="chip">公告 / 分类</span><span class="chip">审计</span></div>
+        </div>
+      </div>
+      <div class="service-strip">
+        <div class="service-box">
+          <div class="sb-title">领域服务 · SERVICES</div>
+          <div class="chips"><span class="chip green">订单状态机 orders.ts</span><span class="chip green">报价 trade-offers.ts</span><span class="chip gold">复式账本 ledger.ts</span><span class="chip">视图映射 presenters.ts</span></div>
+        </div>
+        <div class="service-box">
+          <div class="sb-title">横切能力 · CROSS-CUTTING</div>
+          <div class="chips"><span class="chip">requireAuth / requireAdmin</span><span class="chip">Zod 输入校验</span><span class="chip">参数化 SQL</span><span class="chip">transaction / SAVEPOINT</span><span class="chip">审计 logAudit</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector">
+    <div class="line"></div>
+    <div class="ctext"><b>node:sqlite 同步驱动</b>　参数化预编译语句　<b>BEGIN IMMEDIATE</b> / SAVEPOINT　PRAGMA foreign_keys = ON · WAL</div>
+    <div class="line"></div>
+  </div>
+
+  <div class="layer">
+    <div class="layer-rail" style="background:linear-gradient(165deg,#3b3228,#2b241c)">
+      <div class="rail-index">03 / DATA</div>
+      <div class="rail-name">数据层</div>
+      <div class="rail-sub">SQLite + 本地文件<br/>零外部依赖</div>
+      <div class="rail-tag">DATA / APP.DB</div>
+    </div>
+    <div class="layer-body">
+      <div class="card-row">
+        <div class="mod">
+          <div class="mod-head"><span class="mod-title">业务数据库</span><span class="mod-code">data/app.db</span></div>
+          <div class="chips"><span class="chip">24 张表</span><span class="chip">外键 + CHECK</span><span class="chip red">部分唯一索引：单商品仅一活跃订单</span><span class="chip">WAL 模式</span></div>
+        </div>
+        <div class="mod">
+          <div class="mod-head"><span class="mod-title">本地图片</span><span class="mod-code">data/uploads · public/images</span></div>
+          <div class="chips"><span class="chip">用户上传 ≤ 5 MB</span><span class="chip">36 张商品图 + 6 张编辑图</span><span class="chip">全部本地托管</span></div>
+        </div>
+        <div class="mod">
+          <div class="mod-head"><span class="mod-title">后台维护任务</span><span class="mod-code">setInterval · 20s</span></div>
+          <div class="chips"><span class="chip gold">15 分钟支付超时自动取消</span><span class="chip gold">交接后 72h 自动确认</span><span class="chip">读取前先维护</span></div>
+        </div>
+        <div class="mod">
+          <div class="mod-head"><span class="mod-title">可复现种子</span><span class="mod-code">npm run reset</span></div>
+          <div class="chips"><span class="chip">事务化重置</span><span class="chip">23 用户 / 36 商品 / 10 订单</span><span class="chip">482 项种子断言</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot-strip">
+    <b>五条底线</b>
+    <span>① 余额只经 <b style="color:#f4e6cf">postTransfer</b> 变更　② 状态迁移 + 流水 + 事件 + 通知同一事务　③ 重复支付 / 确认幂等，不重复扣款　④ 管理动作全量写 <b style="color:#f4e6cf">audit_logs</b>　⑤ 越权：未登录 401 · 角色不符 403 · 他人资源 404</span>
+  </div>
+</section>
+
+<!-- ================= ER ================= -->
+<section class="canvas" data-shot="er" id="er-canvas">
+  <div class="topline">
+    <div class="kicker">DATA MODEL <b>核心 ER 关系 · 10 张核心表 / 共 24 张表</b></div>
+    <div class="brand"><i>拾</i>拾集 RUC · 课程设计</div>
+  </div>
+  <svg id="er-svg" viewBox="0 0 1320 700" preserveAspectRatio="none"></svg>
+  <div id="er-boxes"></div>
+  <div class="er-legend">
+    <div class="lg-row">
+      <span class="lg"><span class="k pk">PK</span> 主键</span>
+      <span class="lg"><span class="k fk">FK</span> 外键</span>
+      <span class="lg"><span class="k uq">UQ</span> 唯一约束</span>
+      <span class="lg">连线：1:N 一对多　·　1:1 一对一　·　0..1:1 可选一对一</span>
+    </div>
+    <div class="note">另有 14 张表未展开：sessions、categories、listing_images、favorites、follows、wanted_posts、conversations、messages、checkins、point_system_accounts、reports、notifications、announcements、audit_logs（10 + 14 = 24 张表）。</div>
+  </div>
+</section>
+
+<!-- ================= STATE MACHINE ================= -->
+<section class="canvas" data-shot="state-machine" id="state-canvas">
+  <div class="topline">
+    <div class="kicker">ORDER STATE MACHINE <b>订单状态机 · 7 个状态 / 10 条有向迁移</b></div>
+    <div class="brand"><i>拾</i>拾集 RUC · 课程设计</div>
+  </div>
+  <svg id="state-svg" viewBox="0 0 1320 508" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#8b7660"/>
+      </marker>
+      <marker id="ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#9b1c2c"/>
+      </marker>
+      <marker id="ar-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#4e6a55"/>
+      </marker>
+      <marker id="ar-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#ae8547"/>
+      </marker>
+      <filter id="softshadow" x="-10%" y="-10%" width="120%" height="130%">
+        <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#4a2f18" flood-opacity="0.10"/>
+      </filter>
+    </defs>
+
+    <!-- main arrows -->
+    <path d="M 268 122 L 362 122" stroke="#8b7660" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+    <path d="M 592 122 L 706 122" stroke="#8b7660" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+    <path d="M 936 122 L 1050 122" stroke="#4e6a55" stroke-width="2.2" fill="none" marker-end="url(#ar-green)"/>
+    <!-- direct confirm -->
+    <path d="M 482 78 C 482 16, 1166 16, 1166 72" stroke="#4e6a55" stroke-width="1.8" stroke-dasharray="6 5" fill="none" marker-end="url(#ar-green)"/>
+    <!-- pending_payment -> cancelled -->
+    <path d="M 62 166 L 62 324" stroke="#9b1c2c" stroke-width="1.7" stroke-dasharray="5 5" fill="none" marker-end="url(#ar-red)"/>
+    <!-- pending_handover -> cancelled -->
+    <path d="M 396 166 L 396 258 L 248 258 L 248 324" stroke="#9b1c2c" stroke-width="1.7" stroke-dasharray="5 5" fill="none" marker-end="url(#ar-red)"/>
+    <!-- pending_handover -> disputed -->
+    <path d="M 566 166 L 566 270 L 800 270 L 800 324" stroke="#ae8547" stroke-width="1.8" stroke-dasharray="5 5" fill="none" marker-end="url(#ar-gold)"/>
+    <!-- pending_confirm -> disputed -->
+    <path d="M 724 166 L 724 324" stroke="#ae8547" stroke-width="1.8" stroke-dasharray="5 5" fill="none" marker-end="url(#ar-gold)"/>
+    <!-- disputed -> refunded -->
+    <path d="M 936 372 L 1050 372" stroke="#9b1c2c" stroke-width="2" fill="none" marker-end="url(#ar-red)"/>
+    <!-- disputed -> completed -->
+    <path d="M 900 330 L 900 262 L 1250 262 L 1250 172" stroke="#4e6a55" stroke-width="2" fill="none" marker-end="url(#ar-green)"/>
+
+    <!-- ===== State boxes ===== -->
+    <g filter="url(#softshadow)">
+      <rect x="44" y="78" width="224" height="88" rx="15" fill="#fffdf8" stroke="#e0d0b6" stroke-width="1.2"/>
+      <rect x="44" y="78" width="5" height="88" rx="2.5" fill="#ae8547"/>
+      <rect x="368" y="78" width="224" height="88" rx="15" fill="#fffdf8" stroke="#e0d0b6" stroke-width="1.2"/>
+      <rect x="368" y="78" width="5" height="88" rx="2.5" fill="#ae8547"/>
+      <rect x="712" y="78" width="224" height="88" rx="15" fill="#fffdf8" stroke="#e0d0b6" stroke-width="1.2"/>
+      <rect x="712" y="78" width="5" height="88" rx="2.5" fill="#ae8547"/>
+      <rect x="1056" y="78" width="220" height="88" rx="15" fill="#f3f7f1" stroke="#c3d3c3" stroke-width="1.2"/>
+      <rect x="1056" y="78" width="5" height="88" rx="2.5" fill="#4e6a55"/>
+
+      <rect x="44" y="330" width="224" height="84" rx="15" fill="#fbf7f2" stroke="#ddd2c2" stroke-width="1.2"/>
+      <rect x="44" y="330" width="5" height="84" rx="2.5" fill="#a99a85"/>
+      <rect x="712" y="330" width="224" height="84" rx="15" fill="#fbf4f3" stroke="#e4c4c0" stroke-width="1.2"/>
+      <rect x="712" y="330" width="5" height="84" rx="2.5" fill="#9b1c2c"/>
+      <rect x="1056" y="330" width="220" height="84" rx="15" fill="#f1f5f7" stroke="#c9d7df" stroke-width="1.2"/>
+      <rect x="1056" y="330" width="5" height="84" rx="2.5" fill="#4b6879"/>
+    </g>
+
+    <!-- state texts -->
+    <g font-family="'Noto Serif SC','SimSun',serif" font-weight="700" font-size="21" fill="#2b211a">
+      <text x="156" y="118" text-anchor="middle">待支付</text>
+      <text x="480" y="118" text-anchor="middle">待交接</text>
+      <text x="824" y="118" text-anchor="middle">待确认</text>
+      <text x="1166" y="118" text-anchor="middle" fill="#2f4a38">已完成</text>
+      <text x="156" y="370" text-anchor="middle" fill="#5c5145">已取消</text>
+      <text x="824" y="370" text-anchor="middle" fill="#7e1523">纠纷处理中</text>
+      <text x="1166" y="370" text-anchor="middle" fill="#35505f">已退款</text>
+    </g>
+    <g font-family="Consolas,'Cascadia Mono',monospace" font-size="10.5" fill="#988670" text-anchor="middle">
+      <text x="156" y="142">pending_payment</text>
+      <text x="480" y="142">pending_handover</text>
+      <text x="824" y="142">pending_confirm</text>
+      <text x="1166" y="142">completed</text>
+      <text x="156" y="394">cancelled</text>
+      <text x="824" y="394">disputed</text>
+      <text x="1166" y="394">refunded</text>
+    </g>
+    <g font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#7e6f5c" text-anchor="middle">
+      <text x="156" y="190">15 分钟未支付自动取消</text>
+      <text x="480" y="190">6 位交接码 · 仅买家可见</text>
+      <text x="824" y="190">72 小时未确认自动结算</text>
+      <text x="1166" y="190" fill="#4e6a55">积分已结算 · 可双向评价</text>
+      <text x="156" y="440">积分未动 / 已冻结全额退回 · 商品回在售</text>
+      <text x="824" y="440">冻结积分等待平台仲裁</text>
+      <text x="1166" y="440">冻结退回买家 · 商品回在售</text>
+    </g>
+    <!-- transition labels -->
+    <g font-family="'Noto Sans SC',sans-serif" font-size="11.5" fill="#54483b" text-anchor="middle" font-weight="500">
+      <text x="316" y="110">支付 · 冻结积分</text>
+      <text x="650" y="110">输入 6 位交接码</text>
+      <text x="994" y="100">确认收货</text>
+      <text x="994" y="115">或 72h 自动</text>
+      <text x="824" y="42" fill="#3f5b4c">买家在待交接阶段可直接确认收货（幂等结算）</text>
+      <text x="74" y="246" text-anchor="start" fill="#8c4a52">买家取消 / 超时</text>
+      <text x="334" y="248" fill="#8c4a52">双方取消 · 全额退款</text>
+      <text x="684" y="260" fill="#8b662c">发起售后</text>
+      <text x="738" y="248" text-anchor="start" fill="#8b662c">发起售后</text>
+      <text x="992" y="360" fill="#8c2130">仲裁退款</text>
+      <text x="1040" y="250" fill="#3f5b4c">仲裁放款（扣 2% 手续费）</text>
+    </g>
+    <g font-family="'Noto Sans SC',sans-serif" font-size="10.5" fill="#a2937f">
+      <text x="156" y="64" text-anchor="middle">买家下单</text>
+      <text x="48" y="478">—— 主链路　　- - - 取消 / 售后 / 仲裁分支</text>
+      <text x="1272" y="478" text-anchor="end">每个迁移都在同一事务内校验当前状态 + 写 order_events</text>
+    </g>
+  </svg>
+</section>
+
+<!-- ================= LEDGER ================= -->
+<section class="canvas" data-shot="ledger" id="ledger">
+  <div class="topline">
+    <div class="kicker">DOUBLE-ENTRY POINT LEDGER <b>积分复式账本 · 300 积分订单示例</b></div>
+    <div class="brand"><i>拾</i>拾集 RUC · 课程设计</div>
+  </div>
+  <div style="display:flex; align-items:center; margin-top:-4px;">
+    <span class="brand" style="font-size:12px; color:#5c5044;">一笔 300 积分订单：<b style="color:#221c17">fee = ⌊300 × 2%⌋ = 6</b>　·　<b style="color:#221c17">sellerReceives = 300 − 6 = 294</b></span>
+    <span class="ledger-tag">只经 <b>postTransfer()</b> 一个写入口 · 自动事务</span>
+  </div>
+
+  <div class="flow-row">
+    <div class="ledger-card">
+      <div class="lc-head"><span class="lc-title">① 支付冻结<em>freeze</em></span><span class="lc-kind">买家支付时 · 积分进入托管</span></div>
+      <div class="entry"><span class="who"><span class="dot buyer"></span>买家 · 可用<small>available</small></span><span class="amt minus">−300</span></div>
+      <div class="entry"><span class="who"><span class="dot buyer"></span>买家 · 冻结<small>frozen</small></span><span class="amt plus">+300</span></div>
+      <div class="sumline"><span>本笔分录合计　<code>−300 + 300</code></span><span class="ok">Σ delta = 0　✓ 平衡</span></div>
+    </div>
+    <div class="flow-arrow">
+      <div class="big">→</div>
+      <div class="txt">卖家输入<br/>交接码<br/>买家确认</div>
+    </div>
+    <div class="ledger-card">
+      <div class="lc-head"><span class="lc-title">② 确认结算<em>release</em></span><span class="lc-kind">买家确认 / 72h 自动 / 仲裁放款</span></div>
+      <div class="entry"><span class="who"><span class="dot buyer"></span>买家 · 冻结<small>frozen</small></span><span class="amt minus">−300</span></div>
+      <div class="entry"><span class="who"><span class="dot seller"></span>卖家 · 可用<small>available</small></span><span class="amt plus">+294</span></div>
+      <div class="entry"><span class="who"><span class="dot fee"></span>系统 · 手续费<small>fee</small></span><span class="amt feeplus">+6</span></div>
+      <div class="sumline"><span>本笔分录合计　<code>−300 + 294 + 6</code></span><span class="ok">Σ delta = 0　✓ 平衡</span></div>
+    </div>
+  </div>
+
+  <div class="delta-row">
+    <div class="delta"><div class="dl">买家 · 可用（净变动）</div><div class="dv neg">−300</div><div class="ds">冻结 → 结算，钱没有凭空消失</div></div>
+    <div class="delta"><div class="dl">买家 · 冻结（净变动）</div><div class="dv zero">±0</div><div class="ds">先 +300，后 −300</div></div>
+    <div class="delta"><div class="dl">卖家 · 可用（净变动）</div><div class="dv pos">+294</div><div class="ds">amount − fee = 300 − 6</div></div>
+    <div class="delta"><div class="dl">系统 · fee（净变动）</div><div class="dv gold">+6</div><div class="ds">正数收入桶 · ⌊amount × 2%⌋</div></div>
+    <div class="delta"><div class="dl">系统 · mint（净变动）</div><div class="dv zero">0</div><div class="ds">发行只在注册 / 签到 / 调分发生</div></div>
+    <div class="delta total"><div class="dl">守恒校验：全部账户净变动</div><div class="dv">−300 + 0 + 294 + 6 + 0 = 0</div><div class="ds">每一笔 transfer 的 Σdelta 必须为 0</div></div>
+  </div>
+
+  <div class="invariants">
+    <div class="inv"><b>不变量 1</b>　每笔 <code>transfer</code> 的 <code>point_ledger.delta</code> 之和 = 0；不平则 <code>postTransfer</code> 直接抛错回滚。</div>
+    <div class="inv"><b>不变量 2</b>　用户 <code>available / frozen ≥ 0</code>；由 ledger 校验 + 表级 CHECK 双保险。</div>
+    <div class="inv"><b>不变量 3</b>　账户余额 = 该用户最后一条流水的 <code>balance_after</code>；禁止直接 UPDATE 账户。</div>
+    <div class="inv"><b>符号约定</b>　<code>mint</code> 为负（累计发行），<code>fee</code> 为正（累计收入）；<code>Σ可用 + Σ冻结 + mint + fee = 0</code>。</div>
+  </div>
+  <div class="seedbar">
+    <span class="seal">种子账本实测</span>
+    <code>user available 43,779 + user frozen 768 + mint (−44,560) + fee 13 = 0</code>
+    <span style="color:#8d7c67;">（22×2000 注册礼 + 56×10 签到；XM4 12 + 台灯 1 手续费）</span>
+    <span class="ok">balanced = true ✓</span>
+  </div>
+</section>
+
+<script>
+/* ---------------- ER diagram ---------------- */
+(function () {
+  const boxes = [
+    { id:'users', cn:'用户', x:36, y:56, w:266, h:184, cls:'', fields:[
+      ['PK','id',''], ['UQ','login_id','登录 ID'], ['UQ','student_no','学号'], ['x','nickname','昵称'], ['x','password_hash','scrypt 口令'], ['x','role','student / admin'], ['x','status','active / disabled']
+    ]},
+    { id:'listings', cn:'商品', x:386, y:56, w:286, h:194, cls:'', fields:[
+      ['PK','id',''], ['FK','seller_id','→ users.id'], ['FK','category_id','→ categories.id'], ['x','title · price_points',''], ['x','status','7 种商品状态'], ['x','view_count · favorite_count',''], ['x','published_at · sold_at','']
+    ]},
+    { id:'offers', cn:'报价', x:744, y:56, w:252, h:172, cls:'', fields:[
+      ['PK','id',''], ['FK','listing_id','→ listings.id'], ['FK','buyer_id','→ users.id'], ['x','amount','出价积分'], ['x','status','pending / accepted …'], ['FK','order_id','→ orders.id']
+    ]},
+    { id:'point_transfers', cn:'积分流水单', x:1066, y:56, w:210, h:146, cls:'gold', fields:[
+      ['PK','id','UUID'], ['x','kind','freeze / release / …'], ['FK','order_id','→ orders.id'], ['x','memo','摘要']
+    ]},
+    { id:'point_accounts', cn:'积分账户', x:36, y:318, w:266, h:122, cls:'soft', fields:[
+      ['PK','user_id','→ users.id（1:1）'], ['x','available','可用积分 ≥ 0'], ['x','frozen','冻结积分 ≥ 0']
+    ]},
+    { id:'orders', cn:'订单', x:386, y:318, w:286, h:238, cls:'accent', fields:[
+      ['PK','id · UQ order_no',''], ['FK','listing_id · buyer_id · seller_id',''], ['FK','offer_id','→ offers.id'], ['x','amount_points · fee_points',''], ['x','seller_receives',''], ['x','status','7 种订单状态'], ['x','handover_code','6 位交接码'], ['x','expires_at · auto_confirm_at',''], ['x','paid_at · handed_over_at · confirmed_at','']
+    ]},
+    { id:'disputes', cn:'售后纠纷', x:744, y:318, w:252, h:146, cls:'accent', fields:[
+      ['PK','id',''], ['FK','order_id','→ orders.id（UQ）'], ['FK','applicant_id','→ users.id'], ['x','reason · description',''], ['x','status','open / resolved_*'], ['FK','resolved_by','→ users.id']
+    ]},
+    { id:'point_ledger', cn:'复式分录明细', x:1066, y:254, w:210, h:158, cls:'gold', fields:[
+      ['PK','id',''], ['FK','transfer_id','→ point_transfers.id'], ['x','account_key','user:…:bucket'], ['x','bucket','可用 / 冻结 / mint / fee'], ['x','delta','有符号变动'], ['x','balance_after','变动后余额']
+    ]},
+    { id:'order_events', cn:'订单时间线', x:386, y:608, w:286, h:118, cls:'', fields:[
+      ['PK','id',''], ['FK','order_id','→ orders.id'], ['x','type · note','created / paid / …'], ['FK','actor_id','→ users.id']
+    ]},
+    { id:'reviews', cn:'双向评价', x:744, y:520, w:252, h:162, cls:'', fields:[
+      ['PK','id',''], ['FK','order_id','→ orders.id'], ['FK','reviewer_id','→ users.id'], ['FK','reviewee_id','→ users.id'], ['x','rating · tags · content','1–5 星'], ['UQ','order_id + reviewer_id','每人每单一次']
+    ]}
+  ];
+
+  const rels = [
+    { d:'M 302 142 L 380 142', label:'1:N 发布', lx:340, ly:131 },
+    { d:'M 170 240 L 170 312', label:'1:1', lx:186, ly:281 },
+    { d:'M 672 132 L 738 132', label:'1:N 报价', lx:705, ly:121 },
+    { d:'M 870 228 L 870 274 L 529 274 L 529 312', label:'0..1 : 1 成交', lx:648, ly:263 },
+    { d:'M 672 352 L 738 352', label:'0..1 : 1', lx:705, ly:341 },
+    { d:'M 600 556 L 600 580 L 738 580', label:'1:N 评价', lx:678, ly:569 },
+    { d:'M 470 556 L 470 602', label:'1:N 时间线', lx:482, ly:582 },
+    { d:'M 672 430 L 706 430 L 706 288 L 1034 288 L 1034 132 L 1060 132', label:'1:N 交易流水', lx:902, ly:277 },
+    { d:'M 1171 202 L 1171 248', label:'1:N 分录', lx:1186, ly:228 }
+  ];
+
+  const boxHost = document.getElementById('er-boxes');
+  const svg = document.getElementById('er-svg');
+  const NS = 'http://www.w3.org/2000/svg';
+  let s = '';
+  rels.forEach((r) => {
+    s += '<path d="' + r.d + '" fill="none" stroke="#b5a288" stroke-width="1.6" marker-end="url(#er-ar)" />';
+  });
+  s += '<defs><marker id="er-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#b5a288"/></marker></defs>';
+  rels.forEach((r) => {
+    s += '<text class="er-label" x="' + r.lx + '" y="' + r.ly + '" text-anchor="middle" style="paint-order:stroke;stroke:#f7f2e9;stroke-width:5px;stroke-linejoin:round">' + r.label + '</text>';
+  });
+  svg.innerHTML = s;
+
+  boxes.forEach((b) => {
+    const el = document.createElement('div');
+    el.className = 'ent ' + (b.cls || '');
+    el.style.cssText = 'left:' + b.x + 'px;top:' + (b.y + 40) + 'px;width:' + b.w + 'px;height:' + b.h + 'px;';
+    let html = '<div class="ent-head"><span class="en">' + b.id + '</span><span class="cn">' + b.cn + '</span></div><div class="ent-body">';
+    b.fields.forEach((f) => {
+      html += '<div class="ef"><span class="k ' + f[0] + '">' + (f[0] === 'x' ? '' : f[0]) + '</span><span class="fn">' + f[1] + '</span>' + (f[2] ? '<span class="rel">' + f[2] + '</span>' : '') + '</div>';
+    });
+    html += '</div>';
+    el.innerHTML = html;
+    boxHost.appendChild(el);
+  });
+})();
+</script>
+</body>
+</html>

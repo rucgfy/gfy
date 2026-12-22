@@ -1,0 +1,296 @@
+{
+  "items": [
+    {
+      "file": "books-algorithms.jpg",
+      "width": 1200,
+      "height": 801,
+      "bytes": 149357,
+      "format": "JPEG"
+    },
+    {
+      "file": "books-communication.jpg",
+      "width": 1200,
+      "height": 798,
+      "bytes": 79202,
+      "format": "JPEG"
+    },
+    {
+      "file": "books-economics.jpg",
+      "width": 1200,
+      "height": 900,
+      "bytes": 89168,
+      "format": "JPEG"
+    },
+    {
+      "file": "books-journalism.jpg",
+      "width": 1200,
+      "height": 801,
+      "bytes": 154804,
+      "format": "JPEG"
+    },
+    {
+      "file": "books-kaoyan-english.jpg",
+      "width": 1200,
+      "height": 800,
+      "bytes": 99667,
+      "format": "JPEG"
+    },
+    {
+      "file": "books-law.jpg",
+      "width": 1200,
+      "height": 800,
+      "bytes": 115137,
+      "format": "JPEG"
+    },
+    {
+      "file": "books-philosophy.jpg",
+      "width": 1200,
+      "height": 704,
+      "bytes": 265728,
+      "format": "JPEG"
+    },
+    {
+      "file": "digital-camera-fuji.jpg",
+      "width": 1200,
+      "height": 800,
+      "bytes": 82296,
+      "format": "JPEG"
+    },
+    {
+      "file": "digital-charger-anker.jpg",
+      "width": 1200,
+      "height": 900,
+      "bytes": 99532,
+      "format": "JPEG"
+    },
+    {
+      "file": "digital-earbuds-airpods.jpg",
+      "width": 1200,
+      "height": 800,
+      "bytes": 33906,
+      "format": "JPEG"
+    },
+    {
+      "file": "digital-headphones-sony.jpg",
+      "width": 1200,
+      "height": 800,
+      "bytes": 79283,
+      "format": "JPEG"
+    },
+    {
+      "file": "digital-instant-camera.jpg",
+      "width": 1200,
+      "height": 800,
+      "bytes": 58382,
+      "format": "JPEG"
+    },
+    {
+      "file": "digital-iphone.jpg",
+      "width": 1200,
+      "height": 1800,
+      "bytes": 72810,
+      "format": "JPEG"
+    },
+    {
+      "file": "digital-keyboard-mxkeys.jpg",
+      "width": 1200,
+      "height": 805,
+      "bytes": 147596,
+      "format": "JPEG"
+    },
+    {
+      "file": "digital-kindle.jpg",
+      "width": 960,
+      "height": 640,
+      "bytes": 152825,
+      "format": "JPEG"
+    },
+    {
+      "file": "digital-macbook.jpg",
+      "width": 1200,
+      "height": 800,
+      "bytes": 39206,
+      "format": "JPEG"
+    },
+    {
+      "file": "digital-online-course.jpg",
+      "width": 1200,
+      "height": 900,
+      "bytes": 118429,
+      "format": "JPEG"
+    },
+    {
+      "file": "digital-smartband.jpg",
+      "width": 1200,
+      "height": 1184,
+      "bytes": 113409,
+      "format": "JPEG"
+    },
+    {
+      "file": "dorm-bed-desk.jpg",
+      "width": 1200,
+      "height": 1600,
+      "bytes": 247124,
+      "format": "JPEG"
+    },
+    {
+      "file": "dorm-desk-lamp.jpg",
+      "width": 1200,
+      "height": 1800,
+      "bytes": 87797,
+      "format": "JPEG"
+    },
+    {
+      "file": "dorm-humidifier.jpg",
+      "width": 1050,
+      "height": 1500,
+      "bytes": 142977,
+      "format": "JPEG"
+    },
+    {
+      "file": "dorm-wardrobe.jpg",
+      "width": 1200,
+      "height": 1800,
+      "bytes": 196010,
+      "format": "JPEG"
+    },
+    {
+      "file": "fashion-backpack.jpg",
+      "width": 1200,
+      "height": 1200,
+      "bytes": 113991,
+      "format": "JPEG"
+    },
+    {
+      "file": "fashion-clothes-bundle.jpg",
+      "width": 1200,
+      "height": 801,
+      "bytes": 101128,
+      "format": "JPEG"
+    },
+    {
+      "file": "fashion-down-jacket.jpg",
+      "width": 1200,
+      "height": 1800,
+      "bytes": 287516,
+      "format": "JPEG"
+    },
+    {
+      "file": "fashion-sneakers.jpg",
+      "width": 1200,
+      "height": 857,
+      "bytes": 232015,
+      "format": "JPEG"
+    },
+    {
+      "file": "hobbies-guitar.jpg",
+      "width": 1200,
+      "height": 800,
+      "bytes": 94946,
+      "format": "JPEG"
+    },
+    {
+      "file": "hobbies-speaker.jpg",
+      "width": 1200,
+      "height": 675,
+      "bytes": 110245,
+      "format": "JPEG"
+    },
+    {
+      "file": "hobbies-vinyl.jpg",
+      "width": 1200,
+      "height": 916,
+      "bytes": 74120,
+      "format": "JPEG"
+    },
+    {
+      "file": "other-skincare.jpg",
+      "width": 1200,
+      "height": 1797,
+      "bytes": 175496,
+      "format": "JPEG"
+    },
+    {
+      "file": "other-suitcase.jpg",
+      "width": 1200,
+      "height": 1800,
+      "bytes": 144382,
+      "format": "JPEG"
+    },
+    {
+      "file": "sports-badminton.jpg",
+      "width": 1200,
+      "height": 800,
+      "bytes": 195549,
+      "format": "JPEG"
+    },
+    {
+      "file": "sports-camping.jpg",
+      "width": 1200,
+      "height": 800,
+      "bytes": 223722,
+      "format": "JPEG"
+    },
+    {
+      "file": "sports-dumbbells.jpg",
+      "width": 1200,
+      "height": 800,
+      "bytes": 67863,
+      "format": "JPEG"
+    },
+    {
+      "file": "transport-folding-bike.jpg",
+      "width": 1200,
+      "height": 1278,
+      "bytes": 252102,
+      "format": "JPEG"
+    },
+    {
+      "file": "transport-giant-bike.jpg",
+      "width": 1200,
+      "height": 800,
+      "bytes": 167115,
+      "format": "JPEG"
+    }
+  ],
+  "editorial": [
+    {
+      "file": "books-1.jpg",
+      "width": 1200,
+      "height": 800,
+      "bytes": 125150
+    },
+    {
+      "file": "campus-1.jpg",
+      "width": 1200,
+      "height": 800,
+      "bytes": 298263
+    },
+    {
+      "file": "campus-2.jpg",
+      "width": 1200,
+      "height": 800,
+      "bytes": 255726
+    },
+    {
+      "file": "hero-1.jpg",
+      "width": 1200,
+      "height": 1500,
+      "bytes": 287233
+    },
+    {
+      "file": "hero-2.jpg",
+      "width": 1200,
+      "height": 800,
+      "bytes": 179781
+    },
+    {
+      "file": "hero-3.jpg",
+      "width": 1200,
+      "height": 800,
+      "bytes": 158082
+    }
+  ],
+  "missing": [],
+  "errors": []
+}
