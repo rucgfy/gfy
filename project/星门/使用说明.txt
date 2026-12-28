@@ -1,0 +1,30 @@
+星门 2.0  /  Codex 四景启动器
+
+双击桌面「Codex 星门」或解压目录中的 星门.exe。每次从可用主题中独立、等概率随机选择一个，允许连续重复。直接使用原来的 ChatGPT 或 Codex 图标仍然没有动画。
+
+启动顺序
+1. 启动本地视频播放器。播放期间不会启动、唤醒、恢复或投影 Codex 窗口。原本已可见的窗口保持原状。
+2. 等到视频结束，或按 Esc、空格、单击画面提前结束。关闭播放器窗口也算手动结束。
+3. 播放器关闭后才检查 Codex 窗口。若已最小化则恢复，否则按需通过已安装应用入口启动或激活。客户端完全退出时，冷启动耗时从动画结束后开始计算。
+4. 播放失败时询问是否继续打开 Codex。选“否”退出。主题预览无论是否播放成功都不启动客户端。
+
+若还没有「主题预览」快捷方式，可在解压目录的 PowerShell 中运行：
+powershell -ExecutionPolicy Bypass -File .\创建快捷方式.ps1
+脚本会创建桌面「Codex 星门」和「主题预览」下的四个预览快捷方式。直接播放 media 目录的 MP4 也不会打开 Codex。请保留 星门.exe 与 media 子目录的相对位置。
+
+极光星海   9 秒  1080p 48 fps  流动光幕、流星和湖面倒影
+龙娘       约 14 秒  1080p 24 fps  沿用已有视频轨道，播放至结尾
+星际穿越   9 秒  1080p 48 fps  加速星轨、穿过虫洞、行星日出
+赛博朋克   9 秒  1080p 48 fps  霓虹夜雨、灯光反射、飞行器掠过
+
+四套均为静音。三套原创主题以原来的 imagegen 环境图为底，提示词见 src\Prompts.txt。新动态效果由 Direct3D 11 和 render\Stages.hlsl 离线绘制，编码为 H.264，启动时无须运行着色器或 FFmpeg。龙娘来自 Dragon Codex Boot，使用未重绘的原版视频画面，未包含原音轨。见 media\MEDIA_NOTICE.md 与 LICENSE-Dragon.txt。
+
+命令行参数
+--aurora / --dragon / --warp / --neon   指定主题并进入客户端
+--preview                              仅播放，可与上述参数组合
+--check                                检查文件与随机抽取
+示例：在此目录的 PowerShell 中运行 & '.\星门.exe' --preview --dragon
+
+构建：运行 构建.ps1，适用于 Windows x64 与 .NET Framework 4.8。需要 Windows 媒体组件。源码在 src，主题渲染参考源码在 render。
+诊断：last-run.txt 记录主题、视频播放、结束或跳过、客户端唤醒次序。不会保存聊天正文或截图。
+来源：https://github.com/yushua0808-cpu/dragon-codex-boot
