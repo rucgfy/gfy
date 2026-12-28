@@ -1,0 +1,3 @@
+- insert:
+    - id: aurora-wallpaper
+      name: '@local/dsh-aurora-wallpaper'

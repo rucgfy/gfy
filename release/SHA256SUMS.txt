@@ -1,0 +1,2 @@
+334c78fe61cbb04b613c0322c3911f7f0e5f48be78f9a5550190ca88f338a66d  dsh-aurora-wallpaper-1.1.1.tgz
+de0664b86e68b384c45d7f84ae965c0a8a1af690d75741c523e99bf488675fc6  dsh-aurora-wallpaper-1.1.1.zip
