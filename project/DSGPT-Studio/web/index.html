@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>DSGPT Studio · 协作工作台</title>
+    <link rel="icon" href="/logo.svg" />
+    <link rel="stylesheet" href="/ui.css" />
+    <script defer src="/ui.js"></script>
+  </head>
+  <body>
+    <aside>
+      <header>
+        <img width="36" src="/logo.svg" alt="" /><strong
+          >DSGPT <span>Studio</span></strong
+        >
+      </header>
+      <button class="primary new" id="create">＋　新建任务</button
+      ><label class="search"
+        ><span>⌕</span
+        ><input id="search" placeholder="搜索任务" aria-label="搜索任务"
+      /></label>
+      <h4>最近任务 <small id="count"></small></h4>
+      <nav></nav>
+      <footer>
+        <button id="help">ⓘ　使用指南</button>
+        <div><i></i> 本地工作台 <small>v0.1.2</small></div>
+      </footer>
+    </aside>
+    <div class="workspace">
+      <div class="top">
+        <div>
+          <b>工作台</b>　<span> / </span>　<button
+            type="button"
+            id="crumb"
+            data-act="details"
+            aria-haspopup="dialog"
+            disabled
+          >
+            任务详情
+          </button>
+        </div>
+        <div class="badges">
+          <span id="codex"></span><span id="ds"></span><em>半自动</em>
+        </div>
+      </div>
+      <main></main>
+    </div>
+    <dialog>
+      <h2></h2>
+      <p></p>
+      <div class="actions">
+        <button id="no">取消</button
+        ><button class="primary" id="yes">确认</button>
+      </div>
+    </dialog>
+    <dialog id="inspect" aria-labelledby="inspectTitle">
+      <div class="between">
+        <h2 id="inspectTitle"></h2>
+        <button id="dismiss" aria-label="关闭" autofocus>×</button>
+      </div>
+      <div id="inspectBody" tabindex="0"></div>
+      <div class="actions">
+        <button id="back"></button>
+        <button id="commit" class="primary" hidden>确认保存到项目</button>
+      </div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

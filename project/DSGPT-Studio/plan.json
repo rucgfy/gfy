@@ -1,0 +1,19 @@
+{
+  "type": "object",
+  "properties": {
+    "plan": {
+      "type": "string"
+    },
+    "criteria": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "plan",
+    "criteria"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,21 @@
+{
+  "type": "object",
+  "properties": {
+    "decision": {
+      "type": "string",
+      "enum": [
+        "pass",
+        "revise",
+        "ask"
+      ]
+    },
+    "feedback": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "decision",
+    "feedback"
+  ],
+  "additionalProperties": false
+}
