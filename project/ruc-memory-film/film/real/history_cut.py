@@ -1,208 +1,226 @@
-"""RUC | Archive cut. Run python film/real/history_cut.py proof | render | check"""
-import slow as s
-from cut import *
-from math import tan
-from functools import lru_cache
-from PIL import Image,ImageDraw,ImageFont
+"""Build or verify the 52-second archive cut."""
+
+import argparse
+import subprocess
 import wave
-output='../../万物皆有人-校史篇.mp4'
-network=cv.dnn.readNetFromONNX('midas.onnx')
-# Estimate inverse depth locally. Combine both orientations to stabilize the 3-D scene.
-@lru_cache(4)
-def scene(name):
- b=s.read(name)
- h,w=b.shape[:2]
- dep=[]
- for flip in (False,True):
-  inb=cv.flip(b,1) if flip else b
-  x=cv.dnn.blobFromImage(inb,1/255,(256,256),swapRB=True)
-  x=(x-np.float32([.485,.456,.406])[None,:,None,None])/np.float32([.229,.224,.225])[None,:,None,None]
-  network.setInput(x)
-  z=network.forward().squeeze()
-  lo,hi=np.percentile(z,[2,98])
-  z=np.clip((z-lo)/(hi-lo),0,1).astype('f')
-  dep.append(cv.flip(z,1) if flip else z)
- d=cv.resize((dep[0]+dep[1])*.5,(640,360),interpolation=cv.INTER_CUBIC)
- d=cv.bilateralFilter(d,15,.14,6.)
- if name=='his05':
-  # The wet pavement is a single receding ground plane.
-  y=np.arange(360,dtype='f')[:,None]/360
-  x=np.arange(640,dtype='f')[None,:]/640
-  f=np.clip((y-.735)*14,0,1)
-  d=d*(1-f)+np.clip(.15+3.5*(y-.735),0,1)*f
-  # Keep the two gateposts planar through the entire height of the signs.
-  gate=np.maximum(np.clip((.242-x)*11,0,1),np.clip((x-.747)*12,0,1))
-  gate=gate*(1-np.clip((y-.862)*11,0,1))
-  d=d*(1-gate)+.73*gate
- cv.imwrite(name+'-depth.png',np.uint8(np.clip(d,0,1)*255))
- return b,cv.GaussianBlur(d,(11,11),3)
-gy,gx=np.indices((270,480),dtype='f')
-xx=(gx+.5)*4-960
-yy=(gy+.5)*4-540
-def camera(name,u,mag,ox,oy,dx,dz):
- image,inv=scene(name)
- h,w=image.shape[:2]
- factor=min(w/W,h/H)/mag
- # Pinhole camera translated sideways and forwards. Solve inverse projection
- # on a depth surface with a short fixed-point inversion.
- ax=max(w*.5-(W*.5)*factor,0)
- ay=max(h*.5-(H*.5)*factor,0)
- x0=w*.5+ax*ox
- y0=h*.5+ay*oy
- a=float(s.drive(u))
- tx=dx*(a-.5)
- ty=8*sin(pi*u)
- cx=x0+factor*(xx-tx*.04)
- cy=y0+factor*(yy-ty*.04)
- for k in range(3):
-  zinv=.30+.94*cv.remap(inv,cx*(640/w),cy*(360/h),cv.INTER_LINEAR,borderMode=cv.BORDER_REPLICATE)
-  cx=x0+factor*(xx*(1-a*dz*zinv)+tx*zinv)
-  cy=y0+factor*(yy*(1-a*dz*zinv)+ty*zinv)
- rx=cv.resize(cx,(W,H));ry=cv.resize(cy,(W,H))
- return cv.remap(image,rx,ry,cv.INTER_CUBIC,borderMode=cv.BORDER_REFLECT_101)
-def type_line(text,font,size,tracking=0):
- ft=ImageFont.truetype('C:/Windows/Fonts/'+font,size*2)
- width=int(sum(ft.getlength(ch)/2+tracking for ch in text)+14-tracking)
- m=Image.new('L',(width*2,size*4))
- d=ImageDraw.Draw(m)
- x=12
- for ch in text:
-  d.text((x,size*2),ch,font=ft,fill=255,anchor='lm')
-  x+=ft.getlength(ch)+tracking*2
- return np.asarray(m.resize((width,size*2),Image.Resampling.LANCZOS))
-def label(im,g,px,py,ink,f):
- w,h=g.shape[1],g.shape[0]
- y=round(py-h/2);x=round(px)
- s.tint(im[y:y+h,x:x+w],g.astype('f')*(f/255.),ink)
-archive=[
- (0.,'his00','1937','陕北公学开学典礼会场',1.04,-.12,-.79,36,.066),
- (2.5,'his01','华北联大','同学们在学习时事政治',1.05,.15,-.50,-44,.046),
- (5.5,'his03','1948','华北大学成立典礼会场',1.025,-.05,-.98,32,.055),
- (8.5,'his05','1978','中国人民大学复校时的校门',1.012,.0,.22,-16,.042),
- (11.5,'p3_14','今天','中国人民大学',1.06,-.08,-.2,49,.08),
- (13.5,'p3_18','','',1.055,.4,-.9,-72,.06),
- (16.,None,'','',0,0,0,0,0)]
-slugs=[(type_line(d,'times.ttf' if d.isdigit() else 'STSONG.TTF',78 if d.isdigit() else 59,5),cv.dilate(type_line(l,'STSONG.TTF',49,4),np.ones((2,2),np.uint8))) for i,_,d,l,*_ in archive[:5]]
-# Film border vignette, a moving highlight and fine emulsion grain in the historical prologue.
-matte=np.exp(-((s.X+.63)*.84)**2)*np.clip((s.Y-.14)*1.35,0,1)
-random=np.random.default_rng(1978)
-grain=[random.normal(0,3.1,(H,W)).astype(np.int16) for _ in range(6)]
-filmLUT=np.stack([np.clip(np.arange(256)*.91+10,0,255),np.clip(np.arange(256)*.96+9,0,255),np.clip(np.arange(256)*1.00+8,0,255)],1).astype('uint8')[:,None,:]
-def aged(a,t,u,n):
- a=cv.LUT(a,filmLUT)
- grainfield=grain[int(t*30)%6]
- g=cv.cvtColor(grainfield.view(np.uint16),cv.COLOR_GRAY2BGR).view(np.int16)
- cv.add(a,g,dst=a,dtype=cv.CV_8U)
- return a
-def intro_scene(t,j):
- st,key,year,text,mag,ox,oy,dx,dz=archive[j]
- en=archive[j+1][0]
- u=s.lin((t-st+.18)/(en-st+.36))
- im=camera(key,u,mag,ox,oy,dx,dz)
- if j<4:im=aged(im,t,u,j)
- if j==4:
-  s.leaves(im,t)
-  s.flare(im,(1500,180),310,.3)
- if j==5:
-  s.flare(im,(750+395*u,208),475,.38)
- if j<5:
-  f=e(t,st+.04,st+.56)*(1-e(t,en-.46,en-.07))
-  shade=1-.88*matte-.19*s.X**2-.036*s.Y**2
-  if j<4:shade+=.034*np.exp(-((s.X+1.5-3*u)/.46)**2)
-  m=cv.resize(np.uint8(np.clip(229*shade,0,255)),(W,H))
-  cv.multiply(im,cv.cvtColor(m,cv.COLOR_GRAY2BGR),dst=im,scale=1/229)
-  if f>0:
-   x=112; y=941+int(14*(1-f))
-   a,b=slugs[j]
-   label(im,a,x,y-5,(210,237,255),f)
-   x+=a.shape[1]+30
-   reg=im[y-31:y+30,x:x+4]
-   reg[:]=reg*(1-f)+np.array([64,61,196])*f
-   label(im,b,x+31,y,(234,246,255),f)
- return im
-def prologue(t):
- j=max(k for k,v in enumerate(archive[:-1]) if t>=v[0])
- a=intro_scene(t,j)
- for k in [j,j+1]:
-  if k==0 or k>=6:continue
-  pos=archive[k][0]
-  if abs(t-pos)<.18:
-   # dissolve around common vanishing points
-   b=intro_scene(t,k if j<k else k-1)
-   alpha=e(t,pos-.18,pos+.18)
-   a=blend(a,b,alpha if j<k else 1-alpha)
- if t<.56:a=cv.convertScaleAbs(a,alpha=e(t,0,.56))
- return a
-big=type_line('万物皆有「人」','STSONG.TTF',70,8)
-motto=type_line('实事求是','STKAITI.TTF',65,25)
-def card(t):
- a=stock.copy()
- u=e(t,48.07,49.12)
- r=210
- yy=round(380-24*u)
- a[yy-r:yy+r,960-r:960+r]=cv.resize(emblem,(r*2,r*2),interpolation=cv.INTER_AREA)
- label(a,big,960-big.shape[1]/2,723+14*(1-u),(45,34,42),u)
- g=e(t,48.73,49.66)
- if g:
-  label(a,motto,960-motto.shape[1]/2,901+11*(1-g),(48,12,167),g)
-  for side in [-1,1]:
-   l=round(125*g)
-   x=960+side*(motto.shape[1]//2+36)
-   cv.line(a,(x,900),(x+side*l,900),(134,135,193),1,cv.LINE_AA)
- return a
-def stone(t):
- u=s.lin((t-45.6)/2.84)
- a=camera('intro21',u,1.04,.50,.85,41,.084)
- s.tone(a,.98);s.flare(a,(1310-157*u,100+30*u),447,.32)
- return a
-def final(t):
- if t<16:return prologue(t)
- if 28<=t<30:
-  if t<29:im=camera('p3_20',t-28,1.14,-.85,.04,42,.06)
-  else:im=camera('p3_25',t-29,1.35,.91,-.84,-54,.065)
-  s.tone(im,.88)
-  s.leaves(im,t-14.5)
-  s.seal_edge(im,t-14.5,.87)
-  s.cutmask(im,1,.89)
-  return im
- if t<45.52:return s.film(t-14.5)
- if t<46.16:return blend(fence(float(np.interp(t,[45.52,46.16],[24.89,25.62]))),stone(t),e(t,45.52,46.16))
- if t<47.86:return stone(t)
- if t<48.48:return blend(stone(t),card(t),e(t,47.86,48.48))
- return card(t)
+from pathlib import Path
+
+import cv2 as cv
+import imageio_ffmpeg
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+PROJECT = HERE.parents[1]
+BUILD = PROJECT / "build"
+ORIGINAL = PROJECT / "万物皆有人-校史篇.mp4"
+AUDIO = HERE / "history52.wav"
+FPS, FRAMES = 30, 1560
+WIDTH, HEIGHT = 1920, 1080
+SAMPLES = [
+    1.25,
+    3.86,
+    6.9,
+    9.8,
+    12.45,
+    14.5,
+    17.4,
+    21.94,
+    25.4,
+    28.65,
+    29.5,
+    32.97,
+    35.2,
+    38.79,
+    40.21,
+    41.67,
+    44.01,
+    45.22,
+    47.22,
+    50.78,
+]
 
 
-samples=[1.25,3.86,6.9,9.8,12.45,14.5,17.4,21.94,25.4,28.65,29.5,32.97,35.2,38.79,40.21,41.67,44.01,45.22,47.22,50.78]
-def export():
- cmd=[s.ff,'-hide_banner','-loglevel','error','-n','-f','rawvideo','-pix_fmt','bgr24','-s','1920x1080','-r','30','-i','-','-i','history52.wav','-c:v','libx264','-threads','6','-preset','veryfast','-crf','15','-pix_fmt','yuv420p','-vf','scale=out_color_matrix=bt709','-colorspace','bt709','-color_trc','bt709','-color_primaries','bt709','-af','asetrate=38400,aresample=48000,volume=-5dB,afade=t=in:d=0.44,afade=t=out:st=50.20:d=1.8','-c:a','aac','-b:a','256k','-movflags','+faststart',output]
- p=subprocess.Popen(cmd,stdin=subprocess.PIPE)
- for j in range(1560):
-  p.stdin.write(final(j/30).tobytes())
-  if j%150==0:print(j,flush=True)
- p.stdin.close()
- assert p.wait()==0
-def check():
- from scipy.signal import resample_poly
- s.sample=samples
- cap=cv.VideoCapture(output)
- print('N fps W H', [cap.get(k) for k in [7,5,3,4]])
- assert cap.get(7)==1560
- def take(t):
-  cap.set(cv.CAP_PROP_POS_FRAMES,round(t*30))
-  ok,im=cap.read()
-  assert ok
-  return im
- s.board(take,'history-final.jpg')
- cap.release()
- subprocess.run([s.ff,'-v','error','-xerror','-i',output,'-f','null','-'],check=True)
- x=np.frombuffer(subprocess.check_output([s.ff,'-v','error','-xerror','-i',output,'-vn','-ar','48000','-ac','2','-f','f32le','-']),np.float32)
- with wave.open('history52.wav','rb') as r:
-  y=np.frombuffer(r.readframes(r.getnframes()),np.int16).reshape(-1,2)/32768.
- ref=resample_poly(y,5,4,axis=0).ravel()
- print('audio duration, peak dB, correlation',len(x)/96000,20*np.log10(abs(x).max()),np.corrcoef(x[96000:4780000],ref[96000:4780000])[0,1])
-if __name__=='__main__':
- if sys.argv[1]=='render':export()
- if sys.argv[1]=='check':check()
- if sys.argv[1]=='proof':
-  s.sample=samples
-  s.board(final,'history-board.jpg')
+def board(frame_at, destination):
+    cells = [
+        cv.resize(frame_at(t), (384, 216), interpolation=cv.INTER_AREA) for t in SAMPLES
+    ]
+    image = np.vstack([np.hstack(cells[j : j + 4]) for j in range(0, len(cells), 4)])
+    ok, encoded = cv.imencode(".jpg", image, [cv.IMWRITE_JPEG_QUALITY, 92])
+    if not ok:
+        raise RuntimeError("Cannot encode storyboard")
+    destination.write_bytes(encoded.tobytes())
+    print(destination)
+
+
+def validate_audio():
+    with wave.open(str(AUDIO), "rb") as source:
+        if source.getparams()[:4] != (2, 2, 48000, round(41.6 * 48000)):
+            raise ValueError(
+                "history52.wav must be 41.6 s of stereo 16-bit PCM at 48 kHz"
+            )
+
+
+def export(frame_at, destination, silent):
+    args = [
+        imageio_ffmpeg.get_ffmpeg_exe(),
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-n",
+        "-f",
+        "rawvideo",
+        "-pix_fmt",
+        "bgr24",
+        "-s",
+        f"{WIDTH}x{HEIGHT}",
+        "-r",
+        str(FPS),
+        "-i",
+        "-",
+    ]
+    if silent:
+        args += ["-an"]
+    else:
+        validate_audio()
+        args += [
+            "-i",
+            str(AUDIO),
+            "-af",
+            "asetrate=38400,aresample=48000,volume=-5dB,afade=t=in:d=0.44,afade=t=out:st=50.20:d=1.8",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "256k",
+        ]
+    args += [
+        "-c:v",
+        "libx264",
+        "-threads",
+        "6",
+        "-preset",
+        "veryfast",
+        "-crf",
+        "15",
+        "-pix_fmt",
+        "yuv420p",
+        "-vf",
+        "scale=out_color_matrix=bt709",
+        "-colorspace",
+        "bt709",
+        "-color_trc",
+        "bt709",
+        "-color_primaries",
+        "bt709",
+        "-movflags",
+        "+faststart",
+        str(destination),
+    ]
+    with subprocess.Popen(args, stdin=subprocess.PIPE) as proc:
+        for index in range(FRAMES):
+            proc.stdin.write(frame_at(index / FPS).tobytes())
+            if index % 150 == 0:
+                print(f"{index} / {FRAMES}", flush=True)
+    if proc.returncode:
+        raise subprocess.CalledProcessError(proc.returncode, args)
+    print(destination)
+
+
+def check(video, silent):
+    cap = cv.VideoCapture(str(video))
+    try:
+        if not cap.isOpened():
+            raise ValueError(f"Cannot open video: {video}")
+        spec = tuple(
+            cap.get(prop)
+            for prop in (
+                cv.CAP_PROP_FRAME_COUNT,
+                cv.CAP_PROP_FPS,
+                cv.CAP_PROP_FRAME_WIDTH,
+                cv.CAP_PROP_FRAME_HEIGHT,
+            )
+        )
+        if spec != (FRAMES, FPS, WIDTH, HEIGHT):
+            raise ValueError(f"Unexpected frame count, fps, width or height: {spec}")
+        print(f"{FRAMES} frames, {FPS} fps, {WIDTH} x {HEIGHT}")
+
+        def take(t):
+            cap.set(cv.CAP_PROP_POS_FRAMES, round(t * FPS))
+            ok, image = cap.read()
+            if not ok:
+                raise ValueError(f"Cannot decode frame at {t} s")
+            return image
+
+        board(take, BUILD / "history-final.jpg")
+    finally:
+        cap.release()
+    ff = [imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-xerror", "-i", str(video)]
+    subprocess.run([*ff, "-f", "null", "-"], check=True)
+    if silent:
+        print("Full decode OK. Skipped audio comparison.")
+        return
+
+    from scipy.signal import resample_poly
+
+    validate_audio()
+    raw = subprocess.check_output(
+        [*ff, "-vn", "-ar", "48000", "-ac", "2", "-f", "f32le", "-"]
+    )
+    audio = np.frombuffer(raw, np.float32).reshape(-1, 2)
+    # AAC may pad the last packet by up to one frame.
+    if abs(len(audio) - 48000 * FRAMES / FPS) > 1024:
+        raise ValueError(f"Unexpected audio duration: {len(audio) / 48000:.3f} s")
+    with wave.open(str(AUDIO), "rb") as source:
+        pcm = (
+            np.frombuffer(source.readframes(source.getnframes()), "<i2").reshape(-1, 2)
+            / 32768.0
+        )
+    reference = resample_poly(pcm, 5, 4, axis=0)
+    # Skip the head and tail fades when measuring sync.
+    middle = slice(48000, 50 * 48000)
+    corr = np.corrcoef(audio[middle].ravel(), reference[middle].ravel())[0, 1]
+    print(
+        f"Full decode OK. Audio {len(audio) / 48000:.3f} s, peak {20 * np.log10(abs(audio).max()):.2f} dBFS, correlation {corr:.5f}"
+    )
+    if not np.isfinite(corr) or corr < 0.95:
+        raise ValueError("Audio does not match the 0.8x reference")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    modes = parser.add_subparsers(dest="mode", required=True)
+    modes.add_parser("proof", help="Render a 20-frame storyboard into build/")
+    render = modes.add_parser("render", help="Render a new video into build/")
+    render.add_argument(
+        "--silent", action="store_true", help="Render without the WAV file"
+    )
+    render.add_argument(
+        "--output", type=Path, help="New MP4 path relative to the calling directory"
+    )
+    verify = modes.add_parser(
+        "check", help="Decode and verify the archived film or another MP4"
+    )
+    verify.add_argument("video", nargs="?", type=Path, default=ORIGINAL)
+    verify.add_argument("--silent", action="store_true", help="Skip audio comparison")
+    args = parser.parse_args()
+    BUILD.mkdir(exist_ok=True)
+    if args.mode == "check":
+        check(args.video.resolve(), args.silent)
+        return
+    if args.mode == "render":
+        name = "history-silent.mp4" if args.silent else "history.mp4"
+        destination = (args.output or BUILD / name).resolve()
+        if destination.suffix.lower() != ".mp4" or destination.exists():
+            parser.error(f"Choose an unused .mp4 path with --output: {destination}")
+        destination.parent.mkdir(parents=True, exist_ok=True)
+
+    # The legacy compositing modules change cwd on import. Resolve paths first.
+    from history_frames import final
+
+    if args.mode == "proof":
+        board(final, BUILD / "history-board.jpg")
+    else:
+        export(final, destination, args.silent)
+
+
+if __name__ == "__main__":
+    main()

@@ -9,6 +9,14 @@
 - **[极光界面壁纸 · Aurora wallpaper](project/dsh-aurora-wallpaper/)**  
   给 DeepSeek Harness Web 界面使用的壁纸插件，含 7 款壁纸，可调流动/静止与速度。
 
+## 影像作品
+
+**[万物皆有「人」· 校史篇](project/ruc-memory-film/)** · 52 秒 · 中国人民大学
+
+从陕北公学的老照片走到今天的校园。鼓面和月洞门画出校徽的圆，笔锋、银杏小径和雪地里的身影依次写出三个「人」。
+
+[查看分镜](project/ruc-memory-film/preview.jpg) · [读制作手记](project/ruc-memory-film/MAKING_OF.md) · [看源码与复现步骤](project/ruc-memory-film/BUILD.md)
+
 ## 其他
 
 `project/` 下还包含课程项目、报告与练习文件。

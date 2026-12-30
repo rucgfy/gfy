@@ -1,0 +1,22 @@
+﻿# Local environments and generated files
+/.venv/
+/build/
+/film/deps/
+/film/lib/
+__pycache__/
+*.py[cod]
+*-depth.png
+/film/real/history-board.jpg
+
+# Keep additional cuts and audio exports local. Tracked archive files are unaffected.
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.wav
+*.flac
+*.lrc
+*.mp3
+*.m4a
+*.dat
+*.zip

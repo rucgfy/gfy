@@ -1,6 +1,7 @@
 """Three handwritten seal figures. python film/real/cut.py proof | render | check"""
 from pathlib import Path
 import sys,os,subprocess
+FONT_DIR = Path(os.environ.get("RUC_FONT_DIR", "C:/Windows/Fonts")).resolve()
 os.chdir(Path(__file__).resolve().parent)
 sys.path.insert(0,'../deps')
 import numpy as np, cv2 as cv, imageio_ffmpeg as ff
@@ -154,7 +155,7 @@ def fence(t):
 
 def typeset():
  im=Image.new("L",(3840,350))
- f=ImageFont.truetype("C:/Windows/Fonts/STSONG.TTF",154)
+ f=ImageFont.truetype(str(FONT_DIR / "STSONG.TTF"),154)
  d=ImageDraw.Draw(im)
  for j,c in enumerate("万物皆有「人」"):
   d.text((1920+(j-3)*182,156),c,font=f,fill=255,anchor='mm')
