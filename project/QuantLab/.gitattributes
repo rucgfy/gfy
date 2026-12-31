@@ -1,0 +1,15 @@
+* text=auto eol=lf
+# Preserve original bytes for files in the synthetic research snapshot.
+/configs/synthetic_v2.json -text
+/quantlab/experiments/ablation.py -text
+/reports/phase2_protocol_lock.json -text
+/reports/research_report.md -text
+/reports/synthetic_v2/tables/v2_formal_power_summary.csv -text
+/reports/synthetic_v2_1/tables/p2_turnover_future_invariance.csv -text
+/reports/synthetic_v2_1/tables/p2_turnover_lambda_summary.csv -text
+/reports/synthetic_v2_protocol_lock.json -text
+/reports/tables/comparisons.csv -text
+/reports/tables/monthly_returns.csv -text
+/requirements.lock -text
+/scripts/p2_turnover_penalty.py -text
+/reports/tables/monthly_ic.csv -text

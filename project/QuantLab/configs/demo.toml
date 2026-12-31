@@ -1,0 +1,55 @@
+# QuantLab demonstration configuration.
+# This configuration runs only on the deterministic SYNTHETIC snapshot produced by `fixture`.
+# It uses the same code path as the real branch but is NOT evidence of real-market performance.
+seed = 42
+timezone = "Asia/Shanghai"
+universe = "SIMULATED"
+warmup_start = "2014-01-01"
+signal_start = "2015-01-01"
+dev_end = "2024-12-31"
+holdout_start = "2025-01-01"
+holdout_end = "2025-12-31"
+data_end = "2026-02-28"
+initial_cash = 10000000.0
+top_k = 30
+min_names = 30
+rebalance = "monthly"
+execution = "next_open"
+cost_bps_each_side = 5.0
+stress_bps = [0.0, 5.0, 10.0, 20.0, 30.0, 50.0]
+max_weight = 0.05
+trading_days = 252
+annual_rf = 0.0
+factors = ["MOM20", "MOM60", "MOM120", "REV5", "VOL20", "VOL60", "TURN20", "TURN60"]
+signs = [1, 1, 1, 1, -1, -1, -1, -1]
+models = ["equal_score", "ridge", "lightgbm"]
+primary_metric = "monthly_rank_ic"
+
+[evaluation]
+model_selection_metric = "mean_monthly_rank_ic"
+ranking_primary_metric = "mean_monthly_rank_ic"
+economic_primary_metric = "mean_monthly_net_return_diff"
+economic_reference = "ridge"
+primary_comparison = "lightgbm_minus_ridge"
+secondary_comparisons = ["lightgbm_minus_equal_score", "ridge_minus_equal_score"]
+market_benchmark = "same_pool_equal_weight"
+risk_metrics = ["annualized_volatility", "sharpe_ratio", "max_drawdown", "information_ratio"]
+top_k_metrics = [
+    "precision_at_30",
+    "top30_gross_return",
+    "top30_net_return",
+    "top30_excess_vs_A",
+    "top30_turnover",
+    "score_gap_30_31",
+]
+allow_holdout_tuning = false
+
+[model_params]
+ridge_alphas = [0.1, 1.0, 10.0]
+lgbm_num_leaves = [7, 15]
+lgbm_n_estimators = 100
+lgbm_learning_rate = 0.05
+lgbm_random_state = 42
+lgbm_n_jobs = 1
+lgbm_deterministic = true
+lgbm_force_col_wise = true

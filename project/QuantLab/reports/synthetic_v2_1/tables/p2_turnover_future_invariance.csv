@@ -1,0 +1,20 @@
+check_id,scenario,metric,value,tolerance,passed,note
+sim0034_target_invariance,sim0034_open_plus3,max_abs_target_weight_diff_2020-02-28,0.0,1e-12,True,all lambda; perturbation is entry 2020-03-02 open +3% of SIM0034
+sim0034_wprev_invariance,sim0034_open_plus3,max_abs_w_prev_diff_2020-02-28,0.0,1e-12,True,
+sim0034_plan_invariance,sim0034_open_plus3,max_abs_requested_qty_diff_2020-02-28,0.0,1e-09,True,order plan at signal close for entry 2020-03-02
+sim0034_canonical_orders,sim0034_open_plus3,max_abs_requested_qty_diff_2020-02-28_lambda4,0.0,1e-09,True,
+sim0034_canonical_orders_lam0,sim0034_open_plus3,max_abs_requested_qty_diff_2020-02-28_lambda0,0.0,1e-09,True,
+sim0034_fills_change,sim0034_open_plus3,n_trades_changed_2020-03-02_lambda0,1.0,,True,"fills may change after the signal; not a target/order invariance requirement; lambda=0 trades SIM0034, lambda=4 target equals its actual w_prev"
+future_target_invariance,future_price_status_rules,max_abs_target_weight_diff_2020-02-28,0.0,1e-12,True,"future bars > 2020-02-28: open/close/adj x1.05, first 5 symbols suspended, future-dated rules block first 3 symbols"
+future_wprev_invariance,future_price_status_rules,max_abs_w_prev_diff_2020-02-28,0.0,1e-12,True,
+future_plan_invariance,future_price_status_rules,max_abs_requested_qty_diff_2020-02-28,0.0,1e-09,True,
+future_canonical_orders,future_price_status_rules,max_abs_requested_qty_diff_2020-02-28_lambda4,0.0,1e-09,True,
+future_fills_change,future_price_status_rules,n_trades_changed_2020-03-02_lambda4,27.0,,True,future prices/status/rules may change fills and rejects
+first_build_wprev_zero,coverage,max_abs_w_prev_2020-01-31,0.0,1e-15,True,
+first_build_dropped_zero,coverage,max_abs_dropped_weight_2020-01-31,0.0,1e-15,True,
+first_build_cash_one,coverage,max_abs_cash_weight_minus_1_2020-01-31,0.0,1e-12,True,
+first_build_targets_e2,coverage,max_abs_target_weight_diff_vs_existing_e2_2020-01-31,0.0,1e-12,True,
+dropped_names_present,coverage,mean_dropped_weight_2020-02-28,0.3004347840451511,,True,mean n_dropped_held=8.000
+weight_identity,coverage,max_abs(w_prev_sum+dropped+cash-1)_2020-02-28,0.0,1e-09,True,
+actual_holdings_differ_from_prior_target,coverage,max_abs(w_prev_minus_prior_target)_2020-02-28,0.005240490256757477,,True,actual qty/lots/cash cause w_prev != prior target
+lot_rounding,coverage,max_abs_qty_mod_100_2020-02-28,0.0,,True,sim42 uses 100-share lots; odd-lot handling is covered in pytest with a controlled market

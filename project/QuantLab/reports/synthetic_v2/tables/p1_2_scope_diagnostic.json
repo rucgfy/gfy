@@ -1,0 +1,74 @@
+{
+  "date_range": [
+    "2019-01-31",
+    "2020-04-30"
+  ],
+  "dgp_universe_size": 64,
+  "diagnostic": "P1.2 C2 interaction vs phase2 nonlinear generator cross-section scope",
+  "metrics": {
+    "max_abs_diff_max": 0.6634110834159237,
+    "max_abs_diff_mean": 0.26239506060144857,
+    "mean_abs_diff_max": 0.08090640394814713,
+    "mean_abs_diff_mean": 0.06530757695120037,
+    "n_dates_top30_overlap_below_30": 15,
+    "opposite_sign_count_max": 6,
+    "opposite_sign_count_mean": 1.375,
+    "pearson_max": 0.9988522578020322,
+    "pearson_mean": 0.9970015691844236,
+    "pearson_min": 0.9942566076839462,
+    "pool60_recompute_vs_c2_max_abs": 0.0,
+    "spearman_max": 0.9971658794109477,
+    "spearman_mean": 0.9944732713298088,
+    "spearman_min": 0.9912197832731318,
+    "top30_overlap_max": 30,
+    "top30_overlap_mean": 29.0,
+    "top30_overlap_min": 28
+  },
+  "n_active_members_max": 60,
+  "n_active_members_min": 60,
+  "n_eligible_max": 60,
+  "n_eligible_min": 60,
+  "n_eligible_not_member_max": 0,
+  "n_members_not_eligible_max": 0,
+  "n_signal_dates": 16,
+  "non_member_symbols_worst_date": [
+    "SIM0005",
+    "SIM0006",
+    "SIM0007",
+    "SIM0008"
+  ],
+  "notes": [
+    "Generator latent drift is scored over all 64 simulated securities; C2/model features use the eligible universe rows (60 active members here).",
+    "Recomputing the same nonlinear formula on the 60-security pool reproduces C2 exactly (pool60_recompute_vs_c2_max_abs ~ 0), so the gap is cross-section scope, not the feature definition.",
+    "The diagnostic is descriptive and does not feed latent drift or future returns into C2."
+  ],
+  "period": {
+    "data_end": "2020-12-31",
+    "dev_end": "2020-06-30",
+    "signal_start": "2019-01-01",
+    "warmup_start": "2018-01-01"
+  },
+  "price_precision": {
+    "bars_close_equals_adj_close": true,
+    "feature_price_source": "bars.adj_close (equals close in this synthetic market)",
+    "generator_price_source": "bars.close (2-decimal rounded by _rebuild_from_prices)",
+    "min_close": 3.34,
+    "n_close_at_or_below_0_05": 0,
+    "replay_close_max_abs_diff_after_rounding": 0.0,
+    "replay_open_max_abs_diff_after_rounding": 0.0
+  },
+  "scenario": "nonlinear",
+  "seed": 501,
+  "strength": 0.02,
+  "worst_date": {
+    "max_abs_diff": 0.6634110834159237,
+    "mean_abs_diff": 0.06659243579582777,
+    "n_active_members": 60,
+    "n_eligible": 60,
+    "opposite_sign_count": 2,
+    "pearson": 0.9942566076839462,
+    "signal_date": "2020-01-31",
+    "spearman": 0.9961100305640458,
+    "top30_overlap": 29
+  }
+}
