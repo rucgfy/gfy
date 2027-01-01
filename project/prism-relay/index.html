@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>折光搭档 · 光路竞技场</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 21 18 3H30L14 21Z' fill='%2351ecd6'/%3E%3Cpath d='M4 29 13 19H23L31 10V20L23 29Z' fill='%23ffb267'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--bg:#0a101b;--panel:#111b2b;--chip:#172339;--line:#263750;--gray:#a5b5ce;--text:#eaf2ff;--blue:#51ecd6;--amber:#ffb267;--star:#c7aeff;--team:var(--blue)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 32% -15%,#17314366,transparent 58%),var(--bg);font-family:"Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;font-size:14px;color:var(--text);font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit;touch-action:manipulation}
+button{cursor:pointer;background:var(--chip);border:1px solid #30435e;border-radius:9px;padding:9px 13px;transition:border-color .12s,background .12s,transform .12s}
+button:enabled:hover{border-color:var(--team);background:#1c3347}
+button:enabled:active{transform:translateY(1px)}
+button:focus-visible,[tabindex]:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+[hidden]{display:none!important}
+main{width:min(1176px,95vw);margin:0 auto;padding:20px 0 18px}
+.flex{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+.muted{color:var(--gray)}
+.small{font-size:12px}
+.mono{font-family:Consolas,"Courier New",monospace;letter-spacing:1.5px;font-size:12px;font-weight:600}
+.a{color:var(--blue)}.b{color:var(--amber)}
+header{margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{width:44px;height:45px}
+h1,h2,h3,p{margin:0}
+h1{font-size:23px;font-weight:750;letter-spacing:2px;line-height:1.28}
+.brand .mono{font-size:10px;color:var(--gray);margin-top:2px;letter-spacing:2.5px}
+.flat{background:#111e2c82;color:#d0deef;border:1px solid var(--line)}
+.score{border:1px solid var(--line);border-radius:15px;padding:13px 20px;margin-bottom:16px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:35px;background:linear-gradient(100deg,#133137,#101a2b 40%,#101a2b 60%,#342626)}
+.score .side{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.score strong{font-size:35px;line-height:1;font-weight:650;font-family:Consolas,monospace}
+.teamname{font-size:16px;font-weight:650;letter-spacing:.6px}
+.teamname span{font-size:12px;color:#b1c2d3;font-weight:400;margin:0 6px;letter-spacing:0}
+#round{text-align:center;font-size:12px;letter-spacing:1px;min-width:118px;color:#c1d0e4}
+.steps{display:flex;justify-content:center;gap:6px;margin-top:7px}
+.steps i{background:#2e405d;width:18px;height:4px;border-radius:3px}
+.steps i.past{background:var(--gray)}
+.steps i.now{background:var(--team)}
+.arena{display:grid;grid-template-columns:minmax(0,1fr) minmax(308px,32%);gap:16px}
+.panel{border:1px solid var(--line);border-radius:17px;background:var(--panel);min-width:0;overflow:hidden;box-shadow:0 10px 35px #03060e18}
+#field{display:flex;flex-direction:column;background:linear-gradient(#121f31,#0c1625)}
+.fieldtop{padding:16px 19px 10px}
+#mapname{font-size:17px;font-weight:650}
+.dot{width:8px;height:8px;display:inline-block;vertical-align:middle;border-radius:50%;background:var(--team);box-shadow:0 0 12px var(--team);margin-right:7px}
+#editStatus{color:var(--team);font-size:13px}
+#gameboard{margin:auto 5px}
+#gameboard svg{display:block;width:100%;height:auto;user-select:none;overflow:visible}
+.tile{cursor:pointer;outline:none}
+.tile .plate{stroke:#293b54;stroke-width:1.2;fill:#132137}
+.tile:nth-child(2n) .plate{fill:#14243a}
+.tile:hover .plate,.tile:focus-visible .plate{stroke:var(--team);stroke-width:2;fill:#21394c}
+.tile:hover .buildhint,.tile:focus-visible .buildhint{opacity:1}
+.buildhint{opacity:0}
+.ray{stroke-dasharray:6 18;animation:flow 1.65s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-72}}
+@media(prefers-reduced-motion:reduce){.ray{animation:none}button{transition:none}}
+.legend{padding:8px 18px 14px;display:flex;align-items:center;justify-content:center;gap:10px 20px;color:#b2c2db;font-size:12px;flex-wrap:wrap}
+.legend b{font-weight:500;font-size:17px;margin-right:5px}
+.tip{border-top:1px solid var(--line);padding:12px 16px;background:#172435a6;line-height:1.7;font-size:13px;color:#c6d7eb;min-height:50px}
+#notice{color:var(--amber);font-weight:500}
+aside{padding:19px;display:flex;flex-direction:column;gap:14px}
+h2{font-size:16px;line-height:1.5}
+h3{font-size:14px;font-weight:600;line-height:1.6}
+aside p{color:#b3c4da;font-size:13px;line-height:1.65}
+.title{color:var(--team);font-size:12px;margin-right:7px;letter-spacing:.5px}
+.line{height:1px;background:var(--line)}
+.actions,.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tool,.def{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:9px 3px;min-height:68px}
+.tool svg{height:25px;width:35px;margin-bottom:2px}
+.tool small,.def small{font-size:11px;color:var(--gray)}
+.tool[aria-pressed=true],.def[aria-pressed=true],.review[aria-pressed=true]{background:color-mix(in srgb,var(--team) 10%,#122136);border-color:var(--team);color:var(--team)}
+.tool[aria-pressed=true] small,.def[aria-pressed=true] small{color:inherit}
+.def{min-height:51px;gap:2px;padding:6px 0}
+.def strong{font-size:16px;font-family:Consolas,monospace}
+.def[aria-pressed=true] strong:before{content:"✓ ";font-size:12px}
+.pips{display:flex;align-items:center;gap:4px}
+.pips i{width:13px;height:10px;background:#2c4059;transform:skew(-15deg);border-radius:2px}
+.pips i.on{background:var(--team)}
+.pips i.shield{background:#d8beff}
+#powername{font-size:12px;color:#c8d9ee}
+.tiny{font-size:12px;padding:5px 8px;color:#c1d3ea;background:#142137;border-color:var(--line)}
+.tiny:disabled{opacity:.45}
+#history{color:#c0cee2;font-size:12px;line-height:1.45}
+.cta{padding:12px 14px;font-weight:700;background:var(--team);color:#061c23;border-color:transparent;letter-spacing:.4px;min-height:46px;width:100%;font-size:15px}
+.cta:enabled:hover{background:color-mix(in srgb,var(--team) 82%,white);border-color:transparent}
+#planFoot{margin-top:auto;display:grid;gap:8px}
+#live{font-size:14px;line-height:1.5}
+#live strong{color:var(--team)}
+#explain{color:#b6c9df;font-size:12px;line-height:1.5}
+#settingsLabel{max-width:100%}
+#reviewHeading{font-size:21px}
+.rstats{border-radius:12px;background:#0d1829;padding:14px;display:grid;gap:10px}
+.rstats .plus{font-size:25px;font-weight:700}
+#result{gap:13px}
+#result .nav{display:flex;gap:8px;flex-wrap:wrap}
+#result .nav button{flex:1;padding:8px 5px}
+#resultActions{margin-top:auto;display:grid;gap:9px}
+footer{margin-top:13px;display:flex;justify-content:space-between;align-items:center;color:#a6b7ce;gap:10px;flex-wrap:wrap;font-size:12px}
+footer button{background:transparent;font-size:12px;padding:6px 10px;color:#bac9de}
+dialog{width:min(470px,94vw);border:1px solid #425774;background:#121f31;border-radius:19px;color:#e3edff;padding:24px;box-shadow:0 20px 100px #020712b3;line-height:1.7}
+dialog::backdrop{background:#040917da;backdrop-filter:blur(12px)}
+dialog h2{font-size:20px;margin-bottom:10px}
+dialog p,dialog li{margin:6px 0;color:#cbdaed;font-size:14px}
+dialog ol{padding-inline-start:22px;margin:12px 0 18px}
+dialog strong{color:#f2f7ff}
+dialog .flex{margin-top:16px}
+dialog .flex button{flex:1}
+dialog select{display:block;width:100%;border:1px solid #3d536c;outline-offset:2px;padding:10px;background:#0c172a;border-radius:9px;margin:6px 0}
+dialog label{display:block;margin:14px 0 3px}
+#handoff{background:#121f31;text-align:center}
+#handoff::backdrop{background:#09121f;backdrop-filter:none}
+#handoff .cta{margin-top:20px}
+#log{width:min(660px,95vw)}
+.tableWrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin:12px 0;text-align:left}
+th,td{padding:9px 7px;border-bottom:1px solid #2b3b54;font-size:13px;white-space:nowrap}
+th{font-weight:550;color:#acbdd6}
+@media(min-width:761px) and (max-height:810px){main{padding:10px 0}header{margin-bottom:10px}.score{padding:10px 20px;margin-bottom:10px}.fieldtop{padding:11px 18px 5px}.legend{padding:4px 18px 8px}.tip{padding:10px 16px;min-height:45px}footer{margin-top:8px}aside{gap:11px}}
+@media(max-width:920px){.arena{grid-template-columns:minmax(0,1fr) 295px;gap:10px}aside{padding:14px;gap:11px}.score{gap:20px}.legend{gap:8px 13px}.tool{font-size:13px}main{width:96vw}.title{margin-right:4px}}
+@media(max-width:760px){
+ main{padding:12px 0;width:min(97%,625px)}
+ .arena{grid-template-columns:1fr;gap:10px}
+ .score{margin-bottom:10px;padding:11px 14px;gap:15px}
+ .score strong{font-size:27px}
+ .teamname{font-size:14px}
+ .teamname span{display:none}
+ .score .side{gap:5px}
+ #round{min-width:80px;font-size:11px}
+ .steps i{width:11px;height:3px}
+ header{margin-inline:4px;margin-bottom:12px}
+ h1{font-size:20px}
+ .brand .mono{font-size:9px;letter-spacing:1.5px}
+ .brand{gap:6px}
+ .brand svg{width:33px;height:37px}
+ header button{padding:8px 11px;font-size:13px}
+ .fieldtop{padding:10px 12px 4px}
+ #gameboard{margin:0}
+ #mapname{font-size:15px}
+ .legend{font-size:11px;padding:4px 8px 9px;gap:4px 11px}
+ .legend b{font-size:14px}
+ .tip{padding:9px 12px;font-size:12px;min-height:0}
+ aside{padding:13px;gap:9px}
+ .tool{min-height:52px;display:grid;grid-template-columns:auto auto;padding:8px 3px;gap:1px 5px}
+ .tool svg{grid-row:span 2;width:25px}
+ .tool small{line-height:1.2}
+ .def{min-height:44px}
+ h2{font-size:15px}
+ #history{font-size:12px}
+ .cta{min-height:44px}
+ footer{padding-inline:4px}
+}
+@media(max-width:390px){.brand svg{display:none}.flex{gap:6px}.score{padding:9px;gap:10px}.score strong{font-size:23px}.flat{padding:7px 9px}.tool svg{width:19px}.tool{font-size:12px}.tiny{font-size:11px}.title{font-size:11px}.legend{gap:3px 8px}#editStatus{font-size:11px}}
+
+#energyDetail{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;margin:0 0 -6px;font-size:13px}
+#energyDetail b{font-weight:650}
+#energyDetail b:first-child{color:var(--team)}
+#energyDetail b:last-child{color:#d6c1fc}
+#guardHint[data-state=full]{color:var(--amber)}
+#guardHint[data-state=active]{color:var(--team)}
+#compareHint{color:#c2d8f1;border-color:#40597a}
+@media(max-width:920px){#energyDetail{font-size:12px;margin:0 0 -4px}}
+
+#mapBtn{color:#71f0df;border-color:#36766f}
+#sound[aria-pressed=true]{color:#ffdaa2}
+#editor{width:min(630px,96vw);padding:22px}
+#editor h2{margin:0}#editor .between:first-child{margin-top:0}#editor .between:first-child button{flex:0 0 auto}
+#editor .palette{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+#editor .palette button:last-child{color:#ffbe8f}#editor .explain{font-size:13px;margin:7px 0 11px;color:#b0c3d7}
+#editor .palette button{min-width:0;padding:7px 4px}
+#editor .palette [aria-pressed=true],#alternative [aria-pressed=true]{border-color:var(--blue);color:var(--blue);background:#143237}
+#editor .palette{gap:7px}
+#blueprint{display:grid;grid-template-columns:.75fr repeat(7,minmax(0,1fr)) .75fr;gap:5px;align-items:center;max-width:500px;margin:13px auto}
+#blueprint .exit,#blueprint button{font:600 17px/1.1 Consolas,monospace;padding:0;display:grid;place-items:center;height:clamp(29px,5.8vh,52px);border-radius:7px}
+#blueprint .exit{color:#8fcfc8}
+#blueprint .entry{border:1px solid transparent;background:transparent;color:#8798ad}
+#blueprint .entry[aria-pressed=true]{border-color:var(--blue);background:#113739;color:var(--blue)}
+#blueprint .crystal{color:#d9beff;background:#302650;border-color:#675b95}
+#blueprint .wall{color:#a8bcd2;background:repeating-linear-gradient(135deg,#283b55,#283b55 5px,#384b63 5px,#384b63 8px)}
+#blueprint .empty{color:#607897}
+#blueprint button:hover{border-color:var(--blue)}
+#validation{font-size:13px;background:#0d1929;padding:10px 12px;border-radius:8px;line-height:1.7;color:#c0d4e9}
+#validation b{display:block;color:var(--blue)}
+#validation[data-error=true] b{color:var(--amber)}
+#codeBox{display:flex;gap:7px;align-items:center}
+#codeBox input{flex:1;min-width:0;color:#eaf1ff;background:#091826;border:1px solid #3b5069;border-radius:8px;padding:10px;font:14px Consolas,monospace}
+#codeBox button{font-size:13px;padding:9px}
+#editInfo{font-size:12px;color:#adc5dd;line-height:1.5}
+#editor label{margin:0;font-size:13px}
+#editor select{margin:0;font-size:13px;padding:7px}
+#editPlay{width:auto;min-width:135px}
+#alternative{background:#0d1829;padding:10px 13px;border-radius:12px;display:grid;gap:8px}
+#altPorts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+#altPorts button{padding:7px 3px;font-weight:650}
+#whatIf{color:#c7d6e8;font-size:13px}
+.altLabel{color:#aebed1;font-size:12px}
+#result{gap:11px}
+#blueprint+.flex{margin-top:10px}
+#logRows button{padding:4px 8px;font-size:12px}
+#roundMark{font-size:13px;color:var(--amber)}
+#live{line-height:1.4}
+#result:not([hidden]) .rstats{animation:rise .23s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+dialog{max-height:94dvh;overflow:auto;overscroll-behavior:contain}
+@media(max-width:650px){
+ header .flex{gap:5px}header .flat{font-size:12px;padding:7px 8px}header .brand{gap:5px}
+ #editor{padding:14px}#editor .flex{gap:7px}
+ #blueprint{gap:4px}#blueprint button,#blueprint .exit{font-size:15px;height:clamp(28px,9vw,48px)}
+ #codeBox button{padding:8px 6px}#codeBox input{font-size:12px}
+ #editPlay{min-width:104px;font-size:13px;padding:9px;min-height:40px}
+ #editor .palette button{font-size:12px;padding:9px 0}
+ #editor .palette{gap:4px}
+ #editor #validation{font-size:12px}
+ #editor #duelMode,#editor #duelRule{flex:1}
+ #editor #editPlay{flex-basis:100%}
+ #editor .line{margin:5px 0}
+ header .brand .mono{display:none}
+ header h1{font-size:18px;letter-spacing:0}
+ header .brand svg{width:25px}
+ footer .flex{gap:6px;flex-wrap:wrap}
+ footer button{padding:6px 7px}
+}
+@media(max-width:399px){
+ header .brand svg{display:none}header .flat{font-size:12px;padding:7px 6px}
+ header .flex{gap:4px}
+ #editor .palette{flex-wrap:wrap}
+}
+@media(max-width:348px){header .flat{padding:7px 4px;font-size:11px}header h1{font-size:16px}}
+@media(prefers-reduced-motion:reduce){#result:not([hidden]) .rstats{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<header class="flex between">
+ <div class="brand">
+ <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M2 28 22 6H43L23 28Z" fill="#50ecd6"/><path d="M5 40 17 27H31L43 14V27L31 40Z" fill="#ffb267"/><path d="m16 27 6-6h14l-6 6z" fill="#e2f4ff"/></svg>
+ <div><h1>折光搭档</h1><div class="mono">PRISM RELAY</div></div>
+ </div>
+ <div class="flex"><button id="sound" class="flat" aria-pressed="false">音效关</button><button id="mapBtn" class="flat">造地图</button><button class="flat" id="helpButton">怎么玩</button><button id="newButton" class="flat">新对局</button></div>
+</header>
+<div class="score" aria-live="polite">
+ <div class="side a"><div class="teamname">青队<span id="blueOwner">我方</span></div><strong id="blueScore">00</strong></div>
+ <div id="round"></div>
+ <div class="side b"><strong id="redScore">00</strong><div class="teamname"><span id="redOwner">电脑</span>橙队</div></div>
+</div>
+<div class="arena">
+ <section class="panel" id="field" aria-label="光路板">
+  <div class="fieldtop flex between wrap"><h2 id="mapname"></h2><div id="editStatus"></div></div>
+  <div id="gameboard"></div>
+  <div class="legend"><span><b style="color:var(--team)">➜</b>光源</span><span><b style="color:var(--star)">◆</b>晶体 +1</span><span><b style="color:#89a2c6">▧</b>阻挡</span><span><b style="color:var(--team)">A B C</b>得分口</span></div>
+  <div class="tip"><span id="notice" role="status"></span><span id="tipText"></span></div>
+ </section>
+ <aside class="panel" id="plan">
+  <div class="flex between wrap">
+   <h2><span class="title">01</span>搭建光路</h2>
+   <div class="flex"><span id="powername"></span><span class="pips" id="energy"></span></div>
+  </div>
+  <div class="actions" id="tools">
+   <button class="tool" data-mode="1" aria-pressed="true"><svg viewBox="0 0 40 32" aria-hidden="true"><path d="M0 16H20V1" stroke="#55e4d4" stroke-width="2" fill="none"/><path d="m8 28 24-24" stroke="#edf7ff" stroke-width="5" stroke-linecap="round"/></svg><span>反射镜</span><small>1 格电</small></button>
+   <button class="tool" data-mode="3" aria-pressed="false"><svg viewBox="0 0 40 32" aria-hidden="true"><path d="M1 16H39M20 16V1" stroke="#59ebdf" stroke-width="2"/><path d="m8 28 24-24" stroke="#c0a1fc" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 5"/><circle cx="20" cy="16" r="5" fill="#cdb1ff" stroke="#8e74fe" stroke-width="2"/></svg><span>分光镜</span><small>2 格电</small></button>
+   <button class="tool" data-mode="0" aria-pressed="false"><svg viewBox="0 0 40 32" aria-hidden="true"><path d="m6 19 15-15 12 12-12 12H15zM13 12l12 12M19 28h17" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg><span>拆除</span><small>退回电量</small></button>
+  </div>
+  <div class="flex between wrap"><span class="muted small">点格放置，再点旋转</span><div class="flex"><button id="undo" class="tiny">撤销</button><button id="clear" class="tiny">清空</button><button id="sample" class="tiny">示例</button></div></div>
+  <div class="line"></div>
+  <h2><span class="title">02</span>预判对手的路线</h2>
+  <div id="energyDetail" aria-live="polite"><b id="buildCost"></b><b id="guardCost"></b></div>
+  <p id="guardHint" role="status">留 1 格电封一个口，只拦截对方的光。</p>
+  <div class="lanes" id="guards">
+   <button class="def" data-guard="0"><strong>A</strong><small>封上路</small></button>
+   <button class="def" data-guard="1"><strong>B</strong><small>封中路</small></button>
+   <button class="def" data-guard="2"><strong>C</strong><small>封下路</small></button>
+  </div>
+  <div id="history"></div>
+  <div id="planFoot">
+   <div id="live" aria-live="polite"></div>
+   <div id="explain"></div>
+   <button class="cta" id="commit">锁定战术</button>
+  </div>
+ </aside>
+ <aside class="panel" id="result" hidden>
+  <div class="flex between wrap"><h2 id="reviewHeading"></h2><span id="roundLabel" class="muted small"></span></div>
+  <div id="resultStats" class="rstats"></div>
+  <div class="nav"><button id="review0" class="review">看青队光路</button><button id="review1" class="review">看橙队光路</button></div>
+  <p id="reflection"></p>
+  <div id="alternative"><div class="altLabel">换防推演　仅比较本轮，不改积分</div><div id="altPorts"></div><div id="whatIf" aria-live="polite"></div></div>
+  <div id="resultActions"><button class="flat" id="record">完整复盘</button><button class="cta" id="next">下一回合</button></div>
+ </aside>
+</div>
+<footer><span id="settingsLabel"></span><div class="flex"><button id="compareHint">查看原版提示</button><button id="historyButton">对局记录</button><button id="experiment">规则实验</button></div></footer>
+</main>
+<dialog id="help">
+ <h2>一人搭光路，一人猜对手</h2>
+ <p>单人可以兼任两职。两队在各自相同的地图上秘密布阵，标准对局 5 回合，自制图挑战 1 回合。累计分高者获胜，同分为平局。</p>
+ <ol>
+ <li><strong>把光送到 A、B 或 C。</strong> 反射镜让光拐 90°。点空格放镜，再点转向，右键或选拆除可回收。晶体和墙上不能放镜。</li>
+ <li><strong>选择集火或分光。</strong> 单束底分 3，分光镜让光直行并拐弯，各束底分 <span id="splitHelp"></span>。每颗不同的晶体给经过的光束加 1，分叉前的加成共享。每队最多一面分光镜。</li>
+ <li><strong>共用 4 格电。</strong> 反射镜用 1 格，分光镜用 2 格。剩电足够时选一路封锁，消耗 1 格。用满 4 格搭光路就无法设防。每回合电量重置。</li>
+ <li><strong>同时结算。</strong> 被对方封住的端口本轮得 0 分。双方可同时从同一端口得分。撞墙、出界或循环的光束无效，重复进入分光镜的光束停止，同一口只计较高的一束。</li>
+ </ol>
+ <p class="small">点击“造地图”可自制单局挑战，用地图码分享。复盘区可以试算换防后的比分，前提是本轮有留电防守。</p>
+ <p class="small">双人合作可分工对电脑。选「同机对战」可由 2–4 人分两队轮流操作，锁定后交接设备。</p>
+ <div class="flex"><button class="cta" data-close="help">开始搭建</button></div>
+</dialog>
+<dialog id="settings">
+ <h2>标准对局</h2>
+ <label>对局模式<select id="playmode"><option value="cpu">青队对电脑 · 单人或双人合作</option><option value="local">同机对战 · 两队轮流秘密布阵</option></select></label>
+ <label>分光后每束的底分<select id="variant"><option value="1">标准规则 · 每束 1 分</option><option value="2">实验规则 · 每束 2 分</option></select></label>
+ <p>两种规则使用相同的 5 张地图。把每束底分提高 1 分，单束高分路线还值得选吗？</p>
+ <p id="warn" class="small"></p>
+ <div class="flex"><button data-close="settings">返回</button><button class="cta" id="start">开始新局</button></div>
+</dialog>
+<dialog id="handoff" aria-label="交接设备"><h2 class="b">轮到橙队</h2><p>青队已锁定。请把设备交给橙队，青队暂时回避。</p><button class="cta" id="ready">橙队准备好了</button></dialog>
+<dialog id="log">
+ <div class="flex between"><h2>对局记录</h2><button data-close="log" class="flat">返回</button></div>
+ <div id="statistics"></div>
+ <div class="tableWrap"><table><thead><tr><th>回合</th><th>青队攻</th><th>青队封</th><th>橙队攻</th><th>橙队封</th><th>得分</th></tr></thead><tbody id="logRows"></tbody></table></div>
+ <p class="small">进攻栏显示封锁前各路的分数。已结算的回合都可导出 CSV，含地图码和得分。</p>
+ <div class="flex"><button id="export">导出本局 CSV</button></div>
+</dialog>
+<dialog id="editor" aria-labelledby="editTitle">
+ <div class="flex between"><h2 id="editTitle">造一张光路图</h2><button class="tiny" data-close="editor">返回对局</button></div>
+ <p class="explain">点左侧箭头换光源，选工具后点格子，重按可擦除。至少保留两个能用 3 格电接通的出口。</p>
+ <div class="flex palette" id="paint">
+  <button data-ink="*" aria-pressed="true">◆ 晶体</button>
+  <button data-ink="#" aria-pressed="false">▧ 墙体</button>
+  <button data-ink="." aria-pressed="false">擦除</button>
+  <button id="restorePlan">还原</button>
+  <button id="blankPlan">清空</button>
+ </div>
+ <div id="blueprint" role="group" aria-label="自制地图"></div>
+ <div id="validation" role="status"></div>
+ <p class="explain">地图码只记录光源、晶体和墙体。复制给朋友后，粘贴并点“载入”即可复现。</p>
+ <div id="codeBox"><input id="mapCode" aria-label="地图码" maxlength="64" autocomplete="off" spellcheck="false"><button id="readCode">载入</button><button id="copyCode">复制</button></div>
+ <p id="editInfo" role="status"></p>
+ <div class="flex between wrap">
+  <select id="duelMode" aria-label="自制图对战方式" style="width:auto"><option value="cpu">对阵电脑</option><option value="local">同机对战</option></select>
+  <select id="duelRule" aria-label="自制图分光底分" style="width:auto"><option value="1">每束 1 分</option><option value="2">每束 2 分</option></select>
+  <button id="editPlay" class="cta">开始单局挑战</button>
+ </div>
+</dialog>
+<script id="rules">
+// 光路规则。坐标从左上起，格号为 y * 7 + x，端口从上到下为 A、B、C。
+const planConfig=/*CONFIG_START*/{"maps":[{"name":"晨光码头","row":2,"stars":[15,4,32],"walls":[10,24,12,26]},{"name":"双层航道","row":1,"stars":[26,32,9,11],"walls":[22,5,31,21,18]},{"name":"棱镜工厂","row":2,"stars":[15,28,23,18],"walls":[31,12,13,24,7]},{"name":"逆向潮汐","row":3,"stars":[24,23,8,12],"walls":[29,27,16,7,9]},{"name":"终点回声","row":2,"stars":[32,17,4,15],"walls":[0,5,8,7,24]}],"splitBase":1,"hint":{"free":"选一个口防守，消耗 1 格电。","active":"已封 {port} 口，可直接换防。","full":"本轮未设防。拆镜腾出电量后，请重新选口。"}}/*CONFIG_END*/;
+let showBreakdown=true;
+const Optics=(()=>{
+const W=7,H=5,ENERGY=4,DX=[1,0,-1,0],DY=[0,1,0,-1];
+const maps=planConfig.maps;
+// 镜面 1 和 2 分别是 / 和 \，3 和 4 是两种朝向的分光镜。
+const cost=tiles=>Object.values(tiles).reduce((n,t)=>n+(t>2?2:t?1:0),0);
+const turn=(d,t)=>d^(t%2?3:1);
+const splitUsed=tiles=>Object.values(tiles).some(t=>t>2);
+function trace(map,tiles,bonus=1,search=false){
+ let forks=0,first=-1,points=[0,0,0],paths=[],crystals=new Set(),lost=0;
+ const queue=[{x:-1,y:map.row,d:0,stars:new Set(),seen:new Set()}];
+ while(queue.length){
+  let {x,y,d,stars,seen}=queue.shift();
+  let line=[[x,y]],brick=false,port=-1;
+  for(;;){
+   x+=DX[d];y+=DY[d];line.push([x,y]);
+   if(x<0||y<0||x>=W||y>=H){
+    if(x===W&&y%2===0) port=y/2;
+    break;
+   }
+   const i=y*W+x,key=i*4+d;
+   if(map.walls.includes(i)||seen.has(key)){brick=true;break}
+   seen.add(key);
+   if(map.stars.includes(i)){stars.add(i);crystals.add(i);continue}
+   const t=tiles[i];
+   if(search&&t===undefined&&first<0)first=i;
+   if(!t)continue;
+   if(t>2){
+    if(forks){brick=true;break}
+    forks=1;
+    queue.push({x,y,d,stars:new Set(stars),seen:new Set(seen)});
+   }
+   d=turn(d,t);
+  }
+  if(port>=0)points[port]=Math.max(points[port],(forks?bonus:3)+stars.size);
+  else lost++;
+  paths.push({line,brick,port});
+ }
+ return {points,paths,crystals:[...crystals],lost,split:!!forks,first};
+}
+// 只扩展光束能到达的首个未决定空格。已确认直行的空格同样固定，避免回头穿越时改变历史。
+function options(map,bonus){
+ const tiles={},best=new Map();
+ function walk(spent,hasSplit){
+  let t=trace(map,tiles,bonus,true);
+  let i=t.first;
+  if(spent===ENERGY||i<0){
+   if(!t.points.some(Boolean))return;
+   const k=t.points.join(',')+'|'+Number(t.split);
+   if(!best.has(k)||spent<best.get(k).spent){
+    const used=Object.fromEntries(Object.entries(tiles).filter(([,m])=>m));
+    best.set(k,{tiles:used,spent,points:t.points,split:t.split});
+   }
+   return;
+  }
+  tiles[i]=0;walk(spent,hasSplit);
+  for(let j=1;j<=2;j++){
+   tiles[i]=j;walk(spent+1,hasSplit);
+   if(!hasSplit&&spent<=2){tiles[i]=j+2;walk(spent+2,true)}
+  }
+  delete tiles[i];
+ }
+ walk(0,false);
+ return [...best.values()];
+}
+const score=(values,guard)=>values.reduce((s,v,i)=>s+(i===guard?0:v),0);
+function settle(a,b){
+ return [score(a.points,b.guard),score(b.points,a.guard)];
+}
+return {maps,trace,cost,options,score,settle,splitUsed,ENERGY};
+})();
+// 地图码只表达关卡。固定长度与符号表，避免解释任意输入。
+const Blueprints=(()=>{
+ const tiles=m=>Array.from({length:35},(_,i)=>m.stars.includes(i)?'*':m.walls.includes(i)?'#':'.');
+ const pack=m=>'PR1-'+(m.row+1)+'-'+tiles(m).join('');
+ function unpack(value){
+  const s=String(value).trim().toUpperCase();
+  if(!/^PR1-[1-5]-[.*#]{35}$/.test(s))return null;
+  const m={name:'自制试验场',row:Number(s[4])-1,stars:[],walls:[]};
+  [...s.slice(6)].forEach((v,i)=>{if(v==='*')m.stars.push(i);if(v==='#')m.walls.push(i)});
+  return m;
+ }
+ function inspect(m,base=1){
+  const pool=Optics.options(m,base);
+  const singles=pool.filter(a=>!a.split&&a.spent<=3);
+  const peak=[0,1,2].map(i=>Math.max(0,...singles.map(a=>a.points[i])));
+  const dual=pool.some(a=>a.split&&a.points.filter(Boolean).length===2);
+  return {peak,dual,ok:peak.filter(Boolean).length>=2};
+ }
+ return {tiles,pack,unpack,inspect};
+})();
+
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),letters='ABC',teamNames=['青队','橙队'],colors=['#51ecd6','#ffb267'];
+const num=n=>String(n).padStart(2,'0');
+const list=(points)=>points.map((v,i)=>v?letters[i]+' '+v:'').filter(Boolean).join(' + ')||'未接通';
+const add=v=>v.reduce((a,b)=>a+b,0);
+const lane=g=>g<0?'无':letters[g];
+const labMap=null;
+if(labMap) Optics.maps[0]=labMap;
+let custom=null,levels=Optics.maps,Max=levels.length;
+let mode='cpu',base=planConfig.splitBase,round=0,turn=0,stage='edit',board={},tool=1,guard=-1,undo=[],bank=[],bot=null,pending=null,records=[],scores=[0,0],reviewer=0,example=0,noticeTimer;
+const map=()=>levels[round];
+function notify(msg){
+ clearTimeout(noticeTimer);$('notice').textContent=msg?'◆ '+msg+'　':'';
+ if(msg)noticeTimer=setTimeout(()=>$('notice').textContent='',3700);
+}
+function settings(){
+ $('playmode').value=mode;$('variant').value=String(base);
+ $('warn').textContent=records.length?'新局会重置本局记录，想保留可先返回导出。':'开始新局后，当前光路也会重置。';
+ $('settings').showModal();
+}
+function newGame(){
+ levels=custom?[custom]:Optics.maps;Max=levels.length;
+ records=[];scores=[0,0];round=0;
+ $('blueOwner').textContent=mode==='cpu'?'我方':'先手';
+ $('redOwner').textContent=mode==='cpu'?'电脑':'后手';
+ $('splitHelp').textContent=base;
+ $('settingsLabel').textContent=(mode==='cpu'?'对阵电脑':'同机对战')+'　/　单束 3 分　·　分光每束 '+base+' 分　·　'+(custom?'自制挑战 1 回合':'5 回合总分高者胜');
+ startRound();
+}
+function startRound(){
+ bank=Optics.options(map(),base);
+ // 电脑只依据地图和已结算的历史，先于玩家本回合的所有操作选定进攻和封锁。
+ bot=mode==='cpu'?pickBot(bank,records):null;pending=null;
+ beginPlan(0);
+}
+function beginPlan(side){
+ stage='edit';turn=side;reviewer=side;guard=-1;tool=1;undo=[];example=0;
+ board=round===0&&!labMap&&!custom?{2:1,16:1}:{};
+ notify('');render();
+}
+function pickBot(actions,history){
+ const prior=[1,1,1],def=[1,1,1];
+ for(const row of history){
+   const other=row.sides[0];if(other.guard>=0)def[other.guard]+=1;
+   other.points.forEach((v,i)=>prior[i]+=v/3);
+ }
+ const candidates=actions.filter(a=>!actions.some(b=>
+    (b.spent<4||a.spent===4)&&b.points.every((v,i)=>v>=a.points[i])&&
+    (b.points.some((v,i)=>v>a.points[i])||(b.spent<4&&a.spent===4))));
+ const pick=(items,weight)=>{
+   const weights=items.map(weight),n=add(weights);let key=Math.random()*n;
+   for(let i=0;i<items.length;i++){key-=weights[i];if(key<=0)return items[i]}
+   return items[items.length-1];
+ };
+ const choice=pick(candidates,a=>{
+   const value=add(a.points.map((v,i)=>v*(1-def[i]/add(def))))-(a.spent===4?1.2:0);
+   return Math.exp(value*1.1);
+ });
+ const g=choice.spent===4?-1:pick([0,1,2],i=>prior[i]+add(candidates.map(c=>c.points[i]))/candidates.length);
+ return {...choice,guard:g};
+}
+// 音效只使用短促的滤波噪声。默认静音，首次点击后才创建音频上下文。
+const sfx=(()=>{
+ let ctx,enabled=false;
+ const key='sound';
+ function hit(cue='press'){
+  if(!enabled||!ctx||ctx.state!=='running')return;
+  const [length,hz,volume]=({press:[.045,1600,.13],seal:[.14,480,.26],score:[.23,2600,.17],warn:[.15,250,.34]})[cue];
+  const buffer=ctx.createBuffer(1,Math.floor(ctx.sampleRate*length),ctx.sampleRate);
+  const amp=buffer.getChannelData(0);
+  for(let i=0;i<amp.length;i++)amp[i]=(Math.random()*2-1)*Math.pow(1-i/amp.length,2);
+  const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+  src.buffer=buffer;filter.type='bandpass';filter.frequency.value=hz;filter.Q.value=1;
+  gain.gain.value=volume;src.connect(filter).connect(gain).connect(ctx.destination);src.start();
+ }
+ $(key).onclick=async()=>{
+  try{
+   if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
+   if(!enabled)await ctx.resume();
+   enabled=!enabled;$(key).setAttribute('aria-pressed',String(enabled));
+   $(key).textContent=enabled?'音效开':'音效关';hit('seal');
+  }catch(e){enabled=false;$(key).textContent='音效不可用';$(key).disabled=true}
+ };
+ return hit;
+})();
+let sketch=null,ink='*',codeDirty=false;
+function startEditor(){
+ sketch=Blueprints.unpack(Blueprints.pack(map()));
+ $('duelMode').value=mode;$('duelRule').value=String(base);
+ drawEditor();$('editor').showModal();
+}
+function drawEditor(){
+ const bits=Blueprints.tiles(sketch),grid=$('blueprint');
+ const html=[];
+ for(let y=0;y<5;y++){
+  const active=y===sketch.row;
+  html.push('<button class="entry" data-source="'+y+'" aria-label="光源第'+(y+1)+'行" aria-pressed="'+active+'">'+(active?'➜':'›')+'</button>');
+  for(let x=0;x<7;x++){
+   const i=y*7+x;
+   const [cl,mark,name]=({'*':['crystal','◆','晶体'],'#':['wall','▧','墙'],'.':['empty','+','空格']})[bits[i]];
+   html.push('<button data-edit="'+i+'" class="'+cl+'" aria-label="编辑第'+(y+1)+'行第'+(x+1)+'列 '+name+'">'+mark+'</button>');
+  }
+  html.push('<span class="exit">'+(y%2?'':letters[y/2])+'</span>');
+ }
+ grid.innerHTML=html.join('');
+ $('mapCode').value=Blueprints.pack(sketch);codeDirty=false;
+ const {peak,dual,ok}=Blueprints.inspect(sketch,Number($('duelRule').value));
+ const missing=peak.flatMap((x,i)=>x?[]:[letters[i]]);
+ const status=ok?(missing.length?'可挑战　'+missing.join('、')+' 口暂无单束路线':'三路均可达'):'至少需要两个可达出口，请移动墙或晶体';
+ const scores=peak.map((v,i)=>letters[i]+' '+(v?v+' 分':'不通')).join('　');
+ $('validation').innerHTML='<b>'+status+'</b>单束最高分（留电）　'+scores+'<br>'+(dual?'可同时进攻两路。':'暂时没有能同时进攻两路的走法。');
+ $('validation').dataset.error=String(!ok);
+ $('editPlay').disabled=!ok;
+ $('editInfo').textContent='开始挑战会重置当前对局。想保留这张图，请先复制地图码。';
+}
+$('mapBtn').onclick=startEditor;
+$('paint').onclick=e=>{
+ const el=e.target.closest('[data-ink]');if(!el)return;
+ ink=el.dataset.ink;
+ $('paint').querySelectorAll('[data-ink]').forEach(x=>x.setAttribute('aria-pressed',x===el));
+};
+$('blueprint').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const {source,edit}=b.dataset;
+ if(source!=null)sketch.row=Number(source);
+ else{
+  const vals=Blueprints.tiles(sketch),i=Number(edit);
+  vals[i]=vals[i]===ink?'.':ink;
+  sketch=Blueprints.unpack('PR1-'+(sketch.row+1)+'-'+vals.join(''));
+ }
+ drawEditor();sfx();
+ if(e.detail===0)$('blueprint').querySelector(source!=null?'[data-source="'+source+'"]':'[data-edit="'+edit+'"]').focus({preventScroll:true});
+};
+$('restorePlan').onclick=()=>{sketch=Blueprints.unpack(Blueprints.pack(map()));drawEditor()};
+$('blankPlan').onclick=()=>{sketch={name:'自制试验场',row:2,stars:[],walls:[]};drawEditor()};
+$('duelRule').onchange=()=>{if(!codeDirty)drawEditor()};
+$('mapCode').oninput=()=>{
+ codeDirty=true;$('editPlay').disabled=true;
+ $('editInfo').textContent='地图码尚未载入。点“载入”检查并更新画布。';
+};
+$('readCode').onclick=()=>{
+ const draft=Blueprints.unpack($('mapCode').value);
+ if(!draft){$('editInfo').textContent='无效地图码。应含 PR1、光源行号与 35 个格子，请检查是否复制完整。';return}
+ sketch=draft;drawEditor();$('editInfo').textContent='已载入地图。开始挑战会重置当前对局。';
+};
+$('copyCode').onclick=async()=>{
+ const code=Blueprints.pack(sketch);
+ if(codeDirty){$('editInfo').textContent='请先载入地图码，或点“还原”恢复画布。';return}
+ try{
+  await navigator.clipboard.writeText(code);
+  $('editInfo').textContent='已复制地图码。请和朋友约定相同的分光底分。';
+ }catch(e){
+  $('mapCode').focus();$('mapCode').select();$('editInfo').textContent='地图码已选中，可手动复制。';
+ }
+};
+$('editPlay').onclick=()=>{
+ if(codeDirty||!Blueprints.inspect(sketch,Number($('duelRule').value)).ok)return;
+ mode=$('duelMode').value;base=Number($('duelRule').value);
+ custom=Blueprints.unpack(Blueprints.pack(sketch));$('editor').close();newGame();window.scrollTo(0,0);
+};
+function renderHeader(){
+ const s=stage==='edit'?turn:reviewer;
+ document.documentElement.style.setProperty('--team',colors[s]);
+ $('blueScore').textContent=num(scores[0]);$('redScore').textContent=num(scores[1]);
+ $('round').innerHTML='第 '+(round+1)+' / '+Max+' 回合<div class="steps">'+levels.map((_,i)=>'<i class="'+(i<round?'past':i===round?'now':'')+'"></i>').join('')+'</div>';
+ $('mapname').textContent=num(round+1)+'　'+map().name;
+ $('editStatus').innerHTML='<span class="dot"></span>'+teamNames[s]+(stage==='edit'?'布阵':'光路复盘');
+}
+function renderBoard(tiles,info,mark=-1){
+ const m=map(),editing=stage==='edit',side=editing?turn:reviewer,col=colors[side];
+ const X=x=>x<0?77:x>6?726:137+88*x,Y=y=>y<0?6:y>4?464:59+88*y;
+ let svg='<svg viewBox="0 0 824 470" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="七列五行的光路板。光源在左侧第'+(m.row+1)+'行，从左到右射出。">';
+ svg+='<defs><filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="6"/></filter>'+
+ '<linearGradient id="block" x2="0" y2="1"><stop stop-color="#4a5a72"/><stop offset="1" stop-color="#25334b"/></linearGradient>'+
+ '<linearGradient id="glass" gradientUnits="userSpaceOnUse" x1="-33" y1="0" x2="33" y2="0"><stop stop-color="#7f97bc"/><stop offset=".45" stop-color="#ffffff"/><stop offset="1" stop-color="#a3bddf"/></linearGradient>'+
+ '<pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="10" fill="#8fa2c1" opacity=".22"/></pattern></defs>';
+ let items='';
+ for(let i=0;i<35;i++){
+   const x=i%7,y=Math.floor(i/7),px=X(x),py=Y(y),t=tiles[i],stone=m.walls.includes(i),gem=m.stars.includes(i);
+   const change=editing&&!stone&&!gem;
+   const a=stone?'障碍':gem?'晶体':!t?'空位':(t>2?'分光镜':'反射镜')+(t%2?'右上斜':'右下斜');
+   const attrs=change?' class="tile" role="button" tabindex="0" data-cell="'+i+'"':'';
+   svg+='<g transform="translate('+px+' '+py+')"'+attrs+' aria-label="第'+(y+1)+'行第'+(x+1)+'列 '+a+'">'+
+   '<rect class="plate" x="-42" y="-42" width="84" height="84" rx="9" fill="#132137" stroke="#2b415b"/>';
+   if(!stone&&!gem&&!t){
+    svg+='<path d="M-4 0h8M0 -4v8" stroke="#3c5270" stroke-width="1.5" opacity=".85"/>';
+    if(change&&tool!==0)svg+='<path class="buildhint" d="M-20 20 20-20" stroke="'+(tool===3?'#ccaeff':col)+'" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 8"/>';
+   }
+   svg+='</g>';
+   items+='<g transform="translate('+px+' '+py+')">';
+   if(stone)items+='<rect x="-35" y="-33" width="70" height="71" rx="8" fill="#060e1b"/><rect x="-35" y="-36" width="70" height="69" rx="8" fill="url(#block)" stroke="#5b708e"/><rect x="-28" y="-29" width="56" height="55" rx="5" fill="#26374e"/><rect x="-26" y="-27" width="52" height="51" rx="4" fill="url(#hatch)"/><path d="M-21-12V-20H-13 M21 11V19H13" stroke="#8193b0" stroke-width="2.5" fill="none"/>';
+   else if(gem){
+    const lit=info.crystals.includes(i);
+    items+='<g opacity="'+(lit?'1':'.83')+'"><circle r="24" fill="#b681fe" opacity="'+(lit?'.42':'.17')+'" filter="url(#glow)"/><path d="M0-23 16 0 0 23-16 0Z" fill="#9b69ed" stroke="#dbbbff" stroke-width="2"/><path d="M0-22-4 1-15 0Z" fill="#f5eaff"/><path d="M0-22-4 1 15 0Z" fill="#d8aaff"/><path d="M-4 1 15 0 0 21Z" fill="#8541cb"/><path d="M-4 1 0 21-15 0Z" fill="#c582f5"/><path d="M19-19h10M24-24v10" stroke="#e1c9ff" stroke-width="2.5" stroke-linecap="round"/></g>';
+   }else if(t){
+    items+='<g transform="rotate('+(t%2?-45:45)+')"><rect x="-37" y="-8" width="74" height="17" rx="6" fill="#07101d"/><path d="M-31 0H31" stroke="'+(t>2?'#c9a9ff':'url(#glass)')+'" stroke-width="8" stroke-linecap="round" '+(t>2?'stroke-dasharray="7 7"':'')+'/><circle cx="-31" r="5" fill="#8499bb" stroke="#d5e4ff"/><circle cx="31" r="5" fill="#8499bb" stroke="#d5e4ff"/></g>';
+    if(t>2)items+='<circle r="11" fill="#8556cc" stroke="#e2d3ff" stroke-width="2"/><path d="M-5 0H5 M0-5V5" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>';
+   }
+   items+='</g>';
+ }
+ svg+='<g pointer-events="none">';
+ for(const path of info.paths){
+   const line=path.line.map(([x,y])=>X(x)+','+Y(y)).join(' ');
+   const c=path.port===mark&&mark!==-1?'#fc8278':col;
+   svg+='<g fill="none" stroke-linejoin="round"><polyline points="'+line+'" stroke="'+c+'" stroke-width="20" opacity=".10"/><polyline points="'+line+'" stroke="'+c+'" stroke-width="9" opacity=".25"/><polyline points="'+line+'" stroke="'+c+'" stroke-width="4"/><polyline class="ray" points="'+line+'" stroke="#f1ffff" stroke-width="2.7"/></g>';
+   if(path.port===-1&&!path.brick){const [x,y]=path.line[path.line.length-1];svg+='<circle cx="'+X(x)+'" cy="'+Y(y)+'" r="5" fill="#ff8d85"/>'}
+ }
+ svg+=items;
+ svg+='<g transform="translate(45 '+Y(m.row)+')"><rect x="-34" y="-32" width="67" height="64" rx="14" fill="#0c1727" stroke="'+col+'" stroke-opacity=".6" stroke-width="2"/><circle r="18" fill="'+col+'" opacity=".14"/><path d="M-13-14 2 0-13 14M2-14 17 0 2 14" stroke="'+col+'" fill="none" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></g>';
+ for(let i=0;i<3;i++){
+   const v=info.points[i],blocked=mark===i,k=blocked?'#ff8d87':v?col:'#94aac5';
+   svg+='<g transform="translate(766 '+Y(i*2)+')" text-anchor="middle"><rect x="-39" y="-37" width="79" height="74" rx="13" fill="'+k+'" fill-opacity="'+(v?'.14':'.04')+'" stroke="'+k+'" stroke-opacity="'+(v||blocked?'1':'.35')+'" stroke-width="2"/><text y="-5" font-family="Consolas,monospace" font-size="25" font-weight="bold" fill="'+k+'">'+letters[i]+'</text><text y="22" fill="'+k+'" font-weight="bold" font-size="19">'+(blocked?'被封':v?'+'+v:'—')+'</text></g>';
+ }
+ svg+='</g></svg>';
+ $('gameboard').innerHTML=svg;
+}
+function render(){
+ renderHeader();
+ const active=stage==='edit';$('plan').hidden=!active;$('result').hidden=active;
+ $('compareHint').hidden=!active;
+ if(!active){renderResult();return}
+ const t=Optics.trace(map(),board,base),spent=Optics.cost(board),full=spent>=4;
+ renderBoard(board,t);
+ $('undo').disabled=undo.length===0;$('clear').disabled=spent===0;
+ document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.mode)===tool));
+ document.querySelectorAll('[data-guard]').forEach(b=>{b.disabled=full;b.setAttribute('aria-pressed',Number(b.dataset.guard)===guard)});
+ $('compareHint').textContent=showBreakdown?'查看原版提示':'查看新版提示';
+ $('energyDetail').hidden=!showBreakdown;
+ $('buildCost').textContent='搭建 '+spent+' 格';
+ $('guardCost').textContent='防守 '+(guard>=0?1:0)+' 格';
+ const key=full?'full':guard>=0?'active':'free';
+ $('guardHint').dataset.state=showBreakdown?key:'original';
+ if(showBreakdown){
+   $('guardHint').textContent=planConfig.hint[key].replace('{port}',lane(guard));
+ }else{
+ $('guardHint').textContent=full?'电量已用完。本轮无法封锁，拆镜可恢复。':'留 1 格电封一个口，只拦截对方的光。';
+ }
+ $('powername').textContent='已用 '+(spent+(guard>=0?1:0))+' / 4';
+ $('energy').innerHTML=Array.from({length:4},(_,i)=>'<i class="'+(i<spent?'on':i===spent&&guard>=0?'shield':'')+'"></i>').join('');
+ const past=records.map(r=>r.sides[1-turn]),last=past[past.length-1];
+ $('history').textContent=last?'对方上回合攻 '+list(last.points)+'，'+(last.guard<0?'未设防':'封 '+lane(last.guard)+' 口'):mode==='cpu'?'电脑已锁定。它看不到你本轮的选择。':'双方地图相同，各自秘密布阵。';
+ const total=add(t.points);
+ $('live').innerHTML=total?'当前进攻　<strong>'+list(t.points)+'</strong>':'光束尚未到达得分口';
+ $('explain').textContent=total?(guard>=0?'我方封 '+lane(guard)+' 口。':full?'我方未设防。':'请选择一个端口防守。')+'实际得分取决于对方封锁。':'让光从右侧的 A、B 或 C 口射出。';
+ $('commit').disabled=!total||(!full&&guard<0);
+ $('commit').textContent=mode==='local'&&turn===0?'锁定并交给橙队　→':full?'不设防，锁定战术　→':'锁定战术　→';
+ let msg='双方地图相同。对手会直取高分，还是绕过你最想封锁的路线？';
+ if(!total) msg='光从左侧射入。试着放置或旋转镜子，让光从右侧出口射出。也可点「示例」再改。';
+ else if(t.split)msg='分光后每束底分 '+base+'。分叉前的晶体，两束都能加分。'+(t.lost?'有一束未接通，试着给它加一面镜子。':'对方只能拦下一路。');
+ else if(!round&&!labMap&&!custom&&board[2]===1&&board[16]===1&&spent===2)msg='首回合已搭好单路。选「分光镜」，点第 3 行第 3 列的镜子，试试同时进攻 A 和 B。';
+ else if(full)msg='四格电都用来进攻了。多拿的分，值不值得放弃一次封锁？';
+ $('tipText').textContent=msg;
+}
+function changeBoard(next){
+ if(Optics.cost(next)>4){notify('电量不够，请先拆一面镜子。');return false}
+ undo.push({board:{...board},guard});board=next;
+ if(Optics.cost(board)===4&&guard!==-1){guard=-1;sfx('warn');notify('光路已用满 4 格电，封锁取消。')}
+ else {notify('');sfx()}
+ render();return true;
+}
+function cell(index,remove){
+ if(stage!=='edit'||map().stars.includes(index)||map().walls.includes(index))return;
+ const next={...board},p=next[index]||0;
+ if(!tool||remove){if(!p)return;delete next[index]}
+ else{
+  if(tool===3&&p<3&&Optics.splitUsed(board)){notify('最多放一面分光镜。先拆掉原来的那面。');return}
+  next[index]=p&&(p>2)===(tool>2)?(p%2?p+1:p-1):tool+(p&&p%2===0?1:0);
+ }
+ changeBoard(next);
+}
+function setTool(t){
+ if(stage!=='edit')return;
+ tool=t;notify('');render();
+}
+function handleCell(e){
+ const target=e.target.closest('[data-cell]');if(!target)return;
+ e.preventDefault();const index=Number(target.dataset.cell);
+ cell(index,e.type==='contextmenu');
+ if(e.type==='keydown') $('gameboard').querySelector('[data-cell="'+index+'"]')?.focus({preventScroll:true});
+}
+$('gameboard').addEventListener('click',handleCell);
+$('gameboard').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')handleCell(e)});
+$('gameboard').addEventListener('contextmenu',handleCell);
+$('tools').addEventListener('click',e=>{const t=e.target.closest('[data-mode]');if(t)setTool(Number(t.dataset.mode))});
+$('guards').addEventListener('click',e=>{
+ const g=e.target.closest('[data-guard]');if(!g||g.disabled)return;
+ guard=Number(g.dataset.guard);sfx();notify('');render();
+});
+$('undo').onclick=()=>{if(undo.length){const prev=undo.pop();board=prev.board;guard=prev.guard;sfx();notify('');render()}};
+$('clear').onclick=()=>{changeBoard({});setTool(1)};
+$('sample').onclick=()=>{
+ const samples=bank.filter(x=>x.spent<=3&&x.spent>0&&(!x.split||x.points.filter(Boolean).length===2))
+ .sort((a,b)=>Number(b.split)-Number(a.split)||add(b.points)-add(a.points));
+ if(!samples.length)return;
+ let pick=samples[example++%samples.length];
+ if(samples.length>1&&JSON.stringify(pick.tiles)===JSON.stringify(board))pick=samples[example++%samples.length];
+ changeBoard({...pick.tiles});setTool(1);notify('已放入一条可改的示例光路。');
+};
+function commit(){
+ if(stage!=='edit')return;
+ const t=Optics.trace(map(),board,base),spent=Optics.cost(board);
+ if(!add(t.points)||spent>4||((spent===4)!==(guard===-1)))return;
+ const move={tiles:{...board},guard,points:t.points,spent,split:t.split};
+ if(mode==='local'&&turn===0){
+  pending=move;sfx('seal');stage='waiting';$('gameboard').replaceChildren();$('plan').hidden=true;
+  $('tipText').textContent='交接设备中';notify('');$('handoff').showModal();return;
+ }
+ const sides=mode==='local'?[pending,move]:[move,bot],delta=Optics.settle(...sides);
+ scores=scores.map((s,i)=>s+delta[i]);
+ records.push({round:round+1,sides,delta});
+ sfx('score');stage='review';reviewer=mode==='local'?1:0;notify('');render();
+}
+$('commit').onclick=commit;
+$('handoff').addEventListener('cancel',e=>e.preventDefault());
+$('ready').onclick=()=>{$('handoff').close();beginPlan(1);window.scrollTo(0,0)};
+const isLast=()=>records.length===Max;
+// 复盘只读取已结算的光路。搭建耗尽电量时不能额外换防。
+function showAlternate(port){
+ const {sides,delta}=records.at(-1);
+ const me=sides[reviewer],enemy=sides[1-reviewer];
+ $('alternative').hidden=me.spent>=4;
+ if(me.spent>=4)return;
+ const before=delta[1-reviewer],after=Optics.score(enemy.points,port);
+ const simulated=delta.slice();simulated[1-reviewer]=after;
+ $('altPorts').innerHTML=Array.from(letters,(n,i)=>
+  '<button data-alt="'+i+'" aria-pressed="'+(port===i)+'">封 '+n+(i===me.guard?'（原）':'')+'</button>').join('');
+ const diff=before-after;
+ $('whatIf').textContent='青队 '+simulated[0]+' ∶ '+simulated[1]+' 橙队　'+(me.guard===port?'本轮实际得分。':diff>0?'少丢 '+diff+' 分。':diff<0?'多丢 '+(-diff)+' 分。':'与原得分相同。');
+}
+$('altPorts').onclick=e=>{
+ const item=e.target.closest('[data-alt]');if(!item)return;
+ showAlternate(Number(item.dataset.alt));sfx();
+ if(!e.detail)$('altPorts').querySelector('[aria-pressed=true]')?.focus();
+};
+function renderResult(){
+ const {sides,delta}=records[records.length-1],me=sides[reviewer],them=sides[1-reviewer];
+ const t=Optics.trace(map(),me.tiles,base);
+ renderBoard(me.tiles,t,them.guard);
+ const tally=isLast()?scores:delta;
+ $('reviewHeading').textContent=(isLast()?'终局 · ':'本轮 · ')+(tally[0]===tally[1]?'平局':tally[0]>tally[1]?'青队胜':'橙队胜');
+ $('roundLabel').textContent=isLast()?'总分 '+scores.join(' ∶ '):'第 '+(round+1)+' 回合';
+ $('resultStats').innerHTML=sides.map((p,i)=>'<div class="flex between"><div><h3 class="'+(i?'b':'a')+'">'+teamNames[i]+'　'+list(p.points)+'</h3><span class="small muted">'+(p.guard<0?'用满电量，未设防':'封 '+letters[p.guard]+' 口 · 拦下 '+sides[1-i].points[p.guard]+' 分')+'</span></div><span class="plus '+(i?'b':'a')+'">+'+delta[i]+'</span></div>').join('');
+ $('review0').setAttribute('aria-pressed',reviewer===0);$('review1').setAttribute('aria-pressed',reviewer===1);
+ const best=Math.max(...them.points),blocked=them.points[me.guard]||0;
+ const alt=letters[them.points.indexOf(best)];
+ $('reflection').textContent=me.guard<0?'四格电全花在进攻上了。少用一面镜子，是否值得换取一次封锁？':blocked===best?(isLast()?'这次封中了对手得分最高的路线，拦下 '+blocked+' 分。':'封中了对手最高分的路线。下一轮还会走同一路吗？'):'固定双方光路，如果'+teamNames[reviewer]+'改封 '+alt+' 口，本轮能少丢 '+(best-blocked)+' 分。';
+ const stopped=me.points[them.guard]||0;
+ $('tipText').textContent=teamNames[reviewer]+'进攻 '+add(me.points)+' 分。'+(them.guard===-1?'对方没有设防。':'对方封 '+lane(them.guard)+' 口，挡下 '+stopped+' 分。')+'实际获得 '+delta[reviewer]+' 分。';
+ showAlternate(me.guard);
+ $('next').textContent=custom?'再战这张图　→':isLast()?'开始下一局　→':'进入下一回合　→';
+}
+function showReview(i){reviewer=i;render()}
+$('review0').onclick=()=>showReview(0);$('review1').onclick=()=>showReview(1);
+$('next').onclick=()=>{
+ if(stage!=='review')return;
+ if(custom){newGame();window.scrollTo(0,0);return}
+ if(isLast()){settings();return}
+ round++;startRound();if(matchMedia('(max-width:760px)').matches)window.scrollTo(0,0);
+};
+function log(){
+ $('logRows').innerHTML=records.map(r=>'<tr><td>'+r.round+'</td>'+r.sides.map(s=>'<td>'+list(s.points)+'</td><td>'+lane(s.guard)+'</td>').join('')+'<td>'+r.delta.join(' ∶ ')+'</td></tr>').join('');
+ $('statistics').innerHTML=records.length?[0,1].map(i=>{
+  const rows=records.map(r=>r.sides[i]);
+  return '<p><strong class="'+(i?'b':'a')+'">'+teamNames[i]+'　'+scores[i]+' 分</strong>　分光 '+rows.filter(s=>s.split).length+' 次　封中 '+records.filter(r=>r.sides[1-i].points[r.sides[i].guard]>0).length+' 次　未设防 '+rows.filter(s=>s.guard<0).length+' 次</p>';
+ }).join(''):'<p>完成第一回合后，这里会显示每队的进攻和封锁记录。</p>';
+ $('export').disabled=!records.length;
+ $('log').showModal();
+}
+function csv(){
+ const rows=[['round','mode','split_base','team','split','mirror_cost','guard','A','B','C','blocked','earned','map_code']];
+ for(const r of records)r.sides.forEach((s,i)=>{
+  rows.push([r.round,mode,base,i?'orange':'cyan',Number(s.split),s.spent,lane(s.guard)==='无'?'-':lane(s.guard),...s.points,r.sides[1-i].points[s.guard]||0,r.delta[i],Blueprints.pack(levels[r.round-1])]);
+ });
+ return rows.map(r=>r.join(',')).join('\r\n');
+}
+$('export').onclick=()=>{
+ const url=URL.createObjectURL(new Blob([csv()],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='prism-'+base+'-'+Date.now()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+};
+$('compareHint').onclick=()=>{showBreakdown=!showBreakdown;render()};
+$('record').onclick=log;$('historyButton').onclick=log;
+$('newButton').onclick=settings;$('experiment').onclick=settings;
+$('helpButton').onclick=()=>$('help').showModal();
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
+$('start').onclick=()=>{
+ mode=$('playmode').value;base=Number($('variant').value);
+ custom=null;$('settings').close();newGame();window.scrollTo(0,0);
+};
+newGame();
+</script>
+</body>
+</html>

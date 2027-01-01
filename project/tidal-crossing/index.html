@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>借桥 · 环湾货运赛</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#123a40;--teal:#006d66;--pale:#dfefe9;--r:#bb4529;--paper:#f5f3ec;--mute:#526862;--line:#ced8ce;--gold:#986017}
+body{background:var(--paper);color:var(--ink);font:14px/1.6 "Microsoft YaHei UI","Microsoft YaHei","PingFang SC",Arial,sans-serif;margin:0}
+main{width:min(1190px,95vw);margin:auto;padding:18px 0}
+h1,h2,h3,p{margin:0}
+h1{font-size:27px;letter-spacing:4px;line-height:1.1;font-weight:850}
+h2{font-size:18px}h3{font-size:15px}
+button,select{font:inherit;color:inherit;cursor:pointer;background:#fffdf6;border:1px solid #cad4c9;padding:8px 13px;border-radius:9px;transition:background .14s;touch-action:manipulation}
+button:disabled{opacity:.42;cursor:default}
+button:enabled:hover{background:#eff8ee;border-color:#3a8b80}
+button[aria-pressed=true]{color:#075b52;background:#d8efe7;border-color:#00786d;box-shadow:inset 0 0 0 1px #00786d;font-weight:bold}
+button:focus-visible,select:focus-visible,svg g[role=button]:focus-visible{outline:3px solid #e29936;outline-offset:2px}
+.hide,[hidden]{display:none!important}
+.line,.spread,.brand,header,footer,.labels{display:flex;align-items:center;gap:10px}
+.spread,header,footer{justify-content:space-between}
+header{margin:0 0 18px}
+.brand svg{height:46px;width:46px}
+.tracked{letter-spacing:2px;font:600 11px/1.4 Consolas,monospace;color:#507b76}
+.brand .tracked{margin-top:4px}
+.mute,small{color:var(--mute)}small{font-size:12px}
+.a{color:var(--teal)}.b{color:var(--r)}
+header .modes{display:flex;gap:10px}
+.scoreboard{display:grid;grid-template-columns:1fr auto 1fr;gap:32px;border-block:1px solid #b5c9be;align-items:center;padding:11px 8px;margin-bottom:16px}
+.scoreboard .number{font:700 34px/1.1 Consolas,monospace}
+.team{font-weight:bold;font-size:17px}.flags{letter-spacing:3px;font-size:16px;color:#bd7919}
+.scoreboard small{font-size:13px}
+.round{font-size:14px;text-align:center}
+.steps{display:flex;gap:5px;justify-content:center;margin-top:5px}
+.steps i{width:16px;height:4px;border-radius:3px;background:#d4dcd3}
+.steps i.now{background:#0e7e76}.steps i.done{background:#91aea7}
+.arena{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,31%);gap:16px}
+.chart{min-width:0;background:#073f47;border-radius:19px;overflow:hidden;color:#f1f3de;display:flex;flex-direction:column}
+.chart .spread{padding:14px 20px 0}
+.chart .tracked{color:#9dccbd}
+.chart small{color:#c2e2da}
+#sea{margin:auto 0}
+#sea svg{width:100%;display:block;user-select:none}
+#sea g[role=button]{cursor:pointer}
+#sea g[role=button]:hover .coast{stroke:#ffd982;stroke-width:6}
+.legend{justify-content:center;flex-wrap:wrap;gap:7px 17px;font-size:12px;color:#dbede5;padding:6px 10px 13px}
+.legend i{display:inline-block;vertical-align:middle;width:15px;height:3px;margin-right:5px;background:#bed7c9}
+.legend .pontoon{background:#efbe71}
+.legend .me{background:#2ce0b5;border-radius:50%;height:11px;width:11px}
+.legend .opp{background:#ff865c;border-radius:50%;height:11px;width:11px}
+.caption{padding:12px 19px;background:#0f5154;font-size:13px;line-height:1.68;color:#f3f5e6}
+.panel{border:1px solid #ccd9cf;border-radius:18px;background:#fffef8;padding:18px;display:flex;flex-direction:column;gap:12px}
+hr{border:0;border-top:1px solid #dce1d5;margin:0}
+.info{color:#56706b;font-size:13px}
+.actiongrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.actiongrid button{padding:7px 4px}
+.actiongrid [data-w="4"]{color:#8b5211}
+.actiongrid [data-w="4"][aria-pressed=true]{background:#fff0d0;border-color:#cc832b;box-shadow:inset 0 0 0 1px #cc832b}
+#ports{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+#ports button{padding:5px 1px;font:bold 14px/1.45 Consolas,monospace}
+#ports button small{display:block;font:600 12px/1.4 Consolas;color:#9e651f}
+#routeText{border-left:3px solid #2d8276;padding-left:10px;margin-top:3px;font-size:13px}
+.commit{width:100%;font-size:15px;font-weight:bold;background:var(--teal);border-color:transparent;color:white;padding:11px 10px}
+.commit:enabled:hover{background:#123f41;color:white}
+.foot{display:grid;gap:9px;margin-top:auto}
+.labels{flex-wrap:wrap;gap:4px 12px}
+.note{font-size:12px;color:#60726d}
+.index{font:bold 14px Consolas;color:#27877d;margin-right:8px}
+footer{flex-wrap:wrap;margin-top:11px;font-size:12px}
+footer button{padding:4px 12px;font-size:12px}
+.showpiece{font-size:19px;font-weight:700}
+.details{padding:10px 12px;background:#ecf5ef;border-radius:10px}
+.details.red{background:#fff0e5}
+.details p,#why{font-size:13px;margin-top:4px}
+.sum{font:bold 20px/1.2 Consolas}
+dialog{border:1px solid #cddccc;border-radius:17px;width:min(490px,94vw);padding:22px;background:#fffdf6;color:var(--ink);box-shadow:0 15px 150px #092b3055}
+dialog::backdrop{background:#082b30b0;backdrop-filter:blur(7px)}
+dialog h2{margin-bottom:12px}
+dialog p,dialog li{margin-bottom:10px;line-height:1.75}
+dialog select{display:block;width:100%;padding:9px;margin:6px 0 14px}
+dialog .line{margin-top:16px}
+dialog ol{padding-left:21px}
+#pass::backdrop{background:#073f47}
+#book{width:min(650px,95vw)}
+table{width:100%;border-collapse:collapse;margin:9px 0 15px;font-size:13px}
+th,td{padding:9px 4px;border-bottom:1px solid var(--line);text-align:left}
+@media(min-width:800px) and (max-height:800px){main{padding:8px 0}header{margin-bottom:9px}.scoreboard{padding:7px 5px;margin-bottom:10px}.panel{gap:9px;padding:14px 17px}.caption{padding:8px 16px}.chart .spread{padding:10px 16px 0}.legend{padding:3px 10px 7px}footer{margin-top:6px}}
+@media(max-width:940px){.arena{grid-template-columns:minmax(0,1fr) 310px;gap:11px}.panel{padding:14px;gap:9px}.chart .spread{padding:12px 14px 0}.chart .tracked{display:none}.scoreboard{gap:15px}.labels{gap:4px 8px}}
+@media(max-width:780px){
+main{width:min(96vw,610px);padding:10px 0}.arena{grid-template-columns:1fr}.brand svg{width:36px;height:36px}.brand{gap:7px}h1{font-size:22px}.tracked{font-size:9px}header{margin-bottom:10px}header button{font-size:13px;padding:7px 10px}.scoreboard{gap:10px;padding:8px 5px;margin-bottom:10px}.team{font-size:14px}.scoreboard .number{font-size:26px}.scoreboard small{display:none}.scoreboard .labels{display:grid;gap:0}.flags{font-size:13px}.round{font-size:12px}.steps i{width:9px}.chart .spread{padding:9px 11px 0}.chart h2{font-size:15px}.legend{font-size:11px;gap:5px 11px;padding:3px 5px 6px}.caption{font-size:12px;padding:8px 12px}.panel{gap:8px}.actiongrid{grid-template-columns:repeat(3,1fr)}.actiongrid button{font-size:13px;padding:8px 2px}h3{font-size:14px}.info{font-size:12px}#ports button{min-height:42px}.index{font-size:12px}.scoreboard .spread{gap:4px}
+}
+
+#routeText[data-route=borrow]{background:#fff2cc;border-color:#b97712}
+#routeText[data-route=blocked]{background:#ffede4;border-color:#b24022}
+#routeText{padding:7px 10px;border-radius:0 8px 8px 0;background:#e9f4ee}
+#ports button[data-route=borrow]{border-style:dashed;border-color:#b57517}
+#ports button[data-route=blocked]{opacity:.62;text-decoration:line-through}
+#ports button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--teal);border-style:solid;opacity:1}
+#ports button small{white-space:nowrap}
+#labelsHelp{font-size:11px;color:#617168}
+#intel{background:#e9f4ef;border:1px solid #b4d6c3;text-align:left;padding:9px 11px}
+#intel b{display:block;color:#075c52}
+#intel small{display:block}
+#intelCard{text-align:center;width:min(410px,92vw)}
+#intelPaper{background:#103e45;color:#eff7ec;border-radius:13px;padding:28px 16px;margin:15px 0}
+#intelPaper b{display:block;color:#ffda82;font-size:23px;margin-top:6px}
+#intelStep{min-height:46px}
+#counter{width:min(560px,95vw)}
+#counter form{display:grid;gap:9px}
+#counter label{display:block;font-size:13px;color:var(--mute)}
+#counter select{margin:3px 0 0;font-size:14px;color:var(--ink)}
+#counter .choices{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#counter .cmpResult{display:grid;gap:7px;background:#113e45;color:white;border-radius:13px;padding:13px 16px}
+.cmpResult b{font-size:18px;color:#ffda82}
+#counter output{font-size:13px;display:block;line-height:1.75}
+#counter .line,.compact{display:flex;gap:8px}
+#counter .line>button,.compact button{flex:1;padding:8px 5px}
+#counter .note{margin-top:10px}
+#settle .details{border-left:3px solid #16897a}
+#settle .red{border-left-color:#bd542b}
+#report button{font-size:12px;padding:3px 7px;white-space:nowrap}
+#report{overflow-x:auto}
+#settle:not([hidden]) .details{animation:reveal .28s ease-out}
+#settle:not([hidden]) .red{animation-delay:.06s}
+@keyframes reveal{from{opacity:.1;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes sail{to{stroke-dashoffset:-30}}
+.routeFlow{animation:sail 1.3s linear infinite}
+#scheduleNote{color:#516662;font-size:13px}
+dialog{max-height:92dvh;overflow:auto;overscroll-behavior:contain}
+#ports [data-route=borrow][aria-pressed=true]{border-style:dashed;background:#fff4d6}
+#ports [data-route=blocked][aria-pressed=true]{background:#ffede4;border-color:#b24022;box-shadow:inset 0 0 0 1px #b24022}
+#ports [data-route=blocked] small{text-decoration:line-through}
+@media(max-width:780px){
+ header .modes{gap:5px}header button{padding:7px 8px}
+ .panel{min-width:0}#nextCargo{font-size:12px}.compact button{font-size:13px}
+ footer .line{flex-wrap:wrap;gap:6px}
+ .actiongrid button{min-height:42px}
+ #counter{padding:16px}
+}
+@media(max-width:430px){
+ .brand .tracked{display:none}header button{font-size:12px;padding:7px}
+ header .brand svg{width:30px;height:30px}
+ #chartName{font-size:14px}#mapRule{font-size:11px}
+ #report th,#report td{font-size:11px;padding:6px 2px}
+ #book{padding:12px}.panel{padding:12px}
+ .scoreboard{gap:4px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<main>
+<header>
+ <div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#09685f"/><g fill="none" stroke="#f4edcf" stroke-width="3"><path d="M7 31 Q24 12 41 31M12 25V13 M36 25V13 M8 34h32"/><path d="M19 16h10l-5-8z" fill="#efb459" stroke="none"/></g></svg><div><h1>借桥</h1><div class="tracked">TIDAL CROSSING</div></div></div>
+ <div class="modes"><button id="sound" aria-pressed="false">音效关</button><button id="guideBtn">游戏规则</button><button id="newBtn">新对局</button></div>
+</header>
+<section class="scoreboard" aria-label="总分与抢运旗">
+ <div class="spread"><div class="labels"><span class="team a">青帆队</span><small id="leftName">我方</small><span class="flags" id="flag0"></span></div><b id="score0" class="a number">00</b></div>
+ <div class="round" id="round"></div>
+ <div class="spread"><b id="score1" class="b number">00</b><div class="labels"><span class="flags" id="flag1"></span><small id="rightName">电脑</small><span class="team b">赤帆队</span></div></div>
+</section>
+<div class="arena">
+ <section class="chart" aria-label="环湾航线">
+  <div class="spread"><h2 id="chartName">环湾八岛</h2><small id="mapRule"></small></div>
+  <div id="sea"></div>
+  <div class="line legend"><span><i class="me"></i>青帆</span><span><i class="opp"></i>赤帆</span><span><i></i>岸路</span><span><i class="pontoon"></i>浮桥</span><span>金色数字为货物分值</span></div>
+  <div class="caption" id="caption"></div>
+ </section>
+ <section class="panel" id="move">
+  <div class="spread"><h2 id="modeHeading">青帆队布阵</h2><span id="current" class="note"></span></div>
+  <h3><span class="index">01</span>工程师选一项行动</h3>
+  <div class="actiongrid" id="works"></div>
+  <p class="info" id="workInfo"></p>
+  <hr>
+  <div class="spread"><h3><span class="index">02</span>领航员选目的地</h3><small>最多走两段</small></div>
+  <div id="ports"></div>
+  <div id="labelsHelp"></div>
+  <div id="routeText" aria-live="polite"></div>
+  <div class="foot"><button id="intel" hidden><b>分头查看下一轮情报</b><small>工程师看大单，领航员看小单。</small></button><div class="note" id="nextCargo"></div><button class="commit" id="commit">锁定计划</button></div>
+ </section>
+ <section class="panel" id="settle" hidden>
+  <div class="spread"><h2 id="outcome"></h2><small id="subtitle"></small></div>
+  <div id="out0" class="details"></div><div id="out1" class="details red"></div>
+  <div id="why"></div>
+  <div class="foot"><div class="note" id="forecast"></div><div class="compact"><button id="compare">切换桥权复盘</button><button id="simulate">换指令推演</button></div><button class="commit" id="next">下一轮</button></div>
+ </section>
+</div>
+<footer><span class="mute" id="footer"></span><div class="line"><button id="bookBtn">查看记录</button><button id="ruleBtn">货单与桥权</button></div></footer>
+</main>
+<dialog id="guide">
+ <h2>把货运走，也要防人借桥</h2>
+ <p>两队从 A 岛出发。每轮各选一项工程行动、一个目的地，双方同时公开，走完六轮比总分，同分为平局。</p>
+ <ol>
+ <li><b>工程师</b>可搭一座连接对岸的桥、消耗一枚抢运旗或留守。本轮桥只用一轮，交叉处不能换桥。公共桥双方可用，私有桥仅本队可用。</li>
+ <li><b>领航员</b>可选任意岛。沿岸路和可用桥最多走两段，可以停留。到不了就原地失单。只结算目的地，沿途不取货。</li>
+ <li><b>同岛抢货</b>时，唯一用旗的一队独得分数。双方都用或都不用，双方均不得分。抵达者都留在目标岛。每队全局两枚旗，用了就扣，即使没到也不退。</li>
+ <li><b>下一轮</b>，全部货物和浮桥清空，船只留在当前位置。下一批订单提前一轮显示。</li>
+ </ol>
+ <p class="note">可单人兼任两职或两人协商对电脑。同机对战支持两队交替秘密下令，建议每队一名工程师、一名领航员。</p>
+ <p><b>双人协作</b>可在“新对局”中选择。每轮先分头读下一轮的情报，再商量本轮去哪。最后一轮没有新情报。对手只看公开棋局和已结束轮次。</p>
+ <p><b>复盘</b>时，切换桥权能查看同一批指令的两种结算。“换指令推演”还可以修改任一队的选择，比较不同走法。</p>
+ <button data-close="guide" class="commit">回到海图</button>
+</dialog>
+<dialog id="config">
+ <h2>新对局</h2>
+ <label>操控方式<select id="type"><option value="tutorial">教学对局 · 首轮公开电脑计划</option><option value="cpu">自由对局 · 对阵电脑</option><option value="coop">双人协作 · 分头看情报，对阵电脑</option><option value="hot">同机对战 · 两队轮流下令</option></select></label>
+ <label>浮桥使用权<select id="access"><option value="shared">双方都能走</option><option value="locked">仅造桥队能走</option></select></label>
+ <label>货单安排<select id="schedule"><option value="fixed">固定航线 · 练习布局</option><option value="mixed">随机货单 · 每局重新分配</option></select></label>
+ <p id="scheduleNote"></p><p class="note">新局将重置本局记录，可先返回导出 CSV。</p>
+ <div class="line"><button data-close="config">返回</button><button class="commit" id="restart">开始新局</button></div>
+</dialog>
+<dialog id="pass"><h2>轮到赤帆队</h2><p>青帆已提交计划，请回避并交接设备。</p><button class="commit" id="ready">赤帆准备完毕</button></dialog>
+<dialog id="book"><h2>航运记录</h2><div id="report"></div><div class="line"><button data-close="book">返回</button><button id="export" class="commit">导出记录 CSV</button></div></dialog>
+<dialog id="intelCard" aria-labelledby="intelTitle">
+ <h2 id="intelTitle"></h2>
+ <p id="intelGuide"></p>
+ <div id="intelPaper"></div>
+ <button id="intelStep" class="commit"></button>
+</dialog>
+<dialog id="counter" aria-labelledby="counterTitle">
+ <h2 id="counterTitle">航线推演</h2>
+ <form method="dialog">
+  <div class="choices"><label>已结算轮次<select id="simRound"></select></label><label>更换哪队指令<select id="simTeam"><option value="0">青帆</option><option value="1">赤帆</option></select></label></div>
+  <div class="info" id="simSource"></div>
+  <div class="choices"><label>工程行动<select id="simBuild"></select></label><label>目的地与货值<select id="simDest"></select></label></div>
+  <label>模拟桥权<select id="simAccess"><option value="shared">公共桥</option><option value="locked">私有桥</option></select></label>
+  <div class="cmpResult" aria-live="polite"><b id="simScore"></b><output id="simHint"></output></div>
+  <div class="note">只推演这一轮。对手保持原指令，允许试算无法抵达的目标，不改积分、站位和剩余旗数。</div>
+  <div class="line"><button type="button" id="simReset">还原指令</button><button class="commit">回到对局</button></div>
+ </form>
+</dialog>
+<script id="engine">
+// 岛屿编号 0..7 对应 A..H。工程行动 0..3 架桥，4 抢运，5 留守。
+const Coast=(()=>{
+const cargo=[
+ [0,0,2,0,4,0,2,0],
+ [0,4,0,2,0,0,0,2],
+ [2,0,0,0,2,4,0,0],
+ [0,2,0,4,0,0,2,0],
+ [4,0,0,0,0,2,0,2],
+ [0,0,2,0,4,0,2,0]
+];
+const labels="ABCDEFGH",works=['A–E','B–F','C–G','D–H','抢运','留守'];
+const acts=f=>Array.from({length:48},(_,i)=>[Math.floor(i/8),i%8]).filter(([w])=>w!==4||f>0);
+const memo=new Map();
+// 永久岸路优先，之后按本方桥、对方桥顺序行走。最短路径相同时以搜索顺序决策。
+function route(s,t,m,n,share=true){
+ const key=((((s*8+t)*6+m)*6+n)*2+Number(share));
+ if(memo.has(key))return memo.get(key);
+ const allowed=[m,share?n:5];
+ const queue=[[s]],seen=new Set([s]);let result=[];
+ while(queue.length){
+   const p=queue.shift(),i=p[p.length-1];
+   if(i===t){result=p;break}
+   if(p.length>=3)continue;
+   const dest=[(i+1)%8,(i+7)%8];
+   if(allowed.includes(i%4))dest.push((i+4)%8);
+   for(const j of dest)if(!seen.has(j)){seen.add(j);queue.push([...p,j])}
+ }
+ memo.set(key,result);return result;
+}
+function resolve(pos,orders,prices,share=true){
+ const paths=orders.map(([m,t],i)=>route(pos[i],t,m,orders[1-i][0],share));
+ const reached=paths.map(p=>!!p.length);
+ const borrow=orders.map(([m,t],i)=>reached[i]&&route(pos[i],t,m,5,false).length===0);
+ const end=orders.map(([,t],i)=>reached[i]?t:pos[i]);
+ const points=orders.map(([,t],i)=>reached[i]?prices[t]:0);
+ const contest=reached[0]&&reached[1]&&end[0]===end[1]&&points[0]>0;
+ if(contest){
+  const a=orders[0][0]===4,b=orders[1][0]===4;
+  if(a===b)points.fill(0);else points[a?1:0]=0;
+ }
+ return {paths,reached,borrow,end,points,contest};
+}
+// 不提前读对手的秘密指令。区分稳达、依赖对手架桥和无法到达。
+function inspectRoute(from,to,work,shared){
+ const path=route(from,to,work,5,shared);
+ const need=path.length||!shared?[]:[0,1,2,3].filter(w=>route(from,to,work,w,true).length);
+ return {path,need,status:path.length?'safe':need.length?'borrow':'blocked'};
+}
+// 三个货点的最大环距间隔为 4，确保从任何起点都能沿岸拿到至少一份订单。
+function ordersForGame(random=Math.random){
+ const shapes=[[2,5],[3,5],[3,6],[2,6]];
+ let prev=-1;
+ return Array.from({length:6},()=>{
+  let big=prev<0?Math.floor(random()*8):(prev+1+Math.floor(random()*7))%8;
+  prev=big;
+  const row=Array(8).fill(0);row[big]=4;
+  for(const off of shapes[Math.floor(random()*shapes.length)])row[(big+off)%8]=2;
+  return row;
+ });
+}
+return {cargo,labels,works,acts,route,resolve,inspectRoute,ordersForGame};
+})();
+</script>
+<script>
+'use strict';
+const {labels:L,works:W,route,resolve,acts}=Coast;
+let cargo=Coast.cargo,schedule='fixed';
+const $=s=>document.getElementById(s),names=['青帆','赤帆'];
+const bridge=(w)=>w<4?'架 '+W[w]:W[w];
+const action=(a)=>bridge(a[0])+' → '+L[a[1]];
+const pts=[[95,247],[186,104],[394,68],[602,104],[693,247],[602,390],[394,426],[186,390]];
+const xy=(i)=>pts[i].join(',');
+const trace=p=>p.map(xy).join(' ');
+const color=['#50f0ca','#ff9069'];
+let mode='tutorial',share=true,turn=0,who=0,phase='choose',pos=[0,0],flags=[2,2],scores=[0,0],past=[],secret=null,first=null,build=5,dest=4,alt=false;
+const pad=n=>String(n).padStart(2,'0');
+// 音效只使用短促的滤波噪声。默认静音，首次点击后才创建音频上下文。
+const sfx=(()=>{
+ let ctx,enabled=false;
+ const key='sound';
+ function hit(cue='press'){
+  if(!enabled||!ctx||ctx.state!=='running')return;
+  const [length,hz,volume]=({press:[.045,1600,.13],seal:[.14,480,.26],score:[.23,2600,.17],warn:[.15,250,.34]})[cue];
+  const buffer=ctx.createBuffer(1,Math.floor(ctx.sampleRate*length),ctx.sampleRate);
+  const amp=buffer.getChannelData(0);
+  for(let i=0;i<amp.length;i++)amp[i]=(Math.random()*2-1)*Math.pow(1-i/amp.length,2);
+  const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+  src.buffer=buffer;filter.type='bandpass';filter.frequency.value=hz;filter.Q.value=1;
+  gain.gain.value=volume;src.connect(filter).connect(gain).connect(ctx.destination);src.start();
+ }
+ $(key).onclick=async()=>{
+  try{
+   if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
+   if(!enabled)await ctx.resume();
+   enabled=!enabled;$(key).setAttribute('aria-pressed',String(enabled));
+   $(key).textContent=enabled?'音效开':'音效关';hit('seal');
+  }catch(e){enabled=false;$(key).textContent='音效不可用';$(key).disabled=true}
+ };
+ return hit;
+})();
+
+function art(s,boats,orders,paths,active){
+ const now=cargo[turn];
+ let v='<svg viewBox="0 0 788 494" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="环湾八岛，按顺时针从左侧 A 岛起。点击岛屿选择目的地。">';
+ v+='<defs><pattern id="water" width="49" height="42" patternUnits="userSpaceOnUse"><path d="M4 12q4 4 8 0t8 0M30 33h8" fill="none" stroke="#80bba5" stroke-opacity=".125" stroke-width="1.6"/></pattern><linearGradient id="sand" x2="0" y2="1"><stop stop-color="#f5e8b9"/><stop offset="1" stop-color="#c7bc8b"/></linearGradient><pattern id="wood" width="10" height="9" patternUnits="userSpaceOnUse"><rect width="8" height="9" fill="#cea36c"/></pattern></defs>';
+ v+='<rect width="788" height="494" fill="url(#water)"/>';
+ for(let i=0;i<4;i++)v+='<ellipse cx="394" cy="247" rx="'+(342+i*14)+'" ry="'+(206+i*15)+'" fill="none" stroke="#97d4bd" stroke-opacity=".10" stroke-dasharray="32 4 70 2"/>';
+ v+='<g transform="translate(67 58)" opacity=".74"><circle r="21" stroke="#91cbbb" fill="none"/><path d="M0-29 6 0 0 27-6 0Z M-28 0 0-5 28 0 0 5Z" fill="#93c7b5"/><path d="M0-29 6 0 0-4-6 0Z" fill="#fcd692"/><text fill="#bfe8cf" font-size="11" y="-33" text-anchor="middle">N</text></g>';
+ v+='<g stroke="#aed2c2" stroke-opacity=".48" fill="none" stroke-linecap="round"><path d="M705 54q6-5 12 1q5-9 12-8M685 63q5-3 10 1q6-6 12-6M67 440q5-4 11 1q6-7 13-6" stroke-width="2.6"/></g>';
+ const sea=trace([0,1,2,3,4,5,6,7,0]);
+ v+='<polyline points="'+sea+'" stroke="#0c3439" stroke-width="16" fill="none"/><polyline points="'+sea+'" stroke="#93b19e" stroke-width="10" fill="none"/><polyline points="'+sea+'" stroke="#d3ddbd" stroke-dasharray="7 4" stroke-width="10" fill="none"/>';
+ const lines=[...new Set(orders.map(o=>o[0]).filter(w=>w<4))];
+ for(let w=0;w<4;w++){
+  const p=trace([w,w+4]);
+  if(!lines.includes(w)){v+='<polyline points="'+p+'" stroke="#8fbcb3" stroke-opacity=".32" stroke-width="2.5" stroke-dasharray="4 10" fill="none"/>';continue}
+  v+='<polyline points="'+p+'" stroke="#153b3d" stroke-width="21"/><polyline points="'+p+'" stroke="#b68848" stroke-width="15"/><polyline points="'+p+'" stroke="#f3c57c" stroke-width="15" stroke-dasharray="6 3"/>';
+ }
+ if(!lines.length)v+='<g text-anchor="middle" fill="#85b9ac" opacity=".8"><circle cx="394" cy="247" r="46" fill="#08434a" stroke="#679d93" stroke-dasharray="3 8"/><path d="M376 254h36l-8 9h-20zM392 230v20h-13zM396 223v27h15z" fill="#a9cdab"/><text x="394" y="282" font-family="Consolas" font-size="11" letter-spacing="2">BAY 08</text></g>';
+ paths.forEach((p,i)=>{
+  if(p.length<2)return;
+  const x=trace(p),c=color[i];
+  const shared=paths[0].length>1&&paths[1].length>1;
+  v+='<g transform="translate(0 '+(shared?(i?4:-4):0)+')"><polyline points="'+x+'" fill="none" stroke="#13494a" stroke-width="7" stroke-linejoin="round"/><polyline points="'+x+'" fill="none" stroke="'+c+'" stroke-width="5" class="routeFlow" stroke-dasharray="'+(i?'5 10':'10 5')+'" stroke-linecap="round" stroke-linejoin="round"/></g>';
+ });
+ if(phase==='choose'&&!paths[who].length){
+  const a=boats[who],b=dest;
+  if(s)for(let w=0;w<4;w++){
+    const candidate=route(a,b,build,w,s);
+    if(candidate.length)v+='<polyline points="'+trace(candidate)+'" fill="none" stroke="#fcd375" stroke-dasharray="6 6" stroke-width="3"/>';
+  }
+ }
+ for(let i=0;i<8;i++){
+  const [x,y]=pts[i],selected=phase==='choose'&&dest===i;
+  const outline='M-42-4Q-45-22-25-30L-5-37Q14-40 27-27L41-12Q48 2 35 19L27 29Q17 36-7 35L-29 29Q-46 20-42-4Z';
+  const attr=phase==='choose'?'role="button" tabindex="0" data-place="'+i+'" aria-pressed="'+selected+'"':'';
+  v+='<g transform="translate('+x+' '+y+')" '+attr+' aria-label="'+L[i]+' 岛 '+(now[i]?now[i]+' 分':'无货')+'">';
+  if(selected)v+='<circle r="54" fill="#ffe77e" fill-opacity=".09" stroke="#ffe293" stroke-width="3.5" stroke-dasharray="9 5"/>';
+  v+='<g transform="rotate('+(i*47%32-14)+')"><path d="'+outline+'" transform="scale(1.15)" fill="#2b796e" stroke="#689b86" stroke-width="1"/><path d="'+outline+'" transform="translate(0 5)" fill="#ab895f"/><path class="coast" d="'+outline+'" fill="url(#sand)" stroke="#fdf3cf" stroke-width="2.5"/><path d="'+outline+'" transform="scale(.84 .81)" fill="'+(now[i]?'#aac98b':'#88b798')+'"/>';
+  v+='<g transform="translate(-22 -20)"><circle r="10" fill="#467952"/><circle cx="3" cy="-4" r="8" fill="#579664"/><circle cx="-8" cy="4" r="5" fill="#86ad5c"/></g><path d="M14 17l7-3 6 3-5 5-8 1Z" fill="#e2d7a3"/></g>';
+  v+='<text text-anchor="middle" y="10" font-family="Consolas,monospace" font-weight="bold" font-size="32" fill="#143f3f">'+L[i]+'</text>';
+  if(now[i]){
+   const dx=i===4?-43:43;
+   v+='<g transform="translate('+dx+' -29)"><rect x="-26" y="-15" width="52" height="32" fill="#1a5052" rx="9"/><rect x="-26" y="-18" width="52" height="32" fill="#ffda82" stroke="#ffe7a4" rx="9"/><rect x="-20" y="-10" width="16" height="16" rx="2" fill="#bb7732" stroke="#83501b"/><path d="M-19-9l14 14m-14 0 14-14" stroke="#f7d991" stroke-width="2"/><text x="10" y="6" text-anchor="middle" font-family="Consolas,monospace" font-size="24" font-weight="bold" fill="#4b331b">'+now[i]+'</text></g>';
+  }
+  boats.forEach((b,t)=>{
+   if(i!==b)return;
+   const dx=boats[0]===boats[1]?(t?21:-21):0;
+   v+='<g transform="translate('+dx+' 35)"><circle r="19" fill="#103f46" stroke="'+color[t]+'" stroke-width="2.5"/><path d="M-12 5H12L7 11H-7ZM-2-12V2H-10ZM1-10V2H10Z" fill="'+color[t]+'"/></g>';
+  });
+  v+='</g>';
+ }
+ return v+'</svg>';
+}
+function start(){
+ cargo=schedule==='mixed'?Coast.ordersForGame():Coast.cargo;
+ past=[];pos=[0,0];turn=0;scores=[0,0];flags=[2,2];alt=false;prepare();
+}
+function chooseOpponent(){
+ if(mode==='tutorial'&&!turn)return [0,4];
+ const q=cargo[turn];
+ // 只读公共状态。给大单、直接可达和玩家过去的行动类别更高权重。
+ const candidates=i=>acts(flags[i]).filter(([w,t])=>q[t]&&Coast.inspectRoute(pos[i],t,w,share).status!=='blocked');
+ const kind=w=>Math.min(2,Math.max(0,w-3));
+ const preference=[1,1,1];
+ for(const r of past)preference[kind(r.orders[0][0])]+=1;
+ const plausible=candidates(0).map(a=>{
+  const [w,t]=a,accessible=route(pos[0],t,w,5,share).length;
+  const weight=q[t]*(accessible?1:.32)*(w<4 ? .35:1)*Math.sqrt(preference[kind(w)]);
+  return {a,weight};
+ });
+ // 只比较当轮结果。保留旗有机会成本，最后一轮则全力争货。
+ const options=candidates(1).map(o=>{
+  let value=0,total=0;
+  for(const {a,weight} of plausible){
+   const r=resolve(pos,[a,o],q,share);
+   value+=weight*(r.points[1]-r.points[0]+(r.reached[1] ? .25:0));total+=weight;
+  }
+  const merit=value/total-(o[0]===4&&turn<5 ? .46:0);
+  return {o,weight:Math.exp(merit*1.75)*(o[0]<4 ? .42:1)};
+ });
+ let pick=Math.random()*options.reduce((v,k)=>v+k.weight,0);
+ for(const opt of options){pick-=opt.weight;if(pick<=0)return opt.o}
+ return options.at(-1).o;
+}
+function prepare(){
+ briefed=false;
+ secret=mode==='hot'?null:chooseOpponent();first=null;plan(0);
+}
+function plan(side){
+ who=side;phase='choose';alt=false;build=5;
+ dest=cargo[turn].indexOf(4);
+ if(mode==='tutorial'&&!turn){build=share?4:5;dest=share?4:2}
+ else if(!route(pos[who],dest,build,5,share).length){
+  const safe=cargo[turn].findIndex((n,i)=>n&&route(pos[who],i,build,5,share).length);
+  if(safe>=0)dest=safe;
+ }
+ draw();
+}
+function hiddenName(){return mode==='coop'?'双人协作':mode==='hot'?'同机对战':mode==='tutorial'?'教学对局':'自由对局'}
+function header(){
+ for(let i=0;i<2;i++){
+  $('score'+i).textContent=pad(scores[i]);
+  $('flag'+i).textContent='⚑'.repeat(flags[i])+'·'.repeat(2-flags[i]);
+  $('flag'+i).setAttribute('aria-label','抢运旗余 '+flags[i]);
+ }
+ $('round').innerHTML='第 '+(turn+1)+' / 6 轮<div class="steps">'+cargo.map((_,i)=>'<i class="'+(i<turn?'done':i===turn?'now':'')+'"></i>').join('')+'</div>';
+ $('leftName').textContent=mode==='hot'?'队伍一':'我方';
+ $('rightName').textContent=mode==='hot'?'队伍二':'电脑';
+ $('footer').textContent=hiddenName()+'　/　'+(share?'公共桥':'私有桥')+'　/　'+(schedule==='mixed'?'随机货单':'固定货单')+'　/　六轮总分高者胜';
+ $('mapRule').textContent=(alt?'假设改为':'本局采用')+((alt?!share:share)?'公共桥':'私有桥')+' · 交叉点不能换桥';
+}
+function forecast(){
+ if(turn===5)return phase==='choose'?'最后一轮，余旗不计分。':'六轮结束。可在记录中推演任意一轮。';
+ if(mode==='coop')return phase==='choose'?(briefed?'商量现在的落脚点，给下一轮留条路。':'先分头读情报，再合议本轮去向。'):'下一轮即将开航。';
+ return '下一轮　'+cargo[turn+1].map((n,i)=>n?L[i]+' 岛 '+n+' 分':'').filter(Boolean).join('　');
+}
+function draw(){
+ header();$('move').hidden=phase!=='choose';$('settle').hidden=phase!=='result';
+ if(phase==='result')return result();
+ const here=pos[who],{path:p,need,status}=Coast.inspectRoute(here,dest,build,share);
+ const mustRead=mode==='coop'&&turn<5&&!briefed;
+ $('intel').hidden=mode!=='coop'||turn===5;
+ $('intel').querySelector('b').textContent=briefed?'再次查看分工情报':'分头查看下一轮情报';
+ $('routeText').dataset.route=status;
+ $('labelsHelp').textContent=(share?'虚线框需借桥。':'划线表示不可达。')+'无货岛可用于提前站位。';
+ const preview=who?[[],p]:[p,[]];
+ $('chartName').textContent='环湾八岛　/　航线预览';
+ $('sea').innerHTML=art(share,pos,[[build,dest]],preview,who);
+ $('modeHeading').textContent=names[who]+'队布阵';
+ $('current').textContent='起点 '+L[here]+'　余旗 '+flags[who]+' 枚';
+ $('works').innerHTML=W.map((w,i)=>'<button data-w="'+i+'" aria-pressed="'+(i===build)+'" '+(i===4&&!flags[who]?'disabled':'')+'>'+bridge(i)+'</button>').join('');
+ $('ports').innerHTML=cargo[turn].map((n,i)=>{
+  const state=Coast.inspectRoute(here,i,build,share).status;
+  const tip={safe:'确定可达',blocked:'不可达',borrow:'需借桥'}[state];
+  return '<button data-port="'+i+'" data-route="'+state+'" title="'+tip+'" aria-pressed="'+(i===dest)+'">'+L[i]+'<small>'+(n?'+'+n:'–')+'</small></button>';
+ }).join('');
+ $('workInfo').textContent=build===4?'用掉一枚旗。同岛抢货时，只有你用旗就能独得货物。没到也会消耗。':build===5?'不造桥也不用旗。可以走岸路、原地等候'+(share?'，也可以借桥。':'。'):(share?'这座桥本轮双方可走，下一轮拆除。':'这座桥本轮仅自己能走，下一轮拆除。')+'本轮不能使用抢运旗。';
+ $('routeText').innerHTML='<b>'+L[here]+' → '+L[dest]+' 岛　'+(cargo[turn][dest]||0)+' 分货物</b><br>'+
+  (p.length?'确定可达　'+(p.length===1?'原地停留':p.map(i=>L[i]).join(' → ')):need.length?'需要对手架 '+need.map(w=>W[w]).join(' 或 ')+' 桥。否则留在原地，得 0 分。':'此计划无法到达。请换目标或架桥。');
+ $('commit').disabled=mustRead||(!p.length&&!need.length);
+ $('commit').textContent=mustRead?'请先分头查看情报':mode==='hot'&&!who?'锁定，交给赤帆队':'锁定计划，双方结算';
+ $('nextCargo').textContent=forecast();
+ $('caption').textContent=mode==='tutorial'&&!turn?(share?'教学首轮 · 电脑会架 A–E 桥去 E 岛。选抢运和 E 岛，锁定即可借桥截货。':'教学首轮 · 电脑会架 A–E 桥去 E 岛。私有桥不能借，沿岸去 C 岛可拿 2 分。'):(mode==='hot'?'对方的指令保密。':mode==='coop'&&turn<5?'交换情报，一起选择本轮的落脚点。':'电脑已提前锁定指令。')+(share?'点岛选目的地。黄色虚线表示需借桥的航线。':'请用自己的桥或岸路到达目的地。');
+}
+function commit(){
+ if(phase!=='choose'||$('commit').disabled)return;
+ const o=[build,dest];
+ if(mode==='hot'&&!who){
+  first=o;phase='pass';sfx('seal');$('move').hidden=true;$('sea').replaceChildren();$('pass').showModal();return;
+ }
+ const orders=who?[first,o]:[o,secret];
+ const r=resolve(pos,orders,cargo[turn],share);
+ past.push({start:pos.slice(),remaining:flags.slice(),orders,r});sfx('score');
+ for(let i=0;i<2;i++){scores[i]+=r.points[i];flags[i]-=Number(orders[i][0]===4)}
+ pos=r.end.slice();phase='result';alt=false;draw();
+}
+function result(){
+ const {start,orders,r}=past.at(-1),s=alt?!share:share;
+ const x=alt?resolve(start,orders,cargo[turn],s):r;
+ $('chartName').textContent=alt?'桥权对照　/　不改实际总分':'两队航线　/　回合复盘';
+ $('sea').innerHTML=art(s,x.end,orders,x.paths,0);
+ const t=turn===5&&!alt?scores:x.points;
+ $('outcome').textContent=(alt?'假设结果':turn===5?'终局':'本轮')+' · '+(t[0]===t[1]?'平局':t[0]>t[1]?'青帆胜':'赤帆胜');
+ $('subtitle').textContent=(turn===5&&!alt?'总分 ':'本轮 ')+t.join(' ∶ ');
+ x.points.forEach((v,i)=>{
+  const p=x.paths[i];
+  $('out'+i).innerHTML='<div class="spread '+(i?'b':'a')+'"><b>'+names[i]+'　'+action(orders[i])+'</b><b class="sum">+'+v+'</b></div><p>'+
+    (!p.length?'航线未接通，留在 '+L[start[i]]+' 岛。':(x.borrow[i]?'借用对方浮桥　':'')+p.map(j=>L[j]).join(' → ')+(p.length===1?'　原地停留':''))+'</p>';
+ });
+ const failed=x.reached.flatMap((ok,i)=>!ok&&orders[i][0]===4?[names[i]]:[]);
+ $('why').textContent=failed.length?failed.join('、')+'未能抵达，仍消耗抢运旗。落脚点相同也不参与起点争货。':x.contest?(x.points[0]||x.points[1]?'两队都到了 '+L[x.end[0]]+' 岛。只有'+names[x.points[0]?0:1]+'使用抢运旗，优先拿走这批货。':'两队同岛且抢运优先级相同，货物作废。'):x.borrow.some(Boolean)?'一队借用了对手的桥。没架桥的队伍仍可使用抢运旗。':'只有抵达目的地的队伍能拿货，沿途经过的岛不计分。';
+ $('caption').textContent=alt?'保持两队指令不变，仅切换当前轮的桥权。实际得分 '+r.points.join(' ∶ ')+'，改判为 '+x.points.join(' ∶ ')+'。':'复盘时可以切换桥权，看看原有指令在另一套规则下是否仍然有效。';
+ $('forecast').textContent=forecast();$('compare').textContent=alt?'回到实际结果':'换成'+(share?'私有桥':'公共桥')+'复盘';
+ $('next').textContent=turn===5?'再开一局':'下一轮';
+}
+function adjustConfig(){
+ const m=$('type').value;
+ const forced=['tutorial','coop'].includes(m);
+ $('schedule').disabled=forced;
+ if(forced)$('schedule').value=m==='tutorial'?'fixed':'mixed';
+ $('scheduleNote').textContent=m==='coop'?'两人同队，依次单独查看下一轮的大单和小单，再合议下令。每局货单随机。':m==='tutorial'?'首轮公开电脑的架桥目标，使用固定货单。其余轮次恢复正常对抗。':m==='hot'?'两队在同一台设备上依次提交。交接时请另一队回避。':'电脑在每轮开始前锁定计划，只参考当前局面与过往记录。';
+}
+$('type').onchange=()=>{
+ $('schedule').value=['tutorial','coop'].includes($('type').value)?'fixed':schedule;
+ adjustConfig();
+};
+let briefingStep=0,briefed=false;
+function showIntel(){
+ const step=briefingStep,role=step<2?'工程师':'领航员',big=step<2;
+ const shown=step%2===1;
+ $('intelTitle').textContent='第 '+(turn+2)+' 轮情报　'+role;
+ $('intelGuide').textContent=shown?'记住这份订单，再交接设备。':'请把设备交给'+role+'，另一名队友暂时回避。';
+ const paper=$('intelPaper');paper.hidden=!shown;paper.replaceChildren();
+ if(shown){
+  const orders=cargo[turn+1].flatMap((n,i)=>n===(big?4:2)?[L[i]+' 岛 '+n+' 分']:[]);
+  paper.append(big?'下一轮大单':'下一轮小单');
+  const b=document.createElement('b');b.textContent=orders.join('　');paper.append(b);
+ }
+ $('intelStep').textContent=!shown?'查看我的情报':big?'收起并交给领航员':'收起情报，开始讨论';
+}
+$('intel').onclick=()=>{briefingStep=0;showIntel();$('intelCard').showModal()};
+$('intelStep').onclick=()=>{
+ if(++briefingStep<4){showIntel();return}
+ $('intelPaper').replaceChildren();$('intelCard').close();briefed=true;draw();
+};
+$('intelCard').onclose=()=>{$('intelPaper').replaceChildren()};
+function config(){
+ $('type').value=mode;$('access').value=share?'shared':'locked';$('schedule').value=schedule;
+ adjustConfig();$('config').showModal();
+}
+// 只取已结束的轮次，模拟结果始终写到单独的视图。
+function simulate(j=past.length-1){
+ if(!past[j])return;
+ $('simRound').replaceChildren(...past.map((p,k)=>new Option('第 '+(k+1)+' 轮',k)));
+ $('simRound').value=String(j);$('simTeam').value='0';resetSim();
+ if(!$('counter').open)$('counter').showModal();
+}
+function resetSim(){
+ const j=Number($('simRound').value),side=Number($('simTeam').value);
+ const {orders,remaining}=past[j];
+ $('simBuild').replaceChildren(...W.map((_,i)=>{
+  const opt=new Option(bridge(i),i);
+  opt.disabled=i===4&&!remaining[side];return opt;
+ }));
+ $('simDest').replaceChildren(...cargo[j].map((v,k)=>new Option(L[k]+' 岛　'+(v?v+' 分':'无货'),k)));
+ $('simBuild').value=String(orders[side][0]);$('simDest').value=String(orders[side][1]);
+ $('simAccess').value=share?'shared':'locked';renderSim();
+}
+function renderSim(){
+ const j=Number($('simRound').value),i=Number($('simTeam').value);
+ const {start,orders,r,remaining}=past[j],moves=orders.slice();
+ moves[i]=[Number($('simBuild').value),Number($('simDest').value)];
+ const x=resolve(start,moves,cargo[j],$('simAccess').value==='shared');
+ $('simSource').textContent=names[i]+'从 '+L[start[i]]+' 岛出发，余旗 '+remaining[i]+' 枚。原计划为'+action(orders[i])+'。'+names[1-i]+'保持'+action(orders[1-i])+'。';
+ $('simScore').textContent='青帆对赤帆　'+r.points.join(' ∶ ')+'　→　'+x.points.join(' ∶ ');
+ const parts=x.paths.map((p,k)=>names[k]+'　'+(!p.length?'未抵达，留在 '+L[start[k]]:p.map(n=>L[n]).join(' → ')+(x.borrow[k]?'（借桥）':''))+'　+'+x.points[k]+' 分');
+ const outcome=x.contest?(x.points.some(Boolean)?'唯一使用抢运旗的一方优先取货。':'同岛同优先级，双方都不得分。'):'抵达货物所在岛才能得分。';
+ $('simHint').innerText=parts.join('\n')+'\n'+outcome+(moves[i][0]===4?'抢运会消耗一枚旗。':'');
+}
+$('simReset').onclick=resetSim;
+$('simRound').onchange=$('simTeam').onchange=resetSim;
+$('simBuild').onchange=$('simDest').onchange=$('simAccess').onchange=renderSim;
+$('simulate').onclick=()=>simulate();
+$('report').onclick=e=>{
+ const row=e.target.closest('[data-sim]');if(!row)return;
+ $('book').close();simulate(Number(row.dataset.sim));
+};
+function report(){
+ const rows=past.map(({orders,r},j)=>'<tr><td>'+(j+1)+'</td>'+orders.map((a,i)=>'<td>'+action(a)+(r.borrow[i]?' 借':!r.reached[i]?' 失':'')+'</td>').join('')+'<td>'+r.points.join(' ∶ ')+'</td><td><button data-sim="'+j+'">推演</button></td></tr>');
+ $('report').innerHTML=rows.length?'<table><thead><tr><th>轮</th><th>青帆</th><th>赤帆</th><th>本轮</th><th>复盘</th></tr></thead><tbody>'+rows.join('')+'</tbody></table><p>“借”表示没有对手的桥就不能抵达，“失”表示航线未接通。</p>':'<p>完成第一轮后即可查看。</p>';
+ $('export').disabled=!past.length;$('book').showModal();
+}
+function csv(){
+ const rows=[['mode','public','round','team','origin','action','target','arrived','borrowed','contested','points','alternate_points','schedule','cargo_A_to_H','flags_before','flags_after']];
+ past.forEach(({start,orders,r,remaining},j)=>{
+  const other=resolve(start,orders,cargo[j],!share);
+  orders.forEach(([m,t],i)=>rows.push([mode,+share,j+1,i?'red':'green',L[start[i]],m<4?L[m]+L[m+4]:m===4?'flag':'hold',L[t],+r.reached[i],+r.borrow[i],+r.contest,r.points[i],other.points[i],schedule,cargo[j].join('-'),remaining[i],remaining[i]-Number(m===4)]));
+ });
+ return rows.map(r=>r.join(',')).join('\r\n');
+}
+$('export').onclick=()=>{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv()],{type:'text/csv'}));a.download='bridge-'+Date.now()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+};
+function choose(e){
+ const el=e.target.closest('[data-port],[data-place],[data-w]');if(!el||el.disabled||phase!=='choose')return;
+ if(el.dataset.w!=null)build=Number(el.dataset.w);else dest=Number(el.dataset.port??el.dataset.place);
+ const sel=el.dataset.w!=null?'[data-w="'+build+'"]':el.dataset.place!=null?'[data-place="'+dest+'"]':'[data-port="'+dest+'"]';
+ sfx('press');draw();if(e.type==='keydown'||!e.detail)document.querySelector(sel)?.focus({preventScroll:true});
+}
+$('works').onclick=choose;$('ports').onclick=choose;$('sea').onclick=choose;
+$('sea').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();choose(e)}};
+$('commit').onclick=commit;$('compare').onclick=()=>{alt=!alt;draw()};
+$('next').onclick=()=>{if(turn===5)return config();turn++;prepare();if(matchMedia('(max-width:780px)').matches)window.scrollTo(0,0)};
+$('guideBtn').onclick=()=>$('guide').showModal();
+$('newBtn').onclick=config;$('ruleBtn').onclick=config;$('bookBtn').onclick=report;
+$('restart').onclick=()=>{adjustConfig();schedule=$('schedule').value;mode=$('type').value;share=$('access').value==='shared';$('config').close();start();window.scrollTo(0,0)};
+$('pass').oncancel=e=>e.preventDefault();
+$('ready').onclick=()=>{$('pass').close();plan(1);window.scrollTo(0,0)};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
+start();
+</script>
+</html>
