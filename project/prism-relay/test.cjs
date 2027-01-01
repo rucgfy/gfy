@@ -6,7 +6,7 @@ const path=require('node:path');
 const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
 const rules=html.match(/<script id="rules">([\s\S]+?)<\/script>/)[1];
 const bot=html.match(/function pickBot\(actions,history\)\{[\s\S]*?\n\}/)[0];
-const {Optics,Blueprints,pickBot}=new Function(rules+'\nconst add=a=>a.reduce((n,v)=>n+v,0);\n'+bot+'\nreturn {Optics,Blueprints,pickBot}')();
+const {Optics,Blueprints,pickBot,Lessons}=new Function(rules+'\nconst add=a=>a.reduce((n,v)=>n+v,0);\n'+bot+'\nreturn {Optics,Blueprints,pickBot,Lessons}')();
 const {pack,unpack,inspect}=Blueprints;
 assert.deepEqual(Optics.maps,JSON.parse(fs.readFileSync(path.join(__dirname,'maps.json'),'utf8')).maps);
 for(const bad of ['','PR1-0-'+'.'.repeat(35),'PR1-2-'+'.'.repeat(36),'PR1-2-'+'.'.repeat(34)+'?', 'PR1-5-<b>'])assert.equal(unpack(bad),null);
@@ -47,3 +47,36 @@ for(const map of Optics.maps){
  }
 }
 console.log('PASS: editor codes, 5 maps, 2 scoring rules, %d move pairs and %d CPU choices.',pairs,ai);
+
+// Check real solutions, including the reserve requirement and the third lesson's counterplay.
+const solutions=[{2:1,16:1},{2:1,16:3},{20:4,34:2}];
+for(const [index,task] of Lessons.tasks.entries()){
+ const defense=task.enemy?1:-1;
+ assert.equal(Lessons.evaluate(index,task.tiles,-1).solved,false);
+ const answer=solutions[index],result=Lessons.evaluate(index,answer,defense);
+ assert(result.solved);
+ assert.equal(result.spent,task.limit);
+ assert.deepEqual(result.scores,[[0,5,5],[2,3,5],[6,3,3]][index]);
+ const pool=Optics.options(task.map,1);
+ assert(pool.some(({tiles})=>Lessons.evaluate(index,tiles,defense).solved));
+ for(const {tiles} of pool){
+  const actual=Lessons.evaluate(index,tiles,defense);
+  if(!actual.solved)continue;
+  assert(actual.spent<=task.limit);
+  for(const g of [0,1,2]){
+   const [mine,theirs]=Optics.settle({points:actual.points,guard:defense},{points:task.enemy||[0,0,0],guard:g});
+   assert.equal(mine,actual.scores[g]);assert.equal(theirs,0);
+   if(index)assert(mine>=index+1);
+  }
+ }
+}
+assert(!Lessons.evaluate(1,{...solutions[1],0:1},-1).solved);
+for(const g of [-1,0,2])assert(!Lessons.evaluate(2,solutions[2],g).solved);
+console.log('PASS: 3 challenges, solution scans and all counter-blocks.');
+
+const recorded={sides:[{points:[3,2,0],guard:-1},{points:[0,0,6],guard:1}]};
+const snapshot=JSON.stringify(recorded);
+assert.deepEqual(Optics.replayStats(recorded,0),{guard:1,blocked:2,earned:3,alternatives:[2,3,5]});
+assert.deepEqual(Optics.replayStats(recorded,1),{guard:-1,blocked:0,earned:6,alternatives:[]});
+assert.equal(JSON.stringify(recorded),snapshot);
+console.log('PASS: replay scoring with and without defense.');

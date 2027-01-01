@@ -19,6 +19,31 @@ assert.deepEqual(resolve([2,6],[[5,2],[5,2]],cargo[0],true).points,[2,0]);
 assert.deepEqual(resolve([0,0],[[4,2],[4,2]],cargo[0],true).points,[0,0]);
 assert.deepEqual(resolve([0,0],[[0,4],[0,4]],cargo[0],true).end,[4,4]);
 assert(!acts(0).some(([w])=>w===4));
+// Check every build/destination pair, including moves the UI must reject.
+const {trials,evaluateTrial}=Coast;
+assert.equal(trials.length,3);
+const originalPuzzles=JSON.stringify(trials);
+for(const [i,p] of trials.entries()){
+ const winners=[];
+ for(const move of acts(1)){
+  const trial=evaluateTrial(p,move);
+  const [w,t]=move;
+  if((w===4&&!p.flags)||inspectRoute(p.start[0],t,w,p.shared).status==='blocked'){
+   assert.equal(trial,null);continue;
+  }
+  const results=p.red.map(red=>resolve(p.start,[move,red],p.prices,p.shared));
+  assert.deepEqual(trial.rows,results);
+  assert.equal(trial.won,results.every(r=>r.points[0]>=r.points[1]+p.lead));
+  if(trial.won)winners.push(move);
+ }
+ assert.deepEqual(winners,[[[4,4],[1,5],[1,4]][i]],p.title);
+}
+assert.equal(JSON.stringify(trials),originalPuzzles);
+assert.equal(evaluateTrial(trials[1],[4,5]),null);
+assert.equal(evaluateTrial(trials[1],[5,5]),null);
+assert.deepEqual(evaluateTrial(trials[2],[0,4]).rows.map(x=>x.points),[[0,4],[4,2]]);
+assert.deepEqual(evaluateTrial(trials[2],[1,4]).rows.map(x=>x.points),[[4,0],[4,2]]);
+console.log('PASS: 3 unique tactical solutions across 144 inputs, including both final-round branches.');
 for(const shared of [false,true]){
  for(let s=0;s<8;s++)for(let t=0;t<8;t++)for(let m=0;m<6;m++){
   const {status,need}=inspectRoute(s,t,m,shared);
@@ -57,3 +82,16 @@ try{
  }
 }finally{Math.random=originalRandom}
 console.log('PASS: bridge ownership, route previews, contested cargo, 100 seeded six-round games.');
+
+// The largest single-round swing is calculated at the recorded starting positions.
+const demoOrders=[[4,4],[0,4]],demo={start:[0,0],orders:demoOrders,r:resolve([0,0],demoOrders,cargo[0],true)};
+const snap=JSON.stringify(demo),view=Coast.voyage([demo],[cargo[0]],true);
+assert.deepEqual(view.key,{j:0,change:8,actual:[4,0],alternate:[0,4]});
+assert.deepEqual(view.teams[0],{flags:1,won:1,borrowed:1,misses:0});
+assert.equal(JSON.stringify(demo),snap);
+const silent=[[4,4],[5,2]];
+const noBridge=Coast.voyage([{start:[0,0],orders:silent,r:resolve([0,0],silent,cargo[0],true)}],cargo,true);
+assert.equal(noBridge.key,null);
+assert.deepEqual(noBridge.teams[0],{flags:1,won:0,borrowed:0,misses:1});
+assert.equal(Coast.voyage([],[],false).key,null);
+console.log('PASS: bridge access comparison, flag wins and failed crossings.');
