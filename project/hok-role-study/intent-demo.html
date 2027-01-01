@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>开龙前五秒 · 五路协作信号交互原型</title>
+<style>
+*{box-sizing:border-box}
+:root{--blue:#142c43;--ink:#16334a;--green:#006860;--muted:#506777;--line:#cfdee5;--pale:#e3f3f0;--warm:#934326}
+body{margin:0;background:#f2f6f7;color:var(--ink);font:15px/1.55 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+button{appearance:none;cursor:pointer;color:inherit;font:inherit;background:white;border:1px solid var(--line);border-radius:8px;min-height:41px;touch-action:manipulation;transition:background .15s,border-color .15s}
+button:hover:not(:disabled){border-color:var(--green);background:#f1f9f8}
+button:focus-visible{outline:3px solid #f8a444;outline-offset:3px}
+button:disabled{cursor:default}
+button[hidden],[hidden]{display:none!important}
+svg{display:block}
+main{max-width:1156px;margin:auto;padding:30px 26px 18px}
+.byline,.topline,.tools,.clock,.scenario,.foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.byline{color:var(--muted);font-size:13px;letter-spacing:.08em;border-bottom:1px solid var(--line);padding-bottom:13px}
+.byline strong,.cap{color:var(--green)}
+.byline strong:before{display:inline-block;content:"";width:18px;height:10px;border:solid currentColor;border-width:3px 0;margin-right:9px;vertical-align:-1px;transform:skew(-25deg)}
+.topline{margin:20px 0 22px}
+h1,h2,p{margin:0}
+h1{color:var(--blue);font-size:clamp(29px,3.6vw,42px);letter-spacing:.02em;line-height:1.32;margin-bottom:5px}
+.sub{color:var(--muted);font-size:15px}
+.reset{display:flex;gap:7px;align-items:center;justify-content:center;flex-shrink:0;background:transparent;font-size:14px;padding:0 15px}
+.layout{display:grid;grid-template-columns:minmax(0,1.53fr) minmax(344px,1fr);gap:18px;align-items:stretch}
+.left,.right{border:1px solid var(--line);border-radius:14px;background:white;overflow:hidden}
+.left{display:flex;flex-direction:column}
+.board{position:relative;isolation:isolate;background:#15334b;aspect-ratio:640/423;overflow:hidden}
+.board>svg{width:100%;height:100%;position:absolute;inset:0;z-index:-1}
+.place{font-size:20px;fill:#b5d0db;letter-spacing:3px}
+.pin,.pit{position:absolute;transform:translate(-50%,-50%);border-radius:30px;display:flex;align-items:center;justify-content:center}
+.pin{white-space:nowrap;padding:5px 9px;gap:6px;min-width:12%;height:auto;min-height:34px;font-size:clamp(12px,1.36vw,15px);color:#f6fbff;background:#193e55;border-color:#7198ad;font-weight:600;line-height:1.25;box-shadow:0 2px 6px #091b2b55}
+.pin:before{content:"";width:7px;height:7px;background:#b4d3df;border-radius:50%}
+.pin[aria-pressed=true]{outline:2px solid #66e3d3;outline-offset:3px}
+.pin[aria-pressed=true]:before{background:#66e3d3}
+.pin:hover:not(:disabled){background:#22526b;border-color:#96e2db}
+.pin[data-action]::after{content:attr(data-action);position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);font-size:.92em;padding:3px 8px;border-radius:5px;background:#c7f5e9;color:#0a504a;white-space:nowrap}
+.pin.owner::after{background:#ffe1ac;color:#6f3c18}
+.pin:focus-visible,.pit:focus-visible{outline:3px solid #ffbd64;outline-offset:4px}
+.pit{top:49.5%;left:50%;flex-direction:column;min-height:unset;min-width:0;width:20%;aspect-ratio:1;padding:0;gap:1px;color:#113645;background:#a6efe2;border:2px solid #f1fffc;border-radius:50%;box-shadow:0 0 0 6px #6fcdbf33,0 4px 15px #001a28aa}
+.pit:hover:not(:disabled){background:#d7fff5;border-color:#fff}
+.pit b{font-size:clamp(14px,1.9vw,23px);line-height:1.25;letter-spacing:.025em;font-variant-numeric:tabular-nums}
+.pit small{font-size:clamp(10px,1.2vw,14px);font-weight:600}
+.pit:disabled{background:#ffdfa7;border-color:#fff4dc;color:#693c18}
+#contact{position:absolute;left:69%;top:43.5%;transform:translate(-50%,-50%);border-radius:6px;padding:3px 6px;background:#994023;color:#fff3e8;border:1px solid #ffba84;font-weight:700;font-size:clamp(11px,1.15vw,14px);white-space:nowrap}
+.scenario{padding:16px 18px;flex:1;min-height:88px}
+.scenario p{font-size:13px;color:var(--muted);margin-top:3px}
+.scenario button{flex-shrink:0;font-weight:600;color:var(--warm);background:#fff7f2;border:1px solid #debba6;padding:0 12px;font-size:14px}
+.scenario button[aria-pressed=true]{color:#fff;background:var(--warm)}
+.right{padding:20px 21px;display:flex;flex-direction:column;gap:16px}
+.cap{font-size:13px;font-weight:700;letter-spacing:.06em}
+.clock{align-items:baseline}
+.clock b{font:700 25px/1.2 Arial,sans-serif;font-variant-numeric:tabular-nums;color:var(--blue)}
+.clock b small{font:500 13px "Microsoft YaHei",sans-serif;margin-left:4px}
+.bar{margin-top:8px;background:#e4edf0;height:5px;border-radius:5px;overflow:hidden}
+#fill{background:var(--green);height:100%;width:100%}
+.roles{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:8px}
+.roles button{padding:0 1px;min-height:38px;font-size:14px}
+.roles button[aria-pressed=true],.choices button[aria-pressed=true]{color:white;background:var(--green);border-color:var(--green)}
+.roles button.owner{box-shadow:inset 0 -3px 0 #f4ac53}
+.message{padding:13px 14px;background:#eff6f7;border-radius:8px;min-height:89px}
+.message strong{display:block;font-size:16px;color:var(--blue)}
+.message p{color:#405e70;font-size:13.5px;margin-top:4px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.choices button{font-weight:700;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;padding:4px}
+.choices svg,.reset svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:19px;height:19px}
+.choices button[aria-pressed=true]::after{content:"✓";font-weight:400}
+.primary{min-height:47px;width:100%;background:var(--green);color:white;font-weight:700;border-color:var(--green)}
+.primary:hover:not(:disabled){background:#00534c;color:white}
+.primary.cancel{background:#fff5ec;color:var(--warm);border-color:#e6b99c}
+.primary.cancel:hover:not(:disabled){background:#ffe8d6;color:var(--warm)}
+.help{color:var(--muted);font-size:13px;margin-top:8px}
+.tools{margin-top:auto;border-top:1px solid var(--line);padding-top:12px;gap:8px;font-size:13px}
+.tools span{margin-right:auto;color:var(--muted)}
+.tools button{min-height:36px;padding:0 11px;font-weight:600}
+.tools button:disabled{color:#6c7f8c;background:#f3f6f7}
+.foot{align-items:flex-start;margin:20px 0 6px;font-size:13px;color:var(--muted)}
+.foot strong{color:var(--blue);margin-right:7px}
+.foot p:last-child{white-space:nowrap}
+@media(max-width:900px){
+  main{padding:18px 15px}.layout{gap:12px;grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr)}
+  .right{padding:16px 14px;gap:13px}.pin{font-size:13px}.scenario{padding:14px;flex-direction:column;align-items:start;justify-content:center}
+  .foot{display:block}.foot p:last-child{margin-top:4px}
+}
+@media(max-width:755px){
+  main{max-width:570px;padding:14px 12px}.byline{font-size:12px;padding-bottom:9px;letter-spacing:.03em}
+  .layout{display:flex;flex-direction:column;gap:10px}.topline{margin:12px 0 14px;align-items:start}
+  .sub{font-size:13px;max-width:33em}.reset{min-height:34px;font-size:13px;padding:0 10px;margin-top:2px}
+  .pin{min-height:28px;font-size:12px;padding:3px 7px;gap:4px}.pin::before{width:5px;height:5px}
+  .scenario{flex-direction:row;align-items:center;justify-content:space-between;min-height:64px;padding:10px 13px;gap:9px}
+  .scenario strong{font-size:14px}.scenario p{font-size:12px;margin-top:1px}.scenario button{padding:0 7px;font-size:13px;min-height:36px}
+  .right{gap:10px;padding:13px}.clock b{font-size:20px}.bar{margin-top:5px}.roles{margin-top:5px}
+  .message{min-height:unset;padding:9px 11px}.message strong{font-size:15px}.message p{font-size:13px}.help{font-size:12px;margin-top:5px}
+  .tools{padding-top:10px}.choices button{min-height:40px}.foot{font-size:12px;margin-top:12px}.primary{min-height:42px}
+}
+@media(max-width:373px){.roles button{font-size:12px}.tools button{padding:0 6px}.tools{font-size:12px}.pin{font-size:11px}#contact{font-size:10px;padding:2px 3px}.byline strong:before{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="byline"><strong>五路协作信号</strong><span>高福玉　交互原型</span></div>
+  <div class="topline">
+    <div><h1>开龙前五秒</h1><p class="sub">扮演五个位置，试一次从准备打龙到临时接团的沟通。</p></div>
+    <button class="reset" id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>重置</button>
+  </div>
+</header>
+<div class="layout">
+  <section class="left" aria-label="河道战术示意图">
+    <div class="board">
+      <svg viewBox="0 0 640 423" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#95bcd6" stroke-opacity=".11"/></pattern>
+          <pattern id="reeds" width="13" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M2 0v9M8 4v10" fill="none" stroke="#8bcdbc" stroke-width="2.3" stroke-opacity=".48"/></pattern>
+          <linearGradient id="river" x2="1" y2="1"><stop stop-color="#165368"/><stop offset=".57" stop-color="#17737a"/><stop offset="1" stop-color="#175066"/></linearGradient>
+        </defs>
+        <path fill="#183649" d="M0 0h640v423H0z"/>
+        <path fill="url(#grid)" d="M0 0h640v423H0z"/>
+        <g fill="none" stroke="#304f61" stroke-width="31">
+          <path d="M-20 68H112Q143 68 162 98L216 191M507 386L562 340Q582 318 667 314M-20 208L182 208M448 185L622-16"/>
+        </g>
+        <g fill="none" stroke="#abc4d3" stroke-opacity=".48" stroke-dasharray="9 10" stroke-width="2">
+          <path d="M-20 68H112Q143 68 162 98L216 191M507 386L562 340Q582 318 667 314M-20 208L182 208M448 185L622-16"/>
+        </g>
+        <path d="M100-20C151 142 287 99 283 212S510 265 549 454" fill="none" stroke="#42878c" stroke-width="111"/>
+        <path d="M100-20C151 142 287 99 283 212S510 265 549 454" fill="none" stroke="url(#river)" stroke-width="106"/>
+        <g stroke="#8ddbd2" fill="none" opacity=".47" stroke-width="2" stroke-linecap="round">
+          <path d="M100 7q10 22 31 42M92 41q13 22 26 31M166 75l54 22M174 131l27 13M405 283q25 9 53 30M463 299q18 5 28 23M498 368q8 13 12 26M540 369q13 21 16 40"/>
+        </g>
+        <g fill="#294e5b" stroke="#4d7580" stroke-width="2">
+          <path d="M0 126l29-13 45 14 15 36-23 13H0zM0 278l40-25h55l24 47-29 26H0zM116 415l3-57 53-68 26 19-33 70v44zM202 29l32-19 64 20-2 39-37 5-54-15zM354 83l-7-54 19-29h114l-65 73zM504 226l33-28 61 9 42 43v25l-83-3zM592 410l10-54 38 1v66h-49z"/>
+        </g>
+        <g fill="url(#reeds)" stroke="#6cb0a6" stroke-width="1">
+          <path d="M137 261l23-16 45-1 22 31-19 22-46-17zM392 141l30-35 43-11-11 30-35 33zM305 328l25-18 55 19 8 28-71-7zM504 27l21-25h67l-48 37z"/>
+        </g>
+        <g fill="none" stroke-linecap="round">
+          <path d="M397 264a94 94 0 1 1 13-84" stroke="#0b2c42" stroke-width="23"/>
+          <path d="M397 264a94 94 0 1 1 13-84" stroke="#7fb6bf" stroke-width="14"/>
+          <path d="M397 264a94 94 0 1 1 13-84" stroke="#365f70" stroke-width="10"/>
+        </g>
+        <circle cx="320" cy="209" r="78" stroke="#b6ebe0" stroke-width="1.5" stroke-dasharray="4 6" fill="#15384b"/>
+        <g class="place"><text x="18" y="33">边线</text><text x="305" y="90">龙坑</text><text x="462" y="242">河口</text><text x="371" y="398">河道</text></g>
+      </svg>
+      <div id="pins" role="group" aria-label="从地图切换操作位置"></div>
+      <button class="pit" id="pit"><b id="pitTitle">点龙坑</b><small id="pitSub">发起准备</small></button>
+      <span id="contact" hidden>交火</span>
+    </div>
+    <div class="scenario">
+      <div><strong id="sceneTitle">河口暂时平静</strong><p id="sceneText">发出信号后，模拟队友在入口遭遇对手。</p></div>
+      <button id="event" aria-pressed="false">模拟交火</button>
+    </div>
+  </section>
+  <section class="right" aria-label="信号控制台">
+    <div>
+      <div class="clock"><strong class="cap" id="phase">准备发起</strong><b><span id="time">5.0</span><small>秒</small></b></div>
+      <div class="bar" aria-hidden="true"><div id="fill"></div></div>
+    </div>
+    <div><h2 class="cap" id="switchLabel">当前操作位置</h2><div class="roles" id="roles" role="group" aria-labelledby="switchLabel"></div></div>
+    <div class="message" role="status" aria-atomic="true"><strong id="message"></strong><p id="detail"></p></div>
+    <div>
+      <div class="choices" id="choices" role="group" aria-label="回应意图" hidden>
+        <button><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 17 7-6 7 6M5 10l7-6 7 6"/></svg>先推线</button>
+        <button><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v7q0 5-8 9-8-4-8-9zM8 11h8"/></svg>我封路</button>
+        <button><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6l4 2"/></svg>等我到</button>
+        <button><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 16-16-6 1M20 4l-1 6M4 4l16 16M4 4l1 6M4 4l6 1"/></svg>先接团</button>
+      </div>
+      <button class="primary" id="action"></button>
+      <p class="help" id="help"></p>
+    </div>
+    <div class="tools"><span id="clockMode">默认手动计时</span><button id="step" disabled>推进 1 秒</button><button id="play" disabled>实时播放</button></div>
+  </section>
+</div>
+<footer class="foot"><p><strong>设计边界</strong>只展示己方意图与已知交火。信号不限制开龙，不提供敌方视野，也不改变技能或收益。</p><p>单人演示 · 未接入实战</p></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const roles=['对抗路','打野','中路','发育路','游走'];
+const coords=[[14,18],[36,80],[13,47],[85,74],[81,22]];
+const moves=Array.from($('choices').querySelectorAll('button'));
+const duration=5000;
+const pins=[],tabs=[];
+let user,owner,signals,status,elapsed,running,since,frame,contact;
+
+// Phase transitions clear all team intentions. The visible encounter is independent.
+function clearSignal(next){
+  cancelAnimationFrame(frame);
+  status=next;owner=null;signals=roles.map(()=>null);
+  elapsed=next==='expired'?duration:0;
+  running=false;
+}
+function reset(){
+  user=1;contact=false;clearSignal('ready');render();
+}
+function refreshClock(){
+  const seconds=(Math.ceil((duration-elapsed)/100)/10).toFixed(1);
+  $('time').textContent=seconds;
+  $('fill').style.width=(100-100*elapsed/duration)+'%';
+  if(status==='open') $('pitTitle').textContent=seconds+' 秒';
+}
+function updateTimer(){
+  if(!running)return;
+  const now=performance.now();
+  elapsed=Math.min(duration,elapsed+now-since);since=now;
+  if(elapsed>=duration){clearSignal('expired');render()}
+}
+function tick(){
+  updateTimer();
+  if(running){refreshClock();frame=requestAnimationFrame(tick)}
+}
+function choose(i){
+  updateTimer();user=i;render();
+}
+function start(){
+  if(status==='open')return;
+  clearSignal('open');owner=user;
+  // Hand the controls to a teammate so the user can try replying immediately.
+  user=owner===4?2:4;
+  render();
+}
+function respond(i){
+  updateTimer();
+  if(status!=='open'||user===owner)return;
+  signals[user]=moves[i].textContent.trim();
+  render();
+}
+function render(){
+  const active=status==='open',initiator=active&&user===owner;
+  const who=roles[user],from=roles[owner],answer=signals[user];
+  const count=signals.filter(Boolean).length;
+  $('phase').textContent=active?from+'发起 · '+count+'/4 已回应':({ready:'准备发起',expired:'回应已到期',cancelled:'发起人已撤回'})[status];
+  $('pit').disabled=active;
+  $('pitTitle').textContent='点龙坑';
+  $('pitSub').textContent=active?'回应中':'发起准备';
+  for(const [i,name] of roles.entries()){
+    const tag=i===owner?'发起人':signals[i];
+    for(const el of [pins[i],tabs[i]]){
+      el.setAttribute('aria-pressed',String(i===user));
+      el.classList.toggle('owner',i===owner);
+      el.setAttribute('aria-label',name+(tag?'，'+tag:''));
+    }
+    if(tag)pins[i].dataset.action=tag;
+    else delete pins[i].dataset.action;
+  }
+  $('action').hidden=active&&!initiator;
+  $('action').classList.toggle('cancel',initiator);
+  $('action').textContent=initiator?'撤回本轮信号':who+'发起开龙准备';
+  $('choices').hidden=!active||initiator;
+  moves.forEach(b=>b.setAttribute('aria-pressed',String(answer===b.textContent.trim())));
+  let heading,description,help;
+  if(!active){
+    if(status==='expired'){
+      heading='5 秒结束，旧标记已清空';
+      description='队伍仍可随时开龙或接团。新的交战需要重新发起信号。';
+    }else if(status==='cancelled'){
+      heading='发起人已撤回，队友回应同步清空';
+      description='队伍可以重新选择时机，任何位置都能发起下一轮。';
+    }else{
+      heading='先用'+who+'点选龙坑';
+      description='随后切到'+(user===4?'中路':'游走')+'视角。试着回应“我封路”，再模拟交火并改选“先接团”。';
+    }
+    help='发起后默认暂停，方便一人切换五个位置。';
+  }else if(initiator){
+    heading=who+'是本轮发起人';
+    description='队友能提议先接团。只有你能撤回准备信号，撤回会同时清空本轮回应。';
+    help='切换到任一队友可以继续回应。';
+  }else{
+    heading=answer?who+'已回应“'+answer+'”':'用'+who+'回应'+from;
+    description=contact&&answer!=='先接团'?'河口交火。可以改选“先接团”，提醒队友先处理正面威胁。':answer==='先接团'?'接团建议已显示。切回'+from+'可撤回本轮准备，也可以保留信号。':answer?'点击其他意图可直接改选，也可以切到其他位置补充分工。':'选一项意图，队友会在地图上看到。计时结束前可随时改选。';
+    help='切回'+from+'可撤回。5 秒到期后全部意图自动清空。';
+  }
+  $('message').textContent=heading;$('detail').textContent=description;$('help').textContent=help;
+  $('contact').hidden=!contact;
+  $('event').textContent=contact?'结束交火':'模拟交火';
+  $('event').setAttribute('aria-pressed',String(contact));
+  $('sceneTitle').textContent=contact?'队友报告河口交火':'河口暂时平静';
+  $('sceneText').textContent=contact?'对手抢先接触我方前排。是否接团由队友决定。':'发出信号后，模拟队友在入口遭遇对手。';
+  $('step').disabled=!active||running;
+  $('play').disabled=!active;
+  $('play').textContent=running?'暂停计时':'实时播放';
+  $('clockMode').textContent=running?'实时计时':active?'计时已暂停':'默认手动计时';
+  refreshClock();
+}
+roles.forEach((name,i)=>{
+  for(const type of ['pins','roles']){
+    const el=document.createElement('button');
+    el.type='button';el.textContent=name;
+    if(type==='pins'){
+      el.className='pin';el.style.left=coords[i][0]+'%';el.style.top=coords[i][1]+'%';pins.push(el);
+    }else tabs.push(el);
+    el.addEventListener('click',()=>choose(i));$(type).appendChild(el);
+  }
+});
+moves.forEach((b,i)=>b.addEventListener('click',()=>respond(i)));
+$('pit').addEventListener('click',start);
+$('action').addEventListener('click',()=>{
+  if(status!=='open'){start();return}
+  updateTimer();
+  if(status==='open'&&owner===user){clearSignal('cancelled');render()}
+});
+$('event').addEventListener('click',()=>{updateTimer();contact=!contact;render()});
+$('step').addEventListener('click',()=>{
+  if(running||status!=='open')return;
+  elapsed+=1000;
+  if(elapsed>=duration)clearSignal('expired');
+  render();
+});
+$('play').addEventListener('click',()=>{
+  updateTimer();
+  if(status!=='open')return;
+  running=!running;
+  if(running){since=performance.now();frame=requestAnimationFrame(tick)}
+  else cancelAnimationFrame(frame);
+  render();
+});
+$('reset').addEventListener('click',reset);
+reset();
+</script>
+</body>
+</html>
