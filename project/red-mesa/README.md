@@ -1,12 +1,29 @@
 # 赤峡哨站 · Red Mesa 07
 
-**信标行动 2.0**　|　单人射击　·　第一人称与越肩视角　·　Windows 离线试玩　·　Unity 2022.3 LTS 工程
+**信标行动 2.1**　|　单人射击　·　第一人称与越肩视角　·　Windows 离线试玩　·　Unity 2022.3 LTS 工程
 
 先清掉无人机再进圈，还是在交叉火力下抢点？每波无伤通过能多拿 300 分。信标点亮时，场上每留一架敌机就多拿 50 分。
 
-**[下载 Windows 试玩包](https://github.com/rucgfy/gfy/releases/download/red-mesa-v2.0.0/RedMesa-2.0-Windows.zip)**　·　[52 秒战斗演示 MP4](https://github.com/rucgfy/gfy/releases/download/red-mesa-v2.0.0/RedMesa-2.0-Gameplay.mp4)　·　[完整工程与试玩包](https://github.com/rucgfy/gfy/releases/download/red-mesa-v2.0.0/RedMesa-2.0-Complete.zip)　·　[操作与编辑器入门](先读我.md)
+**[下载 Windows 试玩包](https://github.com/rucgfy/gfy/releases/download/red-mesa-v2.1.0/RedMesa-2.1-Windows.zip)**　·　[63 秒战斗演示 MP4](https://github.com/rucgfy/gfy/releases/download/red-mesa-v2.1.0/RedMesa-2.1-Gameplay.mp4)　·　[完整工程与试玩包](https://github.com/rucgfy/gfy/releases/download/red-mesa-v2.1.0/RedMesa-2.1-Complete.zip)　·　[操作与编辑器入门](先读我.md)
 
-[![第三波，信标占领 74%，空袭还剩 1.6 秒。](Preview/Danger.png)](https://github.com/rucgfy/gfy/releases/download/red-mesa-v2.0.0/RedMesa-2.0-Gameplay.mp4)
+[![哨站战场、占领目标与独立备弹显示](Preview/Outpost.png)](https://github.com/rucgfy/gfy/releases/download/red-mesa-v2.1.0/RedMesa-2.1-Gameplay.mp4)
+
+## 2.1 更新
+
+**转身和细瞄分开处理。** 缓慢移动时保留选定的平滑，快速甩动时逐渐减弱平滑，高速时直接使用当帧位移。Windows 版批量读取鼠标位移，战斗中按 **F3** 查看帧率、帧时间 P95 和输入状态。
+
+| 标准难度 | 2.0 | 2.1 |
+| --- | --- | --- |
+| 侦察机生命值 | 82 | 140 |
+| 常规射击间隔 | 3.37 秒 | 1.65 秒 |
+| 侦察机单发伤害 | 11 | 19 |
+| 掩体 | 8 处 | 4 处 |
+| 步枪、霰弹、狙击初始弹匣 | 24、6、4 发 | 16、4、3 发 |
+| 三把枪的初始备弹 | 无限 | 32、8、6 发 |
+
+标准与精英难度的敌人会预判移动。三枪全部耗尽，每波第一次自动申请补给，4 秒后获得 6 发步枪弹，之后需按 R 呼叫。新一波开始会补满弹匣和备弹。
+
+[查看 2.1 更新记录](https://github.com/rucgfy/gfy/releases/tag/red-mesa-v2.1.0)　·　[下载上一个版本 2.0](https://github.com/rucgfy/gfy/releases/tag/red-mesa-v2.0.0)
 
 ## 试一局
 
@@ -33,6 +50,6 @@
 
 ## 验证范围
 
-Windows 版通过 378 项自动检查，覆盖三档难度、不同帧率、武器切换、冲刺、遮挡、视角和存档。视频由[测试程序](Tools/RoutePilot.cs)驱动，使用游戏实际渲染和音效。程序能读取敌机位置，演示成绩不能代表真人水平。
+Windows 版通过 485 项自动检查，包含 30 至 240 帧下的模拟甩枪反向与急停，覆盖三档难度、不同帧率、武器切换、冲刺、遮挡、视角和存档。视频由[测试程序](Tools/RoutePilot.cs)驱动，使用游戏实际渲染和音效。程序能读取敌机位置，演示成绩不能代表真人水平。
 
 Unity 工程通过结构校验和 C# 编译检查。受测试环境的许可证限制，尚未在 Unity 编辑器内验证场景导入、Play 和正式打包。可下载的 Windows 程序为独立编译版本。

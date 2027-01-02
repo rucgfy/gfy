@@ -85,6 +85,14 @@ namespace RedMesa
         public V Apply(float x,float y,float seconds,float ms)
         {
             V incoming=new V(x,y,0);
+            // Preserve the selected damping for small corrections. At flick
+            // speeds phase lag is more visible than noise. Reduce the delay
+            // smoothly between 60 and 420 degrees/s. Always pay back the
+            // outstanding motion, so a flick never changes the cm/turn.
+            if(ms>0&&seconds>0){
+                float f=M.Clamp((incoming.Length/seconds/M.Deg-60f)/360f);
+                ms*=1-f*f*(3-2*f);
+            }
             if(ms<=0||seconds<=0){V whole=incoming+tail;tail=V.Zero;return whole;}
             float t=seconds*1000/ms;
             float decay=(float)Math.Exp(-t);

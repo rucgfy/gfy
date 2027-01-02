@@ -86,12 +86,12 @@ namespace RedMesa.Tests
             g.Act(Command.Difficulty);Expect(g.difficulty==2,"difficulty");
             g.Act(Command.Accept);Expect(g.bots.Count==4&&g.hp==100,"start");
             g.Tick(.016f,new Controls{shooting=true});
-            Expect(g.ammo==23&&g.shots==1&&g.hits==1,"initial reticle ray");
+            Expect(g.ammo==15&&g.shots==1&&g.hits==1,"initial reticle ray");
             g.Act(Command.Pause);float before=g.time;Idle(g,60);
             Expect(before==g.time&&g.mode==Mode.Pause,"pause freezes simulation");
             g.Act(Command.Accept);g.Tick(.01f,new Controls{reload=true});
             Expect(g.reload>0,"reload starts");Idle(g,90);
-            Expect(g.ammo==24&&g.reload==0,"reload completes");
+            Expect(g.ammo==16&&g.reload==0,"reload completes");
             g.Tick(.01f,new Controls{jump=true});
             Expect(g.player.y>g.spawn.y,"jump");
             Idle(g,60);Expect(g.player.y==g.spawn.y,"landing");
@@ -107,9 +107,9 @@ namespace RedMesa.Tests
             g.Start();g.bots.Clear();
             g.bots.Add(new Bot{p=new V(0,2,10),anchor=new V(0,2,10),hp=2000,size=1,cooldown=200});
             g.yaw=M.Pi;
-            for(int i=0;i<178;i++)g.Tick(1/60f,new Controls{shooting=true});
+            for(int i=0;i<125;i++)g.Tick(1/60f,new Controls{shooting=true});
             Expect(g.reload>0&&g.ammo==0,"automatic reload");
-            Idle(g,90);Expect(g.ammo==24,"full after automatic reload");
+            Idle(g,90);Expect(g.ammo==16,"full after automatic reload");
             g.Start();Idle(g,60*80);
             Expect(g.mode==Mode.Loss&&g.hp==0,"standing still can lose");
             g.Act(Command.Accept);
@@ -135,8 +135,8 @@ namespace RedMesa.Tests
             for(int i=0;i<fps*100;i++){
                 if(g.mode==Mode.Upgrade){
                     g.Act(skill);
-                    if(skill==Command.Skill1)Expect(g.damage==28+12*(g.wave-1),"firepower upgrade");
-                    else Expect(g.maxHp==100+40*(g.wave-1),"armour upgrade");
+                    if(skill==Command.Skill1)Expect(g.damage==28+7*(g.wave-1),"firepower upgrade");
+                    else Expect(g.maxHp==100+25*(g.wave-1),"armour upgrade");
                 }
                 if(g.mode!=Mode.Live)break;
                 Controls input=new Controls();
@@ -150,9 +150,13 @@ namespace RedMesa.Tests
                 g.Tick(1f/fps,input);
             }
             Console.WriteLine("AI {0} fps, tier {1}, {2}: {3}, {4} kills, {5:0.00}s, {6} HP",fps,difficulty,skill,g.mode,g.kills,g.time,g.hp);
-            Expect(g.mode==Mode.Win&&g.kills==15&&g.wave==3,"three waves");
+            // This legacy driver never moves, uses EMP, or changes weapon.
+            // Recruit remains forgiving. Elite must punish standing still.
+            if(difficulty==0)Expect(g.mode==Mode.Win&&g.kills==15&&g.wave==3,"recruit can clear with rifle");
+            if(difficulty==1)Expect((g.mode==Mode.Win&&g.hp<25)||(g.mode==Mode.Loss&&g.kills>=6),"stationary rifle faces pressure");
+            if(difficulty==2)Expect(g.mode==Mode.Loss&&g.hp==0&&g.kills<15,"elite defeats stationary rifle");
             g.Act(Command.Restart);
-            Expect(g.shots==0&&g.maxHp==100&&g.capacity==24,"reset after win");
+            Expect(g.shots==0&&g.maxHp==100&&g.capacity==16,"reset after win");
         }
         static void Capture(GraphicsDevice gl,WindowsHud hud,Game g,string name)
         {
@@ -171,7 +175,8 @@ namespace RedMesa.Tests
                 using(var hud=new WindowsHud(1600,900)){
                     Console.WriteLine("GPU: "+gl.Driver);
                     MouseMotion raw=new MouseMotion();
-                    Expect(raw.Start(window.Handle),"register foreground raw mouse");raw.Stop();
+                    Expect(raw.Start(window.Handle),"register foreground raw mouse");
+                    raw.Drain();raw.Stop();
                     Console.WriteLine("Foreground raw mouse registration OK. VSync: "+gl.Synced);
                     Game g=Fresh();g.mission=0; Idle(g,20);
                     g.Act(Command.Options);
@@ -194,7 +199,18 @@ namespace RedMesa.Tests
                     g.Tick(.02f,new Controls{shooting=true});
                     Capture(gl,hud,g,folder+"/Shot");
                     g.Act(Command.Pause);Capture(gl,hud,g,folder+"/Pause");
-                    g.Act(Command.Accept);g.Start();
+                    g.Start();
+                    for(int i=0;i<60*5&&g.hp==g.maxHp;i++)g.Tick(1/60f,new Controls());
+                    Expect(g.hurt>0&&g.hp==81,"first impact and attack direction");
+                    Capture(gl,hud,g,folder+"/HitDirection");
+                    // Isolate ammo depletion from incoming damage on this range.
+                    g.Start();g.yaw=M.Pi;
+                    foreach(Bot enemy in g.bots)enemy.cooldown=60;
+                    for(int i=0;i<60*15&&!g.Dry;i++)g.Tick(1/60f,new Controls{shooting=true});
+                    Expect(g.Dry&&!g.AllDry,"empty rifle shows swap guidance");
+                    g.yaw=0;
+                    Capture(gl,hud,g,folder+"/Dry");
+                    g.Start();
                     CaptureMission(gl,hud,g,folder);
                     g.Start();
                     var timer=Stopwatch.StartNew();
@@ -229,7 +245,6 @@ namespace RedMesa.Tests
                 if(g.wave==5&&g.waveTime>.35f)shot="Warden";
                 if(g.pulseFX>.43f&&g.pulseFX<.51f)shot="Pulse";
                 if(g.InDanger)shot="Danger";
-                if(g.hurt>.38f&&g.hurtFrom.Flat.Sqr>.001f)shot="HitDirection";
                 if(g.killMark>.4f&&g.wave==1)shot="Kill";
                 if(shot!=null&&snaps.Add(shot))Capture(gl,hud,g,folder+"/"+shot);
             }
@@ -272,13 +287,14 @@ namespace RedMesa.Tests
                     tap(Keys.D1);Expect(game.weapon==0,"Windows rifle");
                     tap(Keys.E);Expect(game.pulse==0&&game.pulseFX>0,"Windows EMP");
                 }
+                assertions+=InputChecks.Queue(host,game);
                 ((WindowsHud)type.GetField("hud",options).GetValue(host)).Dispose();
             }
         }
         [STAThread] static int Main(string[] args)
         {
             try{
-                Checks();CheckMouse();
+                Checks();CheckMouse();assertions+=InputChecks.Run();
                 assertions+=WeaponChecks.Run();
                 assertions+=MissionChecks.Run();
                 foreach(int fps in new[]{30,60,144})for(int tier=0;tier<=2;tier++)

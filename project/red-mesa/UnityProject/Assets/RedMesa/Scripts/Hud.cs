@@ -13,7 +13,7 @@ namespace RedMesa
         public Command hover;
         int drag=-1;
         const float SliderX=671,SliderWidth=470,SliderY=226,SliderGap=77;
-        static readonly string[] SlidersText={"鼠标灵敏度","开镜灵敏度","水平视野   FOV  /  16:9","鼠标平滑"};
+        static readonly string[] SlidersText={"鼠标灵敏度","开镜灵敏度","水平视野   FOV  /  16:9","细瞄平滑   /   快速转身时自动减弱"};
         const int Paper=0xfff6e5,Gold=0xffb536,Cyan=0x63f6ec,Ink=0x101b2b,Red=0xff5744;
         static readonly string[] levels={"新兵","标准","精英"};
         const int Violet=0xc4aaff,Flare=0xff8053;
@@ -26,7 +26,7 @@ namespace RedMesa
         static readonly int[] keyWidths={65,52,52,32,67,52,32,47,48};
         static readonly string[] upgrades={"超载弹匣","应急装甲","脉冲增幅"};
         static readonly int[] upgradeColors={Gold,Cyan,Violet};
-        static readonly string[] upgradeDetail={"步枪伤害 +12，弹匣容量 +6","生命上限 +40","电磁脉冲充能速度 +50%"};
+        static readonly string[] upgradeDetail={"步枪伤害 +7，弹匣容量 +3","生命上限 +25","电磁脉冲充能速度 +50%"};
         static readonly string[] upgradeExtra={"霰弹和狙击同步强化","立即回满生命","下一波开场充满能量"};
         static readonly string[] results={"击破","最高连击","命中率","弱点命中","作战用时"};
         public static string Clock(float t) { return ((int)t/60).ToString("00")+":"+((int)t%60).ToString("00"); }
@@ -69,7 +69,7 @@ namespace RedMesa
             Emblem(75,67,1);
             Text("RED MESA",126,66,22,Paper);
             Rect(270,55,2,22,Paper,.54f);
-            Text("07   /   单人射击",290,67,16,Paper);
+            Text("07   /   单人射击   2.1",290,67,16,Paper);
             bool options=Hot(812,42,166,44,Command.Options);
             Rect(812,42,166,44,Ink,options?.96f:.78f);
             Text("F2   视角设置",895,64,16,options?Gold:Paper,0);
@@ -266,7 +266,7 @@ namespace RedMesa
                     Text("占领过半时，敌方增援 "+g.Reserves+" 架",640,96,15,Gold,0);
                 }else if(g.Capturing&&!done){
                     Rect(514,81,252,31,Ink,.86f);
-                    Text(g.bots.Count==0?"占领后恢复 15 生命与 20% 能量":
+                    Text(g.bots.Count==0?"占领后恢复 "+g.BeaconHeal+" 生命与 20% 能量":
                          "抢占加分  +"+(50*g.bots.Count)+"   /   每架敌机 +50",640,96,15,Cyan,0);
                 }
             }else if(g.waveTime<2.6f){
@@ -308,16 +308,24 @@ namespace RedMesa
             Rect(976,568,271,76,Ink,.92f);
             Rect(1242,568,5,76,tint);
             Text(g.WeaponName,992,592,17,tint);
-            Text("R  换弹",992,620,14,Paper,-1,false,.82f);
-            Text(g.ammo.ToString("00"),1166,605,34,g.ammo<=Math.Max(1,g.MagSize/5)?Gold:Paper,1);
-            Text("/  "+g.MagSize,1224,608,18,Paper,1);
+            Text(g.Reserve==0?"备弹耗尽":"R  换弹",992,620,14,g.Reserve==0?Flare:Paper,-1,false,.94f);
+            Text(g.ammo.ToString("00"),1134,605,34,g.ammo<=Math.Max(1,g.MagSize/5)?Gold:Paper,1);
+            Rect(1149,583,1,45,Paper,.28f);
+            Text("备弹",1189,592,13,Paper,0,false,.87f);
+            Text(g.Reserve.ToString("00"),1189,617,21,g.Reserve>0?tint:Flare,0);
             for(int j=0;j<3;j++){
                 int x=976+92*j;
                 bool selected=j==g.weapon;
                 Rect(x,651,87,40,selected?tint:Ink,selected?1:.86f);
-                Text((j+1)+"  "+weaponLabels[j],x+43.5f,671,15,selected?Ink:Paper,0);
+                bool empty=g.LoadedFor(j)+g.ReserveFor(j)==0;
+                Text((j+1)+"  "+(empty?"空":weaponLabels[j]),x+43.5f,671,15,selected?Ink:empty?Flare:Paper,0);
             }
-            if(g.reload>0&&g.ReloadTime>0){
+            if(g.Dry&&(g.bots.Count>0||g.Reserves>0)){
+                string notice=g.EmergencyWait>0?"应急补给   "+g.EmergencyWait.ToString("0.0")+" 秒   /   步枪 +"+g.EmergencyRounds:
+                    g.AllDry?"按 R 呼叫应急补给":"弹药耗尽，滚轮或数字键换枪";
+                Rect(502,463,276,40,Ink,.94f);
+                Text(notice,640,482,17,Gold,0);
+            }else if(g.reload>0&&g.ReloadTime>0){
                 Rect(567,463,146,41,Ink,.86f);Text("换弹中",640,482,17,Paper,0);
                 Rect(567,501,146*M.Clamp(1-g.reload/g.ReloadTime),3,tint);
             }
@@ -387,6 +395,9 @@ namespace RedMesa
                 Text("平滑设为 0 可直接跟随鼠标。",123,499,17,Paper,-1,false);
             }
             Text(g.muted?"M   开启声音":"M   关闭声音",121,592,16,Paper,-1,false,.8f);
+#if !UNITY_5_3_OR_NEWER
+            Text("F3   帧时间与输入",478,592,16,Cyan,1,false,.94f);
+#endif
             Rect(624,91,565,538,Ink,.95f);
             Rect(624,91,70,5,Cyan);
             Text("镜头与操作",671,138,23,Paper);
@@ -412,7 +423,7 @@ namespace RedMesa
         {
             Text("WAVE   "+g.wave.ToString("00")+"    /    CLEAR",640,116,18,Gold,0);
             Text("选择强化",640,175,48,Paper,0);
-            Text("下一波开始时恢复 30 点生命，补满武器弹匣",640,236,19,Paper,0,false);
+            Text("下一波恢复 "+g.WaveHeal+" 点生命，补满弹匣和备弹",640,236,19,Paper,0,false);
             for(int i=0;i<3;i++){
                 int x=92+372*i;
                 Command c=i==0?Command.Skill1:i==1?Command.Skill2:Command.Skill3;

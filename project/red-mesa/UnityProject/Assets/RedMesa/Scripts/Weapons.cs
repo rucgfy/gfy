@@ -8,20 +8,38 @@ namespace RedMesa
         // magazine and firing cooldown of each gun when it is holstered.
         const int Rifle=0,Scatter=1,Rail=2;
         readonly int[] magazines=new int[3];
+        readonly int[] reserves=new int[3];
         readonly float[] cooling=new float[3];
+        int emergencyUses;
         public int weapon {get;private set;}
         public string WeaponName {get{return weapon==Rifle?"脉冲步枪":weapon==Scatter?"碎星霰弹":"磁轨狙击";}}
         public int MagSize {get{return Magazine(weapon);}}
         public float ReloadTime {get{return rules.reloadSeconds*(weapon==Rifle?1:weapon==Scatter?1.18f:1.30f);}}
+        public int Reserve {get{return reserves[weapon];}}
+        public int ReserveFor(int slot){return slot>=0&&slot<3?reserves[slot]:0;}
+        public int LoadedFor(int slot){return slot==weapon?ammo:slot>=0&&slot<3?magazines[slot]:0;}
+        public bool Dry {get{return ammo==0&&Reserve==0;}}
+        public bool AllDry {get{
+            for(int i=0;i<3;i++)if(LoadedFor(i)>0||reserves[i]>0)return false;
+            return true;
+        }}
+        public float EmergencyWait {get;private set;}
+        public int EmergencyRounds {get{return Math.Min(6,capacity);}}
         int Magazine(int slot)
         {
-            return slot==Rifle?capacity:Math.Max(1,slot==Scatter?(capacity+2)/4:(capacity+3)/6);
+            return slot==Rifle?capacity:Math.Max(1,slot==Scatter?(capacity+2)/4:(capacity+5)/6);
         }
         void ResetWeapons()
         {
             if(wave==1)weapon=Rifle;
+            emergencyUses=0;
+            EmergencyWait=0;
+            // Recruit / standard / elite get 2.5, 2 or 1.5 spare magazines.
+            int halves=5-difficulty;
+            if(mission==2)halves+=Math.Min(4,(wave-1)/5);
             for(int i=0;i<3;i++){
                 magazines[i]=Magazine(i);
+                reserves[i]=(magazines[i]*halves+1)/2;
                 cooling[i]=0;
             }
             ammo=MagSize;
@@ -38,18 +56,43 @@ namespace RedMesa
             reload=flash=kick=0;
             PlaySound(Sfx.Ready);
         }
+        void EmergencySupply(float dt,bool request)
+        {
+            // Only the first rescue per wave is automatic. Subsequent calls
+            // require a fresh reload press and cannot be stockpiled.
+            if(EmergencyWait<=0){
+                if(emergencyUses>0&&!request)return;
+                EmergencyWait=4+2*Math.Min(2,emergencyUses);
+                PlaySound(Sfx.Reload);
+                return;
+            }
+            EmergencyWait=M.Dec(EmergencyWait,dt);
+            if(EmergencyWait>0)return;
+            emergencyUses++;
+            if(weapon!=Rifle)Equip(Rifle);
+            else PlaySound(Sfx.Ready);
+            ammo=EmergencyRounds;
+        }
         void TickWeapons(float dt,Controls keys)
         {
             for(int i=0;i<3;i++)if(i!=weapon)cooling[i]=M.Dec(cooling[i],dt);
             fireWait=Math.Max(-dt,fireWait-dt);
             if(reload>0){
                 reload=M.Dec(reload,dt);
-                if(reload==0){ammo=MagSize;PlaySound(Sfx.Ready);}
+                if(reload==0){
+                    // Debit only at completion so a cancelled reload loses
+                    // no ammunition and a partial magazine costs only its gap.
+                    int fill=Math.Min(Reserve,Math.Max(0,MagSize-ammo));
+                    ammo+=fill;
+                    reserves[weapon]-=fill;
+                    PlaySound(Sfx.Ready);
+                }
             }
-            if((keys.reload||(ammo==0&&fireWait<=0))&&ammo<MagSize&&reload==0){
+            if(Reserve>0&&(keys.reload||(ammo==0&&fireWait<=0))&&ammo<MagSize&&reload==0){
                 reload=ReloadTime;PlaySound(Sfx.Reload);
             }
             if(keys.shooting&&bots.Count>0&&reload==0&&fireWait<=0&&ammo>0&&dashing==0)Fire();
+            if(Dry&&AllDry&&(bots.Count>0||Reserves>0))EmergencySupply(dt,keys.reload);
         }
 
         // Record hit tests before removing any drones. Otherwise a later

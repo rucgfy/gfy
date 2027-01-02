@@ -26,14 +26,15 @@ namespace RedMesa.Tests
             Expect(progress>.3f&&progress<.5f&&g.Capturing,"partial capture");
             g.player=g.spawn;Advance(g,120);Expect(g.capture==progress,"keep partial progress");
             g.hp=46;g.pulse=0;OnPad(g);Advance(g,151);
-            Expect(g.mode==Mode.Upgrade&&g.capture==1&&g.hp==61&&g.pulse>.2f,"capture reward and cleanup");
+            Expect(g.mode==Mode.Upgrade&&g.capture==1&&g.hp==56&&g.pulse>.2f,"capture reward and cleanup");
             Expect(g.earlyBonus==0&&g.flawlessWaves==1,"safe capture has no rush bonus");
             int score=g.score;g.Act(Command.Skill3);
-            Expect(g.wave==2&&g.upgradeCounts[2]==1&&g.pulse==1&&g.hp==91,"EMP upgrade");
+            Expect(g.wave==2&&g.upgradeCounts[2]==1&&g.pulse==1&&g.hp==76,"EMP upgrade");
             g.bots.Clear();OnPad(g);Advance(g,70);
             Expect(g.bots.Count==0&&g.Reserves==2,"reserve before halfway");
             Advance(g,32);
             Expect(g.bots.Count==2&&g.Reserves==0,"ambush triggered exactly once");
+            foreach(Bot bot in g.bots)bot.cooldown=10;
             Advance(g,98);Expect(g.capture==1&&g.bots.Count==2&&g.mode==Mode.Live,"capture alone insufficient");
             Expect(g.score==score+550,"capture reward plus two living enemies");
             Expect(g.earlyBonus==100,"only the variable capture bonus counts");
@@ -48,13 +49,13 @@ namespace RedMesa.Tests
             Expect(g.pulse>.081f&&g.pulse<.086f&&(g.bots[0].p-frozen).Sqr==0,"EMP recovery and stun");
             g.Act(Command.Pulse);Expect(g.pulse>.08f,"no activation before ready");
             g.bots.Clear();Advance(g,15);g.Act(Command.Skill2);
-            Expect(g.maxHp==140&&g.hp==140,"heal after clearing ambush");
+            Expect(g.maxHp==125&&g.hp==125,"heal after clearing ambush");
             g.bots[0].stun=8;g.hazards.Add(new Blast{p=g.player.Flat,radius=2,remaining=.03f,duration=1});
-            Advance(g,4);Expect(g.hp==117&&!g.InDanger,"delayed strike damage");
+            Advance(g,4);Expect(g.hp==95&&!g.InDanger,"delayed strike damage");
             g.hazards.Add(new Blast{p=g.player.Flat+V.X*8,radius=2,remaining=.03f,duration=1});
-            Advance(g,4);Expect(g.hp==117,"outside strike zone");
+            Advance(g,4);Expect(g.hp==95,"outside strike zone");
             Clear(g);Expect(g.flawlessWaves==2,"damage cancels no-hit bonus for current wave");
-            g.Start();Expect(g.ammo==24&&g.score==0&&g.maxHp==100&&g.weapon==0&&g.upgradeCounts[2]==0,"reset after restart");
+            g.Start();Expect(g.ammo==16&&g.score==0&&g.maxHp==100&&g.weapon==0&&g.upgradeCounts[2]==0,"reset after restart");
             Expect(g.earlyBonus==0&&g.flawlessWaves==0,"bonus recap resets");
             g.Act(Command.Pause);g.Act(Command.Menu);g.Act(Command.SelectMission);
             Expect(g.mission==1&&g.TargetWaves==3&&!g.HasBeacon,"classic accessible");
@@ -106,13 +107,33 @@ namespace RedMesa.Tests
             Console.WriteLine("Route mode={0} tier={1} fps={2} demo={3} result={4} wave={5} hp={6} kills={7} points={8} time={9:0.0}s EMP={10} swaps={11}",
                 mission,tier,fps,demo,g.mode,g.wave,g.hp,g.kills,g.score,g.time,p.pulses,p.switches);
             if(g.mode==Mode.Live)Console.WriteLine("Stalled at {0:0.0},{1:0.0} / target {2:0.0},{3:0.0} / captured={4} / enemies={5}",g.player.x,g.player.z,g.beacon.x,g.beacon.z,g.capture,g.bots.Count);
-            Expect(mission==2?g.mode==Mode.Upgrade&&g.wave>=6:g.mode==Mode.Win&&g.kills==35,"complete scripted playthrough");
-            Expect(g.score>0&&g.maxCombo>1&&p.pulses>0&&p.switches>1&&g.hits<=g.shots,"gameplay stats");
+            Expect(mission==2?g.mode==Mode.Upgrade&&g.wave>=6:g.mode==Mode.Win&&g.kills==(mission==1?15:35),"complete scripted playthrough");
+            Expect(g.score>0&&g.maxCombo>1&&(p.pulses>0||mission==1)&&p.switches>1&&g.hits<=g.shots,"gameplay stats");
+        }
+        static void Pressure()
+        {
+            float previous=100;
+            for(int tier=0;tier<3;tier++){
+                var g=Fresh();g.difficulty=tier;g.Start();
+                Expect(g.cover.Count==4,"four pieces of cover");
+                Bot scout=g.bots[0];
+                Expect(scout.hp==new[]{109,140,182}[tier],"scout health");
+                Expect(Math.Abs(scout.period-new[]{2.31f,1.65f,1.287f}[tier])<.001f,"attack interval");
+                while(g.mode==Mode.Live&&g.time<15&&g.rounds.Count==0)Advance(g,1);
+                Expect(g.rounds.Count>0&&g.rounds[0].damage==new[]{12,19,26}[tier],"shot damage");
+                Expect(g.time<new[]{2f,1.44f,1.15f}[tier],"opening shot");
+                Advance(g,15*60);
+                Expect(g.mode==Mode.Loss&&g.time<previous&&g.time>2.5f,"idle loss and difficulty ordering");
+                Console.WriteLine("Idle tier {0}: {1:F2}s until defeat",tier,g.time);
+                previous=g.time;
+            }
         }
         public static int Run()
         {
-            checks=0;Objectives();Records();Endless();
-            foreach(int hz in new[]{30,60,144})for(int tier=0;tier<3;tier++)Walk(hz,tier,0,19,false);
+            checks=0;Objectives();Records();Endless();Pressure();
+            foreach(int hz in new[]{30,60,144})for(int tier=0;tier<3;tier++){
+                Walk(hz,tier,0,19,false);Walk(hz,tier,1,19,false);
+            }
             Walk(60,1,0,19,true);
             foreach(int seed in new[]{37,93,271})Walk(60,1,2,seed,false);
             return checks;

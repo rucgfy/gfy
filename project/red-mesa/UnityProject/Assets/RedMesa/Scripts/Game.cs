@@ -7,9 +7,9 @@ namespace RedMesa
     public sealed class Rules
     {
         public int maxHealth=100;
-        public int magazine=24;
+        public int magazine=16;
         public int shotDamage=28;
-        public int scoutHealth=82;
+        public int scoutHealth=140;
         public float walkSpeed=5.7f;
         public float fireInterval=.107f;
         public float reloadSeconds=1.32f;
@@ -116,7 +116,11 @@ namespace RedMesa
         public V Muzzle { get {return Weapon.Point(V.Z*.48f);} }
         Random random=new Random(731);
         float fireWait,jumpV,floorY,grace;
-        V dashDirection;
+        V dashDirection,moveSpeed;
+        public int WaveHeal {get{return difficulty==0?30:difficulty==1?20:12;}}
+        public int BeaconHeal {get{return difficulty==0?15:difficulty==1?10:6;}}
+        public float StunSeconds {get{return difficulty==0?2.2f:difficulty==1?1.55f:1.12f;}}
+        public float EnemyTempo {get{return difficulty==0?1.4f:difficulty==1?1:.78f;}}
         public Game(Rules tuning,List<Piece> site,V origin,float heading)
         {
             rules=tuning; rules.Validate(); spawn=origin; spawnYaw=heading;
@@ -177,10 +181,10 @@ namespace RedMesa
                 if(mode==Mode.Title||mode==Mode.Win||mode==Mode.Loss){Start();return;}
             }
             if(mode==Mode.Upgrade&&(c==Command.Skill1||c==Command.Skill2||c==Command.Skill3)){
-                if(c==Command.Skill1) { damage+=12; capacity+=6; upgradeCounts[0]++; }
-                else if(c==Command.Skill2) { maxHp+=40; hp=maxHp; upgradeCounts[1]++; }
+                if(c==Command.Skill1) { damage+=7; capacity+=3; upgradeCounts[0]++; }
+                else if(c==Command.Skill2) { maxHp+=25; hp=maxHp; upgradeCounts[1]++; }
                 else { pulse=1;upgradeCounts[2]++; }
-                hp=Math.Min(maxHp,hp+30); NextWave();
+                hp=Math.Min(maxHp,hp+WaveHeal); NextWave();
             }
         }
         public void Start()
@@ -195,6 +199,7 @@ namespace RedMesa
             filter.Reset();
             mode=Mode.Live; wave++; waveTime=0; bots.Clear(); rounds.Clear(); effects.Clear();
             ammo=capacity; player=spawn; yaw=spawnYaw; pitch=.024f;
+            moveSpeed=V.Zero;
             jumpV=fireWait=reload=aim=kick=flash=hurt=hitMark=killMark=dashWait=dashing=stride=sway=grace=0;
             ResetWeapons();railBlend=weapon==2?1:0;BeginWave();
             if(mission!=1){SpawnMission();PlaySound(Sfx.Select);return;}
@@ -223,11 +228,15 @@ namespace RedMesa
         void Add(Model kind,float x,float y,float z,float delay)
         {
             bool big=kind==Model.Warden,fast=kind==Model.Sniper;
-            int health=(int)(rules.scoutHealth*(big?9.7f:fast?1.5f:1)*(difficulty==2?1.18f:1));
+            float healthScale=difficulty==0?.78f:difficulty==1?1:1.30f;
+            int health=Math.Max(1,(int)Math.Round(rules.scoutHealth*(big?8.3f:fast?1.4f:1)*healthScale));
             V p=new V(x,y,z);
+            // Compress the initial formation's stagger without stacking the
+            // whole squad's opening shots on the same frame.
+            float first=Math.Max(.88f,delay*.56f)*(difficulty==0?1.38f:difficulty==1?1:.80f);
             bots.Add(new Bot{p=p,anchor=p,hp=health,maxHp=health,type=kind,
-                size=big?2.07f:fast?1.12f:1,seed=bots.Count*1.71f,cooldown=delay,
-                period=(big?1.94f:fast?2.83f:3.37f)*(difficulty==0?1.28f:difficulty==2?.78f:1)});
+                size=big?2.07f:fast?1.12f:1,seed=bots.Count*1.71f,cooldown=first,
+                period=(big?1.22f:fast?1.51f:1.65f)*EnemyTempo});
         }
 
         // Pulse keys are consumed once. Long frames are split to keep dashes,
@@ -262,8 +271,13 @@ namespace RedMesa
             if(player.y<=floorY){player.y=floorY;jumpV=0;}
             aim+=((keys.zoom&&reload<=0&&dashing==0?1:0)-aim)*M.Exp(18,dt);
             railBlend+=((weapon==2?1:0)-railBlend)*M.Exp(16,dt);
+            V prior=player;
             player+=dashing>0?dashDirection*(dt*22):dir*(dt*rules.walkSpeed*(1-aim*.39f));
             ResolveMovement();
+            // Estimate observed movement only. A dash or a change of direction
+            // still evades the shot after the drone has committed.
+            V measured=dashing>0||dt<=0?V.Zero:(player-prior).Flat/dt;
+            moveSpeed=V.Mix(moveSpeed,measured,M.Exp(8,dt));
             sway+=(dir.Sqr-sway)*M.Exp(12,dt); stride+=dt*(7+sway*3);
             UpdateMission(dt);
             if(mode!=Mode.Live)return;
@@ -349,11 +363,13 @@ namespace RedMesa
             b.p=V.Mix(b.p,anchor,M.Exp(b.Charging?1.26f:2.61f,dt));
             if(b.cooldown>0)return;
             bool enraged=mission!=1&&b.Boss&&b.hp*2<=b.maxHp;
-            b.cooldown=b.period*(enraged?.70f:1);
-            V aimVector=(player-b.p-V.Y*.21f).Unit;
+            b.cooldown=Math.Max(.78f,b.period*(enraged?.72f:1));
             bool special=b.type!=Model.Scout;
-            float speed=(b.Boss?10.3f:special?13.1f:8.63f)*(difficulty==0?.84f:difficulty==2?1.2f:1);
-            int power=(b.Boss?17:special?14:11)*(difficulty==0?6:difficulty==2?14:10)/10;
+            float speed=(b.Boss?14f:special?18f:12.6f)*(difficulty==0?.8f:difficulty==2?1.18f:1);
+            float tracking=difficulty==0?0:difficulty==1?(special?.64f:.28f):(special?.88f:.50f);
+            V relative=player-b.p-V.Y*.21f;
+            V aimVector=(relative+moveSpeed*(tracking*Math.Min(1,relative.Length/speed))).Unit;
+            int power=(b.Boss?28:special?24:19)*(difficulty==0?65:difficulty==2?140:100)/100;
             if(mission==2)power=(int)(power*(1+.065f*Math.Max(0,wave-3)));
             int widthShots=b.Boss?(enraged?3:2):0;
             for(int i=-widthShots;i<=widthShots;i++){

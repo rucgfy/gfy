@@ -65,8 +65,44 @@ for i, record in data.items():
     if kind == "MeshRenderer":
         assert by_guid[record[kind]["m_Materials"][0]["guid"]].name == "Mesa.mat"
 assert counts["Camera"] == counts["AudioListener"] == counts["AudioSource"] == 1
-assert counts["BoxCollider"] == 8 and counts["MeshRenderer"] == 13
+assert counts["BoxCollider"] == 4 and counts["MeshRenderer"] == 9
 assert data[105]["MonoBehaviour"]["playerSpawn"]["fileID"] == 201
 assert by_guid[data[105]["MonoBehaviour"]["palette"]["guid"]].name == "Mesa.mat"
-assert data[105]["MonoBehaviour"]["settings"]["magazine"] == 24
+
+# Unity serializes these settings, so a change to Rules alone only updates
+# the desktop build. Check both sources against the same balance targets.
+scripts = assets / "RedMesa/Scripts"
+rules = read(scripts / "Game.cs")
+settings = data[105]["MonoBehaviour"]["settings"]
+for key, value in {"magazine": 16, "shotDamage": 28, "scoutHealth": 140}.items():
+    initial = re.search(rf"\bpublic\s+int\s+{key}\s*=\s*(\d+)\s*;", rules)
+    assert initial and int(initial[1]) == settings[key] == value, key
+
+# Site.Layout stores (x, z, width, height, depth) with pivots at half height.
+# Unity's live collision code reads world transforms from the scene.
+site = read(scripts / "Site.cs")
+rows = re.findall(r"^\s*Cover\(\s*items\s*,([^)]+)\);", site, re.M)
+layout = [tuple(float(s.strip().rstrip("f")) for s in row.split(",")) for row in rows]
+assert layout[0] == (-5.2, -4.8, 3.1, 2.45, 2.5)
+assert sum(h > 2 for x, z, w, h, d in layout) == 2
+cover = data[401]["Transform"]
+identity = {"x": 0, "y": 0, "z": 0, "w": 1}
+assert cover["m_Father"]["fileID"] == 0 and cover["m_LocalRotation"] == identity
+assert cover["m_LocalPosition"] == dict(x=0, y=0, z=0)
+assert cover["m_LocalScale"] == dict(x=1, y=1, z=1)
+assert len(cover["m_Children"]) == len(layout) == 4
+for i, (x, z, w, h, d) in enumerate(layout):
+    transform = data[cover["m_Children"][i]["fileID"]]["Transform"]
+    obj = data[transform["m_GameObject"]["fileID"]]["GameObject"]
+    parts = {}
+    for ref in obj["m_Component"]:
+        parts.update(data[ref["component"]["fileID"]])
+    name = ("Crate" if h > 2 else "Barrier") + f" {i+1:02d}"
+    assert obj["m_IsActive"] and obj["m_Name"] == name, name
+    assert parts["MonoBehaviour"]["model"] == (4 if h > 2 else 5), name
+    assert transform["m_LocalRotation"] == identity, name
+    assert transform["m_LocalPosition"] == dict(x=x, y=h/2, z=z), name
+    assert transform["m_LocalScale"] == dict(x=w, y=h, z=d), name
+    assert parts["BoxCollider"]["m_Size"] == dict(x=1, y=1, z=1), name
+    assert parts["BoxCollider"]["m_Center"] == dict(x=0, y=0, z=0), name
 print("Scene references OK.", len(by_guid), "assets and folders.", counts)

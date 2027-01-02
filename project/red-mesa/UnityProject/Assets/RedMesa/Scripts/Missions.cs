@@ -120,7 +120,7 @@ namespace RedMesa
         void Injure(int power,V direction)
         {
             if(dashing>0||grace>0||mode!=Mode.Live)return;
-            hp=Math.Max(0,hp-power);hurt=.46f;grace=.26f;hurtFrom=direction;
+            hp=Math.Max(0,hp-power);hurt=.46f;grace=difficulty==0?.26f:.18f;hurtFrom=direction;
             combo=0;comboTime=0;flawless=false;
             PlaySound(Sfx.Hit);
             if(hp==0){mode=Mode.Loss;CommitScore();PlaySound(Sfx.Fail);}
@@ -131,8 +131,8 @@ namespace RedMesa
             pulse=0;pulseFX=.6f;pulseCenter=player;
             rounds.Clear();hazards.Clear();
             foreach(Bot b in bots)if((b.p-player).Sqr<=PulseRadius*PulseRadius){
-                b.stun=b.Boss?1.25f:2.55f;
-                b.cooldown=Math.Max(.85f,b.cooldown);b.lunge=0;
+                b.stun=b.Boss?StunSeconds*.5f:StunSeconds;
+                b.cooldown=Math.Max(.58f,b.cooldown);b.lunge=0;
             }
             PlaySound(Sfx.Pulse);
         }
@@ -152,7 +152,8 @@ namespace RedMesa
             Add(kind,x,y,z,delay);
             Bot b=bots[bots.Count-1];
             if(kind==Model.Rusher){
-                b.size=.91f;b.hp=b.maxHp=Math.Max(1,(int)(b.hp*.86f));b.period=2.55f;
+                b.size=.91f;b.hp=b.maxHp=Math.Max(1,(int)(b.hp*.9f));b.period=1.88f*EnemyTempo;
+                b.cooldown=Math.Max(1.5f,b.cooldown);
             }
             if(mission==2){
                 int growth=Math.Max(0,wave-1);
@@ -249,7 +250,7 @@ namespace RedMesa
                 if(capture>=1){
                     earlyBonus+=50*bots.Count;
                     Earn(450+50*bots.Count);
-                    hp=Math.Min(hp+15,maxHp);pulse=M.Clamp(pulse+.2f);
+                    hp=Math.Min(hp+BeaconHeal,maxHp);pulse=M.Clamp(pulse+.2f);
                     PlaySound(Sfx.Capture);
                 }
             }
@@ -269,7 +270,7 @@ namespace RedMesa
                 hazards.RemoveAt(i);
                 Burst(danger.p+V.Y*.35f,24);PlaySound(Sfx.Blast);
                 if((player-danger.p).Flat.Sqr<=danger.radius*danger.radius)
-                    Injure(difficulty==0?14:difficulty==2?32:23,V.Y);
+                    Injure(difficulty==0?18:difficulty==2?41:30,V.Y);
             }
         }
         void Rush(Bot b,float dt)
@@ -284,7 +285,7 @@ namespace RedMesa
                 if(!blocked)b.p=next;
                 V to=player-b.p;
                 bool contact=(b.p-player+V.Y*.12f).Sqr<1.26f&&Wall(b.p,to.Unit,to.Length)>=to.Length;
-                if(contact)Injure((difficulty==0?9:difficulty==2?21:15)+(mission==2?wave/2:0),-b.strike);
+                if(contact)Injure((difficulty==0?14:difficulty==2?34:24)+(mission==2?wave/2:0),-b.strike);
                 b.lunge=blocked||contact?0:M.Dec(b.lunge,dt);
                 return;
             }

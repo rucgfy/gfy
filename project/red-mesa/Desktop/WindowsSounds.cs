@@ -54,13 +54,17 @@ namespace RedMesa.Desktop
         public void Play(Sfx id)
         {
             if(voices.Count==0)return;
-            Voice v=voices[index];
-            index=(index+1)%voices.Count;
-            if(v.used){
-                waveOutReset(v.device);
-                if(waveOutUnprepareHeader(v.device,v.header,size)!=0)return;
-                v.used=false;
+            // Do not synchronously reset an active audio device in the
+            // render loop. Reuse a finished buffer or skip a saturated cue.
+            Voice v=null;
+            for(int n=0;n<voices.Count;n++){
+                Voice candidate=voices[index];
+                index=(index+1)%voices.Count;
+                if(candidate.used&&waveOutUnprepareHeader(candidate.device,candidate.header,size)!=0)continue;
+                v=candidate;v.used=false;
+                break;
             }
+            if(v==null)return;
             short[] data=pcm[id];
             Marshal.Copy(data,0,v.buffer,data.Length);
             Marshal.StructureToPtr(new Header{data=v.buffer,length=data.Length*2},v.header,false);

@@ -17,6 +17,8 @@ namespace RedMesa.Desktop
         readonly List<Piece> dynamicParts=new List<Piece>(160);
         readonly HashSet<Keys> keys=new HashSet<Keys>();
         readonly MouseMotion motion=new MouseMotion();
+        readonly FrameStats stats=new FrameStats();
+        bool diagnostic;
         readonly Game game;
         WindowsHud hud;
         GraphicsDevice device;
@@ -28,7 +30,7 @@ namespace RedMesa.Desktop
         }
         Program()
         {
-            Text="赤峡哨站  /  RED MESA   ·   信标行动 2.0";
+            Text="赤峡哨站  /  RED MESA   ·   信标行动 2.1";
             StartPosition=FormStartPosition.CenterScreen;
             AutoScaleMode=AutoScaleMode.None; KeyPreview=true;
             int width=Math.Min(1536,Math.Min(Screen.PrimaryScreen.WorkingArea.Width-48,
@@ -53,6 +55,9 @@ namespace RedMesa.Desktop
         protected override void WndProc(ref Message message)
         {
             if(message.Msg==0x00ff&&locked&&active)motion.Read(message.LParam);
+            // Relative movement came through raw input. Keep legacy buttons
+            // and wheel events for WinForms, skip duplicate mouse moves.
+            if(message.Msg==0x0200&&locked&&active&&motion.Active)return;
             base.WndProc(ref message);
         }
         protected override void OnResize(EventArgs e)
@@ -78,6 +83,7 @@ namespace RedMesa.Desktop
         {
             if(capture==locked)return;
             locked=capture;
+            stats.Reset();
             fire=pressedFire=scope=jump=dash=reload=false;
             if(capture){
                 Cursor.Hide();
@@ -118,6 +124,7 @@ namespace RedMesa.Desktop
                 case Keys.T:game.Act(Command.SelectMission);break;
                 case Keys.E:game.Act(Command.Pulse);break;
                 case Keys.F2:game.Act(Command.Options);break;
+                case Keys.F3:diagnostic=!diagnostic;stats.Reset();break;
                 case Keys.V:game.Act(Command.CameraSwitch);break;
                 case Keys.F11:Fullscreen();break;
                 case Keys.M:game.Act(Command.Sound);break;
@@ -176,20 +183,19 @@ namespace RedMesa.Desktop
             if(w<1||h<1||WindowState==FormWindowState.Minimized)return;
             if(device==null)device=new GraphicsDevice(Handle);
             LockCursor(game.mode==Mode.Live&&active);
+            if(locked)raw=motion.Active;
             Point mouse=locked&&raw?Point.Empty:PointToClient(Cursor.Position);
             Controls input=new Controls();
             if(locked){
                 input.forward=Key(Keys.W)-Key(Keys.S);input.right=Key(Keys.D)-Key(Keys.A);
-                if(raw&&motion.Active){
+                if(raw){
                     V delta=motion.Consume();
                     input.turn=delta.x;input.look=delta.y;
                 }else{
                     // Fallback for absolute pointing devices and remote desktops.
-                    if(!raw){
-                        input.turn=(mouse.X-w/2)*CameraControls.RadiansPerCount;
-                        input.look=(h/2-mouse.Y)*CameraControls.RadiansPerCount;
-                    }
-                    raw=false;Cursor.Position=Centre();
+                    input.turn=(mouse.X-w/2)*CameraControls.RadiansPerCount;
+                    input.look=(h/2-mouse.Y)*CameraControls.RadiansPerCount;
+                    if(mouse.X!=w/2||mouse.Y!=h/2)Cursor.Position=Centre();
                 }
                 input.shooting=ConsumeTrigger();input.zoom=scope;input.reload=reload;input.dash=dash;input.jump=jump;
                 jump=reload=dash=false;
@@ -201,13 +207,17 @@ namespace RedMesa.Desktop
             foreach(Piece p in layout)device.Draw(p);
             foreach(Piece p in dynamicParts)device.Draw(p);
             // Avoid uploading a 4K alpha texture every frame on high-DPI screens.
-            float k=Math.Min(1,Math.Min(1600f/w,1000f/h));
+            float k=Math.Min(1,Math.Min(1280f/w,800f/h));
             int uiW=(int)Math.Round(w*k),uiH=(int)Math.Round(h*k);
             if(hud==null||hud.bitmap.Width!=uiW||hud.bitmap.Height!=uiH){
                 if(hud!=null)hud.Dispose();
                 hud=new WindowsHud(uiW,uiH);
             }
             hud.Render(game,mouse.X*k,mouse.Y*k);
+            if(diagnostic&&locked){
+                hud.Rect(971,74,276,34,0x101b2b,.92f);
+                hud.Text(stats.Sample(dt,raw,raw?motion.LastPackets:0),1109,91,14,0x63f6ec,0,true,1);
+            }
             if(game.Panel)hud.Sliders(game,false,(MouseButtons&MouseButtons.Left)!=0,0);
             if(!locked)Cursor=hud.hover==Command.None?Cursors.Default:Cursors.Hand;
             device.Overlay(hud.bitmap);device.Present();
@@ -221,7 +231,9 @@ namespace RedMesa.Desktop
             try{
                 timeBeginPeriod(1);
                 while(!IsDisposed&&Visible){
-                    Application.DoEvents();
+                    if(locked){
+                        if(!FramePump.Poll(motion)){Close();break;}
+                    }else Application.DoEvents();
                     if(IsDisposed||!Visible)break;
                     double now=clock.Elapsed.TotalSeconds;
                     float dt=(float)(now-previous);

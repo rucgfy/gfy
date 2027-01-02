@@ -33,15 +33,12 @@ namespace RedMesa
                 new Piece(Model.Station,new V(0,0,18)),
                 new Piece(Model.Station,new Pose(new V(0,0,-18),M.Pi),V.One)
             };
-            // Cover transforms are at the centre of their collision volumes.
+            // Keep the two tall crates on opposite diagonals. The lower east
+            // barrier sits outside the direct path from spawn to the east pad.
             Cover(items,-5.2f,-4.8f,3.1f,2.45f,2.5f);
-            Cover(items, 5.2f,-3.8f,3.5f,1.24f,2.2f);
-            Cover(items, 8.3f,-3.6f,2.3f,2.6f,2.5f);
+            Cover(items, 7.9f,-4.8f,3.5f,1.24f,2.2f);
             Cover(items,-8.7f, 3.6f,3.3f,1.15f,2.4f);
             Cover(items, 4.4f, 5.1f,2.9f,2.4f,2.9f);
-            Cover(items,-2.7f, 7.2f,4.2f,1.22f,2.3f);
-            Cover(items,-10.8f,-9.5f,2.6f,1.22f,2.2f);
-            Cover(items,10.9f, 9.7f,2.6f,1.24f,2.2f);
             return items;
         }
         static void Cover(List<Piece> result,float x,float z,float w,float h,float d)
