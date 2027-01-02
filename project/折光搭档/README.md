@@ -1,8 +1,8 @@
-# 折光搭档　Prism Relay
+# 折光搭档
 
 **最后一格电，用来再放一面镜子，还是封住对手的高分出口？** 在相同的光路板上布阵，猜对手会走哪条路。也可以自己造图，把地图码发给朋友。
 
-[**下载离线版 ZIP**](https://github.com/rucgfy/gfy/raw/refs/heads/main/project/prism-relay/prism-relay.zip)　[查看单文件源码](./index.html)　[查看设计与验收记录](./DESIGN.md)　[另一款游戏《借桥》](../tidal-crossing/)
+[**下载离线版 ZIP**](https://github.com/rucgfy/gfy/raw/refs/heads/main/project/%E6%8A%98%E5%85%89%E6%90%AD%E6%A1%A3/%E6%8A%98%E5%85%89%E6%90%AD%E6%A1%A3.zip)　[查看单文件源码](./index.html)　[查看设计与验收记录](./DESIGN.md)　[另一款游戏《借桥》](../借桥/)
 
 解压后双击「折光搭档.html」，用 Chrome 或 Edge 直接玩。也可以在单文件源码页点击 **Download raw file**，打开下载的 `index.html`。无需账号和联网，音效默认关闭。
 

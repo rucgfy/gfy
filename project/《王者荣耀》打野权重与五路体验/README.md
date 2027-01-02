@@ -6,7 +6,7 @@
 
 这份研究从“打野对胜负的影响是否过大”出发，先拆解经济差与团队控龙的关系，再把其中一项建议做成可点击的原型。**我的建议是先试验争龙前的协作信号，暂缓统一下调野区经济。**
 
-[阅读 8 页研究报告](report.pdf)　·　[下载交互原型](https://github.com/rucgfy/gfy/raw/refs/heads/main/project/hok-role-study/intent-demo.html)　·　[下载交互图表](https://github.com/rucgfy/gfy/raw/refs/heads/main/project/hok-role-study/dashboard.html)　·　[数据与复算](analysis/)
+[阅读 8 页研究报告](report.pdf)　·　[下载交互原型](https://github.com/rucgfy/gfy/raw/refs/heads/main/project/%E3%80%8A%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E3%80%8B%E6%89%93%E9%87%8E%E6%9D%83%E9%87%8D%E4%B8%8E%E4%BA%94%E8%B7%AF%E4%BD%93%E9%AA%8C/intent-demo.html)　·　[下载交互图表](https://github.com/rucgfy/gfy/raw/refs/heads/main/project/%E3%80%8A%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E3%80%8B%E6%89%93%E9%87%8E%E6%9D%83%E9%87%8D%E4%B8%8E%E4%BA%94%E8%B7%AF%E4%BD%93%E9%AA%8C/dashboard.html)　·　[数据与复算](analysis/)
 
 两个 HTML 均可单独下载后用浏览器离线打开。GitHub 的文件页只显示源代码。
 
@@ -14,7 +14,7 @@
 
 点击龙坑发起准备，切到游走选「我封路」。点击「模拟交火」，把刚发出的意图改为「先接团」。切回打野可以撤回整轮信号，也可以让它自然失效。默认暂停计时，便于一个人扮演五个位置。
 
-[![游走报告河口交火，建议队友先接团。对抗路仍在推线。](preview.png)](https://github.com/rucgfy/gfy/raw/refs/heads/main/project/hok-role-study/intent-demo.html)
+[![游走报告河口交火，建议队友先接团。对抗路仍在推线。](preview.png)](https://github.com/rucgfy/gfy/raw/refs/heads/main/project/%E3%80%8A%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E3%80%8B%E6%89%93%E9%87%8E%E6%9D%83%E9%87%8D%E4%B8%8E%E4%BA%94%E8%B7%AF%E4%BD%93%E9%AA%8C/intent-demo.html)
 
 这项设计让队友在开龙前说明分工。即使无人回应，打野也可以立即开龙。对手仍可抢占入口、逼团或交换另一侧资源。原型只演示信号，不接入正式服，不模拟伤害与胜率。[查看交互验收和排位试验设计](TEST_PLAN.md)
 

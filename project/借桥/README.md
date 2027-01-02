@@ -1,8 +1,8 @@
-# 借桥　Tidal Crossing
+# 借桥
 
 **我搭的桥，对手也能走。** 两队从同一个港口出发，六轮内抢运货物。架桥能直达对岸，却也给了对手用抢运旗截货的机会。
 
-[**下载离线版 ZIP**](https://github.com/rucgfy/gfy/raw/refs/heads/main/project/tidal-crossing/tidal-crossing.zip)　[查看单文件源码](./index.html)　[阅读系统策划案](./DESIGN.md)　[另一款游戏《折光搭档》](../prism-relay/)
+[**下载离线版 ZIP**](https://github.com/rucgfy/gfy/raw/refs/heads/main/project/%E5%80%9F%E6%A1%A5/%E5%80%9F%E6%A1%A5.zip)　[查看单文件源码](./index.html)　[阅读系统策划案](./DESIGN.md)　[另一款游戏《折光搭档》](../折光搭档/)
 
 解压后双击「借桥.html」，用 Chrome 或 Edge 直接玩。也可以在单文件源码页点击 **Download raw file**，打开下载的 `index.html`。无需账号和联网，音效默认关闭。
 

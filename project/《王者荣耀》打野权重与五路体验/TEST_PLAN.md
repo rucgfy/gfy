@@ -2,7 +2,7 @@
 
 > 当前完成的是单人可切换五个位置的沟通原型。人物、兵线和交火是示意状态，未接入真实对局。下文列的是拟开展的玩家试验，所有门槛都是为讨论准备的初值。
 
-[下载单文件原型](https://github.com/rucgfy/gfy/raw/refs/heads/main/project/hok-role-study/intent-demo.html) · [返回研究首页](README.md)
+[下载单文件原型](https://github.com/rucgfy/gfy/raw/refs/heads/main/project/%E3%80%8A%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E3%80%8B%E6%89%93%E9%87%8E%E6%9D%83%E9%87%8D%E4%B8%8E%E4%BA%94%E8%B7%AF%E4%BD%93%E9%AA%8C/intent-demo.html) · [返回研究首页](README.md)
 
 ## 一次完整的操作
 
