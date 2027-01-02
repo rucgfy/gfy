@@ -102,6 +102,8 @@ def handle(d):
     if op == "list":
         return {
             "jobs": s.jobs(),
+            "version": s.VERSION,
+            "review_modes": s.REVIEW_MODES,
             "example": str(ROOT / "示例项目"),
             "routes": list(ROUTES),
             "codex": Path(CODEX).is_file(),
@@ -120,7 +122,7 @@ def handle(d):
         return {"id": s.draft(d)["id"]}
     if op in ("folder", "files"):
         return picker(op == "folder")
-    if op in ("start", "pause", "cancel", "apply"):
+    if op in ("start", "pause", "cancel", "apply", "review"):
         return {"id": s.action(d["id"], op, d.get("note", ""))["id"]}
     raise ValueError("未知操作")
 

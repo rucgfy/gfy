@@ -127,6 +127,7 @@ def accept(j, changes):
 
 
 def verify(j, stop):
+    j["test_result"] = None
     if not j["files"]:
         return False, "未产生任何文件变更"
     report = []
@@ -159,7 +160,11 @@ def verify(j, stop):
             return False, name + " · " + p.clean(e)
     if j["unit"]:
         # Only explicitly selected, immutable tests. Run in Codex's restricted Windows sandbox.
-        script = "import sys,unittest;sys.path.insert(0,'.');s=unittest.defaultTestLoader.discover('.');print('CASES',s.countTestCases());sys.exit(0 if s.countTestCases() and unittest.TextTestRunner(verbosity=2).run(s).wasSuccessful() else 1)"
+        script = (Path(__file__).parent / "suite_runner.py").read_text(encoding="utf8")
+        selected = [n for n, t in j["base"].items() if t is not None and testfile(n)]
+        target = next(iter(j["files"])) if len(j["files"]) == 1 else None
+        if j.get("review_mode") != "on_demand":
+            target = None
         rc, out, err = p.run(
             [
                 p.CODEX,
@@ -174,15 +179,35 @@ def verify(j, stop):
                 "-c",
                 script,
             ],
-            "",
+            json.dumps({"tests": selected, "target": target}),
             stop,
             folder,
             timeout=45,
         )
+        output, marker, raw = out.rpartition("\nDSGPT_RESULT ")
+        try:
+            result = json.loads(raw) if marker else None
+        except ValueError:
+            result = None
         report.append(
-            "unittest · 退出码 " + str(rc) + "\n" + p.clean(out + err)[-2100:]
+            "unittest · 退出码 " + str(rc) + "\n" + p.clean(output + err)[-2100:]
         )
-        if rc or not re.search(r"Ran [1-9]\d* tests?", err):
+        if not (
+            isinstance(result, dict)
+            and type(result.get("count")) is int
+            and result["count"] > 0
+            and type(result.get("passed")) is bool
+            and type(result.get("called")) is bool
+            and all(
+                type(result.get(k)) is int and result[k] >= 0
+                for k in ("skipped", "expected_failures")
+            )
+        ):
+            return False, "\n".join(
+                report + ["缺少有效的测试结果，请检查测试文件与沙箱环境"]
+            )
+        j["test_result"] = result
+        if rc or not result.get("passed"):
             return False, "\n".join(report)
     return True, "\n".join(report)
 

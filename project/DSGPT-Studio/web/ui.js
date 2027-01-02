@@ -118,7 +118,9 @@ async function refresh(first = false) {
   if (first) {
     if (data.jobs.length) await select(data.jobs[0].id);
     else form();
-    document.title = "DSGPT Studio · 工作台已连接 · v0.1.2";
+    const version = data.version ? "v" + data.version : "旧版服务";
+    $("#version").textContent = version;
+    document.title = "DSGPT Studio · 工作台已连接 · " + version;
   }
   nav();
   if (!current || busy || first) return;
@@ -188,7 +190,14 @@ function form(seed = {}) {
     btn("draft", "保存并检查范围　→", "primary") +
     '</div></div><div class="stack">' +
     card(
-      '<h2>执行设置</h2><label class="field">DeepSeek 路线<select id="route">' +
+      '<h2>执行设置</h2>' +
+        (data.review_modes?.includes("on_demand")
+          ? '<label class="field">Codex 复审策略<select id="reviewMode">' +
+            '<option value="always">每轮复审（默认）</option>' +
+            '<option value="on_demand" ' + (seed.review_mode === "on_demand" ? "selected" : "") +
+            '>按需复审</option></select></label><p class="hint" id="modeHint"></p>'
+          : '<p class="hint">当前服务仅支持每轮复审。关闭旧窗口并等待服务退出后重新启动，即可使用按需复审。</p>') +
+        '<label class="field">DeepSeek 路线<select id="route">' +
         options(data.routes, seed.route) +
         '</select></label><label class="field">最多自动返工<select id="retries">' +
         options([0, 1, 2, 3], seed.retries ?? 3) +
@@ -196,8 +205,38 @@ function form(seed = {}) {
         esc(seed.budget ?? 2) +
         '"></label><p class="hint">按 API 高峰价格估算，轮次之间检查。账号实际计费可能不同，单次请求可能超过阈值。</p>',
     ) +
-    '<div class="notice"><b>半自动模式</b>确认范围后才会发送文件。所有修改先暂存，经过检查和复审后由你决定是否写入。</div></div></div>';
+    '<div class="notice"><b>半自动模式</b>确认范围后才会发送文件。所有修改先暂存，最后由你预览和确认写入。</div></div></div>';
+  if ($("#reviewMode")) {
+    const updateHint = () => {
+      $("#modeHint").textContent = $("#reviewMode").value === "always"
+        ? "每轮均由 Codex 复审，适合金额计算、权限和跨模块修改。"
+        : $("#unit").checked
+          ? "首轮只改一个已有 Python 文件，测试全部通过并调用其中的函数，且未求助时可跳过。写入前可补审。"
+          : "未启用单元测试，仍会每轮复审。可勾选左侧测试并加入已有 test_*.py 文件。";
+    };
+    $("#reviewMode").onchange = $("#unit").onchange = updateHint;
+    updateHint();
+  }
   window.scrollTo(0, 0);
+}
+const skipped = (j) => j.review_state === "skipped";
+const modeLabel = (j) => j.review_mode === "on_demand" ? "按需复审" : "每轮复审";
+const reviewLabel = (j) => ({
+  pending: "待复审", running: "正在复审", skipped: "已跳过", pass: "已通过",
+  ask: "需确认", revise: "需返工", interrupted: "已中断",
+})[j.review_state] || "无分项记录";
+function stageTable(j) {
+  const rows = j.stages || [];
+  if (!rows.length) return '<p class="pad hint">暂无分阶段记录。旧任务只保留原有的用量合计。</p>';
+  const names = {plan: "规划", implement: "实现", check: "检查", review: "复审"};
+  return '<div class="pad stages"><h3>分阶段记录</h3><div class="trialTable"><table><thead><tr>' +
+    ["轮次","环节","结果","秒","Codex","DeepSeek","DS 参考费用"].map(s=>"<th>"+s+"</th>").join("") +
+    "</tr></thead><tbody>" + rows.map(r=>"<tr>" +
+      [r.round || "—", names[r.phase], r.result, r.seconds.toFixed(2),
+        r.codex.toLocaleString(), r.tokens.toLocaleString(), r.phase === "implement" ? "¥ " + r.cost.toFixed(4) : "—"].map(v=>"<td>"+esc(v)+"</td>").join("") +
+      "</tr>" + (r.reason ? '<tr class="reviewReason"><td colspan="7">复审原因 · '+esc(r.reason)+'</td></tr>' : "")
+    ).join("") + '</tbody></table></div>' +
+    '<p class="hint">两列模型用量均为 token，含缓存输入。费用按 DeepSeek 高峰参考价估算，仅统计已收到的用量回执。耗时不含等待你操作的时间。</p></div>';
 }
 function flow(j) {
   let k = running.indexOf(j.state);
@@ -209,7 +248,7 @@ function flow(j) {
       ["任务规划", "Codex", "tab-plan"],
       ["代码实现", "DeepSeek", "tab-diff"],
       ["独立检查", "本地运行", "tab-checks"],
-      ["代码复审", "Codex", "tab-review"],
+      [skipped(j) ? "已跳过复审" : "代码复审", "Codex", "tab-review"],
       ["保存到项目", "人工确认", j.state === "ready" ? "apply" : "details"],
     ]
       .map(
@@ -218,9 +257,9 @@ function flow(j) {
           '<button data-act="' +
           action +
           '" class="step ' +
-          (k > i ? "ok" : k === i ? "live" : "") +
+          (i === 3 && skipped(j) ? "bypass" : k > i ? "ok" : k === i ? "live" : "") +
           '"><b>' +
-          (k > i ? "✓" : i + 1) +
+          (i === 3 && skipped(j) ? "–" : k > i ? "✓" : i + 1) +
           "</b><span><strong>" +
           title +
           "</strong><small>" +
@@ -316,6 +355,7 @@ function inspect(j, saving = false) {
     const existing = changes(j).some((c) => c.new !== true);
     body.innerHTML =
       '<div class="notice"><b>现在还没有改动项目</b>点击下方“确认保存到项目”后，将一次应用以下全部修改。关闭或取消会保留暂存结果。</div>' +
+      (skipped(j) ? '<div class="notice warn"><b>此版本未经过 Codex 复审</b>请仔细检查差异。可取消预览，返回任务补审。</div>' : "") +
       target +
       section("将保存的文件", changeList(j)) +
       '<div class="note">' +
@@ -354,6 +394,8 @@ function inspect(j, saving = false) {
           (j.unit ? "已启用 Python 单元测试" : "未启用单元测试"),
       ) +
       section("补充要求", (j.notes || []).map(esc).join("\n")) +
+      (!j.trial && j.review_state ? section("复审策略", esc(modeLabel(j) + " · " + reviewLabel(j) +
+        (j.review_reason ? "\n" + j.review_reason : ""))) : "") +
       section(
         "Codex 规划与验收标准",
         j.plan &&
@@ -362,7 +404,8 @@ function inspect(j, saving = false) {
             j.plan.criteria.map((c) => "• " + esc(c)).join("\n"),
       ) +
       section("独立检查", esc(j.checks).replace(/\r/g, "")) +
-      section(j.trial ? "实验结论" : "Codex 复审意见", esc(j.feedback)) +
+      section(j.trial ? "实验结论" : "处理反馈", esc(j.feedback)) +
+      (j.stages?.length ? stageTable(j) : "") +
       "<h3>运行记录</h3>" +
       logRows(j);
   }
@@ -398,9 +441,10 @@ function panel(j) {
     checks: j.checks
       ? '<pre class="pad">' + esc(j.checks.replace(/\r/g, "")) + "</pre>"
       : "",
-    review: j.feedback
-      ? '<div class="pad prose">' + esc(j.feedback) + "</div>"
+    review: j.feedback || j.review_reason
+      ? '<div class="pad prose">' + (j.review_reason ? "<b>"+esc(reviewLabel(j))+"</b> · "+esc(j.review_reason)+"\n" : "") + esc(j.feedback) + "</div>"
       : "",
+    usage: stageTable(j),
     logs: '<div class="pad">' + logRows(j) + "</div>",
   };
   return card(
@@ -410,6 +454,7 @@ function panel(j) {
         checks: "独立检查",
         plan: "规划",
         review: "复审",
+        usage: "用量明细",
         logs: "运行日志",
         scope: "任务范围",
       })
@@ -493,6 +538,9 @@ function render() {
     actions +
     "</div></div>" +
     flow(j) +
+    (skipped(j) ? '<div class="notice warn reviewBanner"><div><b>此版本未经过 Codex 复审</b>' +
+      esc(j.review_reason) + '。通过测试仍可能遗漏边界情况。</div>' +
+      (j.state === "ready" ? btn("review", "补做 Codex 复审") : "") + '</div>' : "") +
     (j.state === "ready"
       ? '<div class="writeHint"><b>修改已暂存，项目尚未改动。</b>点击“预览写入”查看 ' +
         changes(j).length +
@@ -513,7 +561,7 @@ function render() {
       : "") +
     panel(j) +
     (j.feedback && tab !== "review"
-      ? '<div class="notice"><b>Codex 复审意见</b>' + esc(j.feedback) + "</div>"
+      ? '<div class="notice"><b>处理反馈</b>' + esc(j.feedback) + "</div>"
       : "") +
     (!run && !finished
       ? card(
@@ -532,9 +580,14 @@ function render() {
         esc(j.route) +
         "</span></div>" +
         kv("执行轮次", j.round + " 轮") +
+        kv("复审策略", modeLabel(j)) +
+        (j.review_state ? kv("本轮复审", reviewLabel(j)) : "") +
         kv("自动返工上限", j.retries + " 次") +
         kv("单元测试", j.unit ? "已开启" : "未开启") +
-        "<hr><h3>用量记录</h3>" +
+        '<hr><div class="between"><h3>用量记录</h3>' + btn("tab-usage","明细","plain") + '</div>' +
+        (j.stages?.length ? kv("模型调用 / 阶段耗时",
+          j.stages.filter(r=>r.phase !== "check").length+" 次 / "+
+          j.stages.reduce((s,r)=>s+r.seconds,0).toFixed(2)+" 秒") : "") +
         kv("DeepSeek", j.tokens.toLocaleString() + " tokens") +
         kv("Codex", j.codex.toLocaleString() + " tokens") +
         '<div class="metric">¥ ' +
@@ -575,7 +628,7 @@ async function act(a) {
   if (a === "sample")
     return form({
       root: data.example,
-      goal: "修复 score.py 的 clamp 函数，将分数限制在 0 到 100，保留小数和文档字符串。",
+      goal: "为 clamp 增加可配置的上下界\n给 score.py 的 clamp 函数增加可选参数 lower 和 upper，默认值分别为 0 和 100。下界大于上界时抛出 ValueError，保留原有调用方式并更新中文文档字符串。不要修改测试。",
       paths: ["score.py", "test_score.py"],
       unit: true,
     });
@@ -615,6 +668,7 @@ async function act(a) {
       root: field("root"),
       paths: field("paths").split("\n"),
       unit: $("#unit").checked,
+      review_mode: $("#reviewMode")?.value || "always",
       route: field("route"),
       budget: +field("budget"),
       retries: +field("retries"),
@@ -623,6 +677,13 @@ async function act(a) {
   }
   const j = job,
     note = $("#note")?.value || "";
+  if (a === "review") {
+    if (!skipped(j) || j.state !== "ready") throw Error("此版本无法补审");
+    if (note.trim()) throw Error("补审只检查当前版本。请先保留并清空补充指导，或选择追加一轮。");
+    if (!await confirmBox("补做 Codex 复审？",
+      "将原始文件、当前暂存版本和测试结果发给 Codex，仅调用一次复审，消耗 Codex 额度。不会重新生成代码或写入项目。若要求修改，任务会暂停。",
+      "确认补审")) return;
+  }
   if (a === "apply") {
     if (j.state !== "ready" || !changes(j).length)
       throw Error("没有可保存的文件");
@@ -651,7 +712,9 @@ async function act(a) {
         j.route +
         "），会消耗额度。请先排除机密。" +
         (j.unit ? "将在受限沙箱执行所选的可信 Python 用例。" : "") +
-        "\n\n费用在轮次间检查，单轮可能超额。原项目需另行确认写入。",
+        "\n\n" + modeLabel(j) +
+        (j.review_mode === "on_demand" ? " · 符合测试条件时可能跳过 Codex 复审，写入前可补审。" : "。") +
+        "费用在轮次间检查，单轮可能超额。原项目需另行确认写入。",
       "开始运行",
     ))
   )
@@ -684,7 +747,7 @@ $("#search").oninput = () => {
 $("#help").onclick = () =>
   confirmBox(
     "使用指南",
-    "1　新建任务，或打开 Codex 通过 dsgpt_dispatch 派发的草稿。\n\n2　确认目标和文件范围。只有列出的文本文件会作为项目材料发送。选择账号或 API，检查范围后开始。\n\n3　查看规划、检查和日志。需要时可暂停，补充要求后继续。\n\n4　检查差异，确认后写入。关闭窗口不会中止任务，请先暂停。\n\n顶部圆点仅表示本地程序已找到。账号与配额状态以实际调用为准。",
+    "1　新建任务，或打开 Codex 通过 dsgpt_dispatch 派发的草稿。\n\n2　确认目标、文件、模型路线和复审策略。默认每轮复审。按需模式仅在满足测试条件时跳过，写入前可补审。\n\n3　查看规划、测试、用量明细和复审记录。需要时可暂停，补充要求后继续。\n\n4　检查差异，确认后写入。关闭窗口不会中止任务，请先暂停。\n\n顶部圆点仅表示本地程序已找到。账号与配额状态以实际调用为准。",
     "知道了",
   );
 refresh(true).catch((e) => toast(e.message));

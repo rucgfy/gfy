@@ -34,6 +34,11 @@ TOOLS = [
             paths=dict(type="array", items=STR),
             unit={"type": "boolean"},
             route={"type": "string", "enum": list(s.p.ROUTES)},
+            review_mode={
+                "type": "string",
+                "enum": list(s.REVIEW_MODES),
+                "description": "默认 always 每轮复审。on_demand 仅在首轮单文件变更且满足受保护测试条件时跳过复审。",
+            },
         ),
         ["goal", "root", "paths"],
     ),
@@ -82,6 +87,10 @@ def call(name, a):
             )
         }
         r["recent"] = j["logs"][-4:]
+        if not j.get("trial"):
+            r["review_mode"] = j.get("review_mode", "always")
+            for name in ("review_state", "review_reason", "stages", "test_result"):
+                r[name] = j.get(name)
         if a.get("include_diff") is True:
             r["diff"] = j["diff"][:24000]
         return r
@@ -109,7 +118,7 @@ def respond(req):
         result = dict(
             protocolVersion=ver,
             capabilities={"tools": {"listChanged": False}},
-            serverInfo={"name": "dsgpt-studio", "version": "0.1.0"},
+            serverInfo={"name": "dsgpt-studio", "version": s.VERSION},
         )
     elif method == "ping":
         result = {}

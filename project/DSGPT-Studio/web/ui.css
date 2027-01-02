@@ -799,6 +799,30 @@ dialog p {
 .trialTable th {color:#6756b2;background:#f5f3ff}
 .trialCode summary {cursor:pointer;margin:14px 0;color:#5645b4}
 .trialCode pre {padding:16px;background:#f7f8fc;max-height:410px;overflow:auto}
+.notice.warn, .step.bypass b {
+  background: #fff6df;
+  color: #85500d;
+  border-color: #efd6a7;
+}
+.notice.warn b, .step.bypass strong {color: #88510b}
+.reviewBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.reviewBanner button {flex-shrink: 0; border-color: #efd6a7}
+.trialTable .reviewReason td {
+  font-size: 12px;
+  white-space: normal;
+  color: var(--dim);
+  background: #fafafe;
+}
+.stages .trialTable td, .stages .trialTable th {padding: 10px 7px}
+@media(max-width:690px) {
+  .reviewBanner {flex-direction: column; align-items: flex-start}
+}
 @media (max-width: 480px) {
   .flow {
     gap: 2px;
