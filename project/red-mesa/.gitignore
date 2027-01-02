@@ -1,0 +1,6 @@
+/*.exe
+/*.ini
+/Tests/*.ini
+/Tests/*.exe
+/Tests/__pycache__/
+/Preview/*.mp4
